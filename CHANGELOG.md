@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Perspective 3D preview: software heightfield raycaster with terrain shading,
+  water, fog, object/tree proxies and spawn markers (`render_view`).
+- `verify` command: builds a synthetic map, edits it, saves, reopens,
+  validates and renders both views in one run.
+- MCP surface grew to 29 tools.
+
 ## 0.2.0
 
 - Terrain writer: `raise/lower/smooth/flatten/set` brushes, 16-bit PNG

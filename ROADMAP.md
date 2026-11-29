@@ -16,8 +16,10 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 | Pivot profile | 575 assets from 7 maps; flags misplaced objects; snap tool |
 | Map creation | template → blank map, spawn, terrain, trees, objects |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 28 tools over stdio |
+| MCP server | 29 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
+| 3D preview | heightfield raycast, water, fog, object/tree proxies |
+| One-command verify | build → edit → save → reopen → validate → render |
 
 ## Next
 
@@ -26,8 +28,8 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
    a median delta.
 3. **Navmesh coverage** — parse `Environment/Navigation_*.dat`, check spawns and
    POIs against the baked graph. Generation still belongs to the editor.
-4. **Real render** — drive the Godot port or a screenshot bridge so the agent
-   sees materials and silhouettes, not just height shading.
+4. **Real render** — the software preview shows terrain and volumes; textures,
+   meshes and lighting still need the Godot port or a screenshot bridge.
 5. **In-game acceptance test** — launch the dedicated server headless against a
    generated map and fail on load errors.
 6. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.

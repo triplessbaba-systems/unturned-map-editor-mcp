@@ -12,6 +12,8 @@ from .assets import AssetIndex
 from .level import LevelMap, _write_objects
 from .pivot import build_from_installed, default_cache, load_profile
 from .render import render_map
+from .synthetic import build_map
+from .view3d import render_view as render_3d
 
 
 def _print(obj) -> None:
@@ -84,6 +86,48 @@ def cmd_snap(args) -> None:
     prof = load_profile(default_cache())
     ids = args.ids if args.ids else None
     _print({"snapped": m.snap_to_ground(ids, prof, only_floating=not args.all), "saved": False})
+
+
+def cmd_view(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(render_3d(m, args.out, camera=args.camera, target=args.target,
+                     width=args.width, height=args.height, assets=_assets()))
+
+
+def cmd_verify(args) -> None:
+    dest = args.dest
+    if os.path.exists(dest):
+        shutil.rmtree(dest)
+    info = build_map(dest)
+    m = LevelMap.open(dest)
+    ax, az = m.spawns[0].pos[0], m.spawns[0].pos[2]
+
+    m.place("ab" * 16, [[ax + i * 6.0, 0.0, az + 18.0] for i in range(6)])
+    m.place_tree("cd" * 16, [[ax + i * 9.0, 0.0, az - 20.0] for i in range(8)])
+    m.sculpt("raise", [[ax, az]], radius=60.0, strength=15.0)
+    m.set_spawns([[ax, 0.0, az]], yaw=90.0)
+    mats = m.materials_at(ax, az)["materials"]
+    paint = m.paint_material(mats[0], [[ax, az]], radius=30.0)
+    saved = m.save(backup=False)
+
+    again = LevelMap.open(dest)
+    validation = again.validate()
+    out_dir = os.path.dirname(dest) or "."
+    top = render_map(again, os.path.join(out_dir, "top.png"))
+    view = render_3d(again, os.path.join(out_dir, "view.png"),
+                     width=args.width, height=args.height)
+
+    _print({
+        "ok": validation["ok"],
+        "map": info["path"],
+        "objects": len(again.objects),
+        "trees": len(again.trees),
+        "spawns": len(again.spawns),
+        "painted_texels": paint["painted_texels"],
+        "saved": saved["files"],
+        "validate_stats": validation["stats"],
+        "images": {"top": top["path"], "view": view["path"]},
+    })
 
 
 def cmd_doctor(args) -> None:
@@ -419,6 +463,19 @@ def build_parser() -> argparse.ArgumentParser:
         sub, "snap", cmd_snap, "map",
         ids={"nargs": "*", "type": int, "default": None},
         all={"action": "store_true"},
+    )
+    _cmd(
+        sub, "view", cmd_view, "map", "out",
+        camera={"nargs": 3, "type": float, "default": None},
+        target={"nargs": 3, "type": float, "default": None},
+        width={"type": int, "default": 640},
+        height={"type": int, "default": 360},
+    )
+    _cmd(
+        sub, "verify", cmd_verify,
+        dest={"default": os.path.join("out", "verify", "SYN")},
+        width={"type": int, "default": 640},
+        height={"type": int, "default": 360},
     )
     _cmd(sub, "doctor", cmd_doctor)
     return p

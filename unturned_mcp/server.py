@@ -17,6 +17,7 @@ from .assets import AssetIndex
 from .level import LevelMap
 from .pivot import build_from_installed, default_cache, load_profile
 from .render import render_map
+from .view3d import render_view as render_3d
 
 server = MCPServer(
     "unturned-level",
@@ -265,6 +266,15 @@ def render_preview(out_path: str = "") -> dict:
     m = _map()
     out = out_path or os.path.join(os.getcwd(), "out", f"preview_{m.name}.png")
     return render_map(m, out)
+
+
+@server.tool()
+def render_view(camera: list[float] | None = None, target: list[float] | None = None,
+                width: int = 640, height: int = 360, out_path: str = "") -> dict:
+    """Perspektif 3D onizleme (heightmap + obje/agac proksileri). camera/target: [x,y,z]."""
+    m = _map()
+    out = out_path or os.path.join(os.getcwd(), "out", f"view_{m.name}.png")
+    return render_3d(m, out, camera, target, width, height, assets=_assets())
 
 
 @server.tool()

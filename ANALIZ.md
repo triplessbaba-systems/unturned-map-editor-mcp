@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 28 araçlı bir MCP sunucusu, 24 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 29 araçlı bir MCP sunucusu, 25 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -372,6 +372,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 28 araçlı bir MCP sunu
 **Splatmap:** PEI'nin 16 karosunda 8 katmanlı materyal listesi okunuyor; bir noktaya çim boyamak komşu ağırlıkları normalize ediyor ve 15 dokunulmamış karo bayt bayt aynı kalıyor. Yeni haritada zemin artık sadece şablonun rengi değil.
 
 **Pivot profili:** 7 resmi haritadan 575 asset için "zemine göre normal yükseklik" çıkarıldı. PEI'de 4.329 objenin 26'sı sapmış görünüyor (%0,6). +30 m kaydırılan bir elektrik direği profilde yakalandı ve `object_snap_ground` ile yerine oturtuldu. Prefab bounds olmadan "havada mı" sorusuna verilebilecek en dürüst cevap bu.
+
+**Göz:** `render_view` perspektif bir yazılım renderer'ı: heightmap'i ışın izleyerek araziyi, suyu, sisi, obje kutlelerini, ağaçları ve spawn'ları çiziyor. Oyunun materyalleri yok, ama ajan artık haritanın üç boyutlu duruşunu görebiliyor. `verify` komutu sentetik haritada kur → düzenle → kaydet → aç → doğrula → iki görünümü çiz zincirini tek komutta çalıştırıyor.
 
 Yol haritası durumu: Faz 0 tamam; Faz 1 tamam (obje, ağaç, spawn, arazi PNG, splatmap); Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); Faz 4'ün top-down ayağı var. Eksik: yol yazımı, navmesh, gerçek render, oyun içi kabul testi. Detaylar `MCP.md` içinde.
 

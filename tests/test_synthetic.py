@@ -4,11 +4,13 @@ from __future__ import annotations
 import os
 
 import pytest
+from PIL import Image
 
 from unturned_mcp.level import LevelMap, _write_objects
 from unturned_mcp.splat import splat_coord
 from unturned_mcp.synthetic import build_map
 from unturned_mcp.terrain import load_terrain
+from unturned_mcp.view3d import render_view
 
 
 def test_synthetic_map_opens(tmp_path):
@@ -80,6 +82,19 @@ def test_synthetic_terrain_png_roundtrip(tmp_path):
     for (tx, ty), original in before.items():
         name = f"Tile_{tx}_{ty}_Source.heightmap"
         assert open(os.path.join(m.path, "Landscape", "Heightmaps", name), "rb").read() == original
+
+
+def test_synthetic_3d_view(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    out = tmp_path / "view.png"
+    result = render_view(m, str(out), width=320, height=180)
+    assert result["width"] == 320
+    assert out.exists()
+    assert out.stat().st_size > 3000
+    img = Image.open(out).convert("RGB")
+    colors = img.getcolors(maxcolors=1 << 20)
+    assert colors is not None and len(colors) > 20
 
 
 def test_synthetic_snapshot_restores_splat_and_height(tmp_path):

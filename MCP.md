@@ -2,7 +2,7 @@
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (28)
+## Araçlar (29)
 
 **Harita**
 
@@ -44,6 +44,7 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `validate_map` | Bölge, çakışan ID, dünya dışı, eksik asset, spawn, pivot sapması |
 | `pivot_profile_build` | Resmi haritalardan GUID başına pivot istatistiği |
 | `render_preview` | Top-down PNG |
+| `render_view` | Perspektif 3D PNG (heightmap + obje/agac proksileri) |
 | `snapshot` / `list_snapshots` / `restore_snapshot` | Geri alma |
 
 ## Kurulum
@@ -143,7 +144,7 @@ object_snap_ground(ids=[283])  # sadece seçili objeler
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 24 test (5 sentetik, 19 entegrasyon)
+python -m pytest tests -q          # 25 test (6 sentetik, 19 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -154,7 +155,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 28
+tools: 29
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

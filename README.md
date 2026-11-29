@@ -4,13 +4,15 @@
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-28%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-29%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-25%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
-The image above is a map built entirely by this repo: no game assets, no
-editor, just the same files Unturned reads.
+![The same island from a perspective camera](docs/images/synthetic-3d.png)
+
+Both images are a map built entirely by this repo: no game assets, no editor,
+just the same files Unturned reads.
 
 ## What it is
 
@@ -42,7 +44,7 @@ version-gated and tested against real maps.
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
 | Map creation | template → blank map with spawn, terrain, trees, objects |
-| Previews | top-down hillshade with object/tree markers |
+| Previews | top-down hillshade and perspective 3D with object/tree proxies |
 
 ## Install
 
@@ -71,6 +73,13 @@ python -m unturned_mcp.cli newmap --force
 
 `newmap` builds a blank map from PEI: clears objects and trees, raises a hill,
 plants pines, places a fence line and drops a spawn point.
+
+`verify` runs the whole chain on a generated map without Unturned: build, edit,
+save, reopen, validate, render both views.
+
+```bash
+python -m unturned_mcp.cli verify
+```
 
 ## MCP
 
@@ -102,6 +111,7 @@ terrain_materials(-576, 192)          # 8 material GUIDs for that tile
 terrain_paint(<grass guid>, [[-576,192]], radius=40)
 validate_map()
 render_preview("C:/work/after.png")
+render_view(width=960, height=540)
 save_map()
 ```
 
@@ -116,7 +126,8 @@ save_map()
 | Splatmap paint | 15/15 untouched tiles identical |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
-| Tests | 24 passing (5 hermetic, 19 integration) |
+| 3D preview | synthetic render, 320×180 test, 20+ colours |
+| Tests | 25 passing (6 hermetic, 19 integration) |
 
 ## Docs
 

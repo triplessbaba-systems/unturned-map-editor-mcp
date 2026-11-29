@@ -90,6 +90,9 @@ async def main() -> int:
 
         shot = await call(session, "render_preview", {})
         print("render:", shot["path"], shot["width"], "x", shot["height"])
+
+        view = await call(session, "render_view", {"width": 320, "height": 180})
+        print("view:", view["path"], view["width"], "x", view["height"])
     return 0
 
 
