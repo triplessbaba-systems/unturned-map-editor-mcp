@@ -61,6 +61,12 @@ async def main() -> int:
         spawn = await call(session, "spawn_set", {"points": [[-576.0, 192.0]], "yaw": 90.0})
         print("spawns:", spawn["spawns"], spawn["points"][0])
 
+        road = await call(session, "road_add", {
+            "points": [[-640.0, 192.0], [-576.0, 200.0], [-500.0, 210.0]],
+            "material": 0,
+        })
+        print("road:", road)
+
         sculpt = await call(session, "terrain_sculpt", {
             "mode": "raise", "points": [[-576.0, 192.0]], "radius": 40.0, "strength": 10.0,
         })

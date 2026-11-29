@@ -12,6 +12,7 @@ import struct
 import numpy as np
 
 from .binary import Writer
+from .roads import RoadMaterial, write_materials, write_paths
 from .splat import LAYERS, SPLAT_RES, write_splatmap
 from .terrain import CELL_M, CELLS, TILE_HEIGHT, TILE_SIZE
 
@@ -109,6 +110,17 @@ def build_map(dest: str, tiles: int = 2, seed: int = 7) -> dict:
         fh.write(struct.pack("<4f", 0.0, 0.5, 1.0, 0.3))
         fh.write(bytes([2]))
         fh.write(struct.pack("<2f", 0.1, 0.0))
+
+    # Yol dosyalari: 3 materyal, bos spline listesi
+    road_mats = [
+        RoadMaterial(8.0, 4.0, 0.2, 0.05, True),
+        RoadMaterial(6.0, 3.0, 0.2, 0.05, False),
+        RoadMaterial(4.0, 2.0, 0.1, 0.0, False),
+    ]
+    with open(os.path.join(dest, "Environment", "Roads.dat"), "wb") as fh:
+        fh.write(write_materials(2, road_mats))
+    with open(os.path.join(dest, "Environment", "Paths.dat"), "wb") as fh:
+        fh.write(write_paths(6, []))
 
     # Level.hierarchy: deniz hacmi + karo materyalleri
     material_guids = [f"{i:032x}" for i in range(1, LAYERS + 1)]

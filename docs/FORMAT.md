@@ -176,10 +176,32 @@ water volume, spawn/volume nodes, and the per-tile material lists. The parser
 only needs `Coord`+`Materials` and the sea-level volume, but the file is the
 authority for both.
 
+## Roads
+
+`Environment/Roads.dat` is the material table:
+
+| Field | Type |
+|---|---|
+| version | u8 (2) |
+| count | u8 |
+| per material | f32 width, f32 height, f32 depth, f32 offset, bool concrete |
+
+`Environment/Paths.dat` holds the Bezier splines:
+
+| Field | Type |
+|---|---|
+| version | u8 (6) |
+| count | u16 |
+| per road | u16 joints, u8 material, bool loop, GUID |
+| per joint | f32×3 vertex, f32×3 tangent0, f32×3 tangent1, u8 mode, f32 offset, bool ignore_terrain |
+
+PEI: `Roads.dat` 172 bytes (10 materials), `Paths.dat` 4,625 bytes (23 roads).
+Both round-trip byte-identically.
+
 ## Opaque for now
 
-`Foliage.blob`, `Environment/Navigation_*.dat`, `Environment/Roads.dat` and
-`Environment/Paths.dat` are read only as counts/bytes or not at all. Foliage is
+`Foliage.blob`, `Environment/Navigation_*.dat`, `Level/Buildables.dat` and
+`Level/Visibility.dat` are read only as counts/bytes or not at all. Foliage is
 tens of megabytes of per-chunk instances; navmesh is Unity's baked output. They
 are on the roadmap.
 

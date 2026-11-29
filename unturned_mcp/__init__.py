@@ -5,4 +5,4 @@ from .level import LevelMap, PlacedObject, region_of
 from .terrain import Terrain
 
 __all__ = ["LevelMap", "PlacedObject", "region_of", "AssetIndex", "Terrain"]
-__version__ = "0.3.1"
+__version__ = "0.4.0"

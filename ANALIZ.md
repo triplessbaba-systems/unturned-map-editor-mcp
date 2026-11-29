@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 30 araçlı bir MCP sunucusu, 25 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 34 araçlı bir MCP sunucusu, 27 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -375,6 +375,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 30 araçlı bir MCP sunu
 
 **Göz:** `render_view` perspektif bir yazılım renderer'ı: heightmap'i ışın izleyerek araziyi, suyu, sisi, obje kutlelerini, ağaçları ve spawn'ları çiziyor. `look_at_map` aynı görüntüyü MCP'de **image content** olarak döndürüyor; ajan dosya yolu değil piksel alıyor. Oyunun materyalleri yok, ama haritanın üç boyutlu duruşu artık görünür. `verify` komutu sentetik haritada kur → düzenle → kaydet → aç → doğrula → iki görünümü çiz zincirini tek komutta çalıştırıyor.
 
-Yol haritası durumu: Faz 0 tamam; Faz 1 tamam (obje, ağaç, spawn, arazi PNG, splatmap); Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); Faz 4'ün top-down ayağı var. Eksik: yol yazımı, navmesh, gerçek render, oyun içi kabul testi. Detaylar `MCP.md` içinde.
+**Yollar:** `Paths.dat` v6 (23 yol) ve `Roads.dat` (10 materyal) PEI'de bayt bayt round-trip ediyor. `road_add` Catmull-Rom benzeri tangentlerle Bezier spline üretiyor; `road_delete` siliyor. Top-down önizlemede yollar çiziliyor.
+
+Yol haritası durumu: Faz 0 tamam; Faz 1 tamam (obje, ağaç, spawn, arazi PNG, splatmap, yollar); Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); Faz 4'ün top-down ayağı var. Eksik: navmesh, gerçek render, oyun içi kabul testi. Detaylar `MCP.md` içinde.
 
 Sıradaki adım: üretilen bir haritayı oyunda açıp log okumak. Dosya tarafı tutuyor; kalan belirsizlik oyunun kabulü. O test geçerse yol ve navmesh fazına geçilebilir.

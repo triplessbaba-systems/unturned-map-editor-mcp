@@ -6,6 +6,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .roads import bezier_points
 from .terrain import CELL_M, TILE_HEIGHT
 
 
@@ -60,6 +61,15 @@ def render_map(level, out_path: str, highlight: set[int] | None = None,
     img = img.resize((img.width * scale, img.height * scale), Image.LANCZOS)
     draw = ImageDraw.Draw(img, "RGBA")
     mark = highlight or set()
+
+    for road in level.roads:
+        pts = bezier_points(road, steps=8)
+        xy = []
+        for vx, _vy, vz in pts:
+            sx, sy = px(vx, vz)
+            xy.append(((sx - offset[0]) * scale, (sy - offset[1]) * scale))
+        if len(xy) >= 2:
+            draw.line(xy, fill=(78, 64, 48, 230), width=max(1, scale))
 
     for t in trees:
         sx, sy = px(t.pos[0], t.pos[2])

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Road support: `Paths.dat` v6 reader/writer (byte-identical on PEI's 23 roads)
+  and `Roads.dat` material table. `road_add`, `road_delete`, `road_list`,
+  `road_materials`; roads render in the top-down preview.
+- New maps clear roads along with objects, trees and spawns.
+- MCP surface grew to 34 tools; 27 tests.
+
 ## 0.3.1
 
 - Renamed the project to **Unturned Map Editor MCP**.

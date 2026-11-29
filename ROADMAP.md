@@ -15,24 +15,24 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 | Asset index | 1.233 object/tree assets, name search |
 | Pivot profile | 575 assets from 7 maps; flags misplaced objects; snap tool |
 | Map creation | template → blank map, spawn, terrain, trees, objects |
+| Roads | `Paths.dat` v6 + material table; add/delete; rendered top-down |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 30 tools over stdio |
+| MCP server | 34 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
 
 ## Next
 
-1. **Roads** — `Environment/Paths.dat` spline writer, road material table.
-2. **Prefab bounds** — read the masterbundle so “floating” becomes geometry, not
+1. **Prefab bounds** — read the masterbundle so “floating” becomes geometry, not
    a median delta.
-3. **Navmesh coverage** — parse `Environment/Navigation_*.dat`, check spawns and
+2. **Navmesh coverage** — parse `Environment/Navigation_*.dat`, check spawns and
    POIs against the baked graph. Generation still belongs to the editor.
-4. **Real render** — the software preview shows terrain and volumes; textures,
+3. **Real render** — the software preview shows terrain and volumes; textures,
    meshes and lighting still need the Godot port or a screenshot bridge.
-5. **In-game acceptance test** — launch the dedicated server headless against a
+4. **In-game acceptance test** — launch the dedicated server headless against a
    generated map and fail on load errors.
-6. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
+5. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later
 

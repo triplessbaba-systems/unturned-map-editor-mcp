@@ -5,8 +5,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-30%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-25%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-34%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-27%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -41,6 +41,7 @@ version-gated and tested against real maps.
 | Spawns | `Players.dat` v4 read + write |
 | Terrain | `raise/lower/smooth/flatten/set`, 16-bit PNG import/export |
 | Materials | 8-layer splatmap painting by material GUID |
+| Roads | `Paths.dat` v6 + `Roads.dat` materials; add/delete, Bezier splines |
 | Assets | 1,233 object/tree assets indexed by name |
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
@@ -110,6 +111,7 @@ object_place(guid, [[-576,0,192], [-571,0,192]])
 terrain_sculpt("raise", [[-576,192]], radius=60, strength=12)
 terrain_materials(-576, 192)          # 8 material GUIDs for that tile
 terrain_paint(<grass guid>, [[-576,192]], radius=40)
+road_add([[-640,192], [-576,200], [-500,210]], material=0)
 validate_map()
 render_preview("C:/work/after.png")
 render_view(width=960, height=540)
@@ -126,10 +128,11 @@ save_map()
 | `Players.dat` round-trip, PEI | byte-identical, 22 spawns |
 | Heightmap PNG round-trip | 16/16 tiles identical |
 | Splatmap paint | 15/15 untouched tiles identical |
+| Roads round-trip | 23 paths + 10 materials byte-identical |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 25 passing (6 hermetic, 19 integration) |
+| Tests | 27 passing (7 hermetic, 20 integration) |
 
 ## Docs
 
@@ -144,7 +147,6 @@ save_map()
 - **Navmesh is not generated.** Zombies need a bake in the editor.
 - **No prefab bounds.** Placement height uses an empirical per-asset median, not
   mesh geometry.
-- **No roads.** `Paths.dat` is read-only for now.
 - **No in-game test.** Validation is file-level, not a launched server.
 
 These are tracked in [ROADMAP.md](ROADMAP.md).

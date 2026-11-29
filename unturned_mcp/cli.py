@@ -108,6 +108,7 @@ def cmd_verify(args) -> None:
     m.set_spawns([[ax, 0.0, az]], yaw=90.0)
     mats = m.materials_at(ax, az)["materials"]
     paint = m.paint_material(mats[0], [[ax, az]], radius=30.0)
+    road = m.road_add([[ax - 50.0, az - 20.0], [ax, az], [ax + 60.0, az + 20.0]], material=0)
     saved = m.save(backup=False)
 
     again = LevelMap.open(dest)
@@ -123,7 +124,9 @@ def cmd_verify(args) -> None:
         "objects": len(again.objects),
         "trees": len(again.trees),
         "spawns": len(again.spawns),
+        "roads": len(again.roads),
         "painted_texels": paint["painted_texels"],
+        "road": road,
         "saved": saved["files"],
         "validate_stats": validation["stats"],
         "images": {"top": top["path"], "view": view["path"]},
@@ -180,6 +183,25 @@ def cmd_spawn(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     x, z = args.at
     _print({"spawns": m.set_spawns([[x, 0.0, z]], yaw=args.yaw), "saved": False})
+
+
+def cmd_roads(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print({
+        "count": len(m.roads),
+        "materials": [{"index": i, **mat.as_dict()} for i, mat in enumerate(m.road_materials)],
+        "roads": [r.as_dict() for r in m.roads],
+    })
+
+
+def cmd_road_add(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print({"road": m.road_add(args.point, material=args.material, loop=args.loop), "saved": False})
+
+
+def cmd_road_del(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print({"deleted": m.road_delete(args.index), "saved": False})
 
 
 def cmd_create(args) -> None:
@@ -249,6 +271,8 @@ def cmd_newmap(args) -> None:
 
     t = m.place_tree(tree_guid, tree_points)
     f = m.place(fence["guid"], fence_points, profile=load_profile(default_cache()))
+    road = m.road_add([[ax - 60.0, az - 20.0], [ax - 10.0, az + 4.0],
+                       [ax + 50.0, az + 10.0], [ax + 110.0, az + 20.0]], material=0)
     saved = m.save(backup=False)
     reopened = LevelMap.open(dest)
     validation = reopened.validate(_assets(), load_profile(default_cache()))
@@ -261,6 +285,8 @@ def cmd_newmap(args) -> None:
         "hill": hill,
         "trees": t["count"],
         "fences": f["count"],
+        "road": road,
+        "roads": len(reopened.roads),
         "spawns": len(reopened.spawns),
         "spawn_height": round(reopened.spawns[0].pos[1], 2) if reopened.spawns else None,
         "saved": saved,
@@ -428,6 +454,14 @@ def build_parser() -> argparse.ArgumentParser:
         at={"nargs": 2, "type": float, "required": True},
         yaw={"type": float, "default": 0.0},
     )
+    _cmd(sub, "roads", cmd_roads, "map")
+    _cmd(
+        sub, "road-add", cmd_road_add, "map",
+        point={"action": "append", "nargs": 2, "type": float, "required": True},
+        material={"type": int, "default": 0},
+        loop={"action": "store_true"},
+    )
+    _cmd(sub, "road-del", cmd_road_del, "map", index={"nargs": "+", "type": int, "required": True})
     _cmd(
         sub, "create", cmd_create,
         template={"default": "PEI"},

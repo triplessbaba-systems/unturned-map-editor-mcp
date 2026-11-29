@@ -97,6 +97,24 @@ def test_synthetic_3d_view(tmp_path):
     assert colors is not None and len(colors) > 20
 
 
+def test_synthetic_roads(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    assert len(m.roads) == 0
+    assert len(m.road_materials) == 3
+
+    res = m.road_add([[512, 0, 512], [600, 0, 600], [700, 0, 560]], material=0)
+    assert res["joints"] == 3
+    m.save(backup=False)
+    again = LevelMap.open(tmp_path / "SYN")
+    assert len(again.roads) == 1
+    assert again.roads[0].material == 0
+
+    again.road_delete([0])
+    again.save(backup=False)
+    assert len(LevelMap.open(tmp_path / "SYN").roads) == 0
+
+
 def test_synthetic_snapshot_restores_splat_and_height(tmp_path):
     build_map(str(tmp_path / "SYN"))
     m = LevelMap.open(tmp_path / "SYN")

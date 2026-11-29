@@ -10,6 +10,16 @@ from dataclasses import dataclass, field
 
 from .binary import Reader, Writer
 from .guids import guid_from_raw, guid_to_raw
+from .roads import (
+    PlacedRoad,
+    RoadJoint,
+    RoadMaterial,
+    read_materials,
+    read_paths,
+    smooth_tangents,
+    write_materials,
+    write_paths,
+)
 from .spawns import PlayerSpawn, read_player_spawns, write_player_spawns
 from .terrain import Terrain, load_terrain
 from .trees import PlacedTree, read_trees, write_trees
@@ -75,10 +85,16 @@ class LevelMap:
     trees_version: int
     spawns: list[PlayerSpawn]
     spawns_version: int
+    roads: list[PlacedRoad]
+    road_materials: list[RoadMaterial]
+    paths_version: int
+    roads_version: int
     terrain: Terrain | None
     dirty: bool = False
     trees_dirty: bool = False
     spawns_dirty: bool = False
+    paths_dirty: bool = False
+    roads_dirty: bool = False
     _snap_dir: str = field(default="", init=False)
 
     # ------------------------------------------------------------------ open
@@ -110,6 +126,16 @@ class LevelMap:
         spawns_path = os.path.join(p, "Spawns", "Players.dat")
         if os.path.exists(spawns_path):
             spawns_version, spawns = read_player_spawns(open(spawns_path, "rb").read())
+
+        paths_version, roads = (6, [])
+        paths_path = os.path.join(p, "Environment", "Paths.dat")
+        if os.path.exists(paths_path):
+            paths_version, roads = read_paths(open(paths_path, "rb").read())
+        roads_version, road_materials = (2, [])
+        roads_path = os.path.join(p, "Environment", "Roads.dat")
+        if os.path.exists(roads_path):
+            roads_version, road_materials = read_materials(open(roads_path, "rb").read())
+
         terrain = load_terrain(p)
 
         m = cls(
@@ -126,6 +152,10 @@ class LevelMap:
             trees_version=trees_version,
             spawns=spawns,
             spawns_version=spawns_version,
+            roads=roads,
+            road_materials=road_materials,
+            paths_version=paths_version,
+            roads_version=roads_version,
             terrain=terrain,
         )
         m._snap_dir = os.path.join(p, ".ume", "snapshots")
@@ -154,6 +184,7 @@ class LevelMap:
     @property
     def is_dirty(self) -> bool:
         return bool(self.dirty or self.trees_dirty or self.spawns_dirty
+                    or self.paths_dirty or self.roads_dirty
                     or (self.terrain is not None
                         and (self.terrain.dirty or self.terrain.splat_dirty)))
 
@@ -175,6 +206,8 @@ class LevelMap:
             "available_instance_id": self.available_instance_id,
             "trees": len(self.trees),
             "spawns": len(self.spawns),
+            "roads": len(self.roads),
+            "road_materials": len(self.road_materials),
             "dirty": self.is_dirty,
             "bbox": {
                 "x": [round(min(xs), 1), round(max(xs), 1)],
@@ -317,6 +350,39 @@ class LevelMap:
         self.spawns_dirty = True
         return {"spawns": len(out), "points": [s.as_dict() for s in out]}
 
+    def road_add(self, points, material: int = 0, loop: bool = False,
+                 snap: bool = True) -> dict:
+        pts: list[tuple[float, float, float]] = []
+        for p in points:
+            if len(p) == 2:
+                x, z = float(p[0]), float(p[1])
+                y = 0.0
+            else:
+                x, y, z = float(p[0]), float(p[1]), float(p[2])
+            if snap and self.terrain is not None:
+                h = self.terrain.sample(x, z)
+                if h is not None:
+                    y = h + 0.05
+            pts.append((x, y, z))
+        if len(pts) < 2:
+            raise ValueError("Yol icin en az 2 nokta gerekli")
+        if self.road_materials and not (0 <= int(material) < len(self.road_materials)):
+            raise ValueError(f"materyal {material} yok; 0..{len(self.road_materials) - 1}")
+        tangents = smooth_tangents(pts)
+        joints = [RoadJoint(p, t0, t1) for p, (t0, t1) in zip(pts, tangents, strict=True)]
+        self.roads.append(PlacedRoad(int(material), bool(loop), joints))
+        self.paths_dirty = True
+        return {"road": len(self.roads) - 1, "joints": len(joints), "material": int(material)}
+
+    def road_delete(self, indices) -> dict:
+        wanted = {int(i) for i in indices}
+        before = len(self.roads)
+        self.roads = [r for i, r in enumerate(self.roads) if i not in wanted]
+        removed = before - len(self.roads)
+        if removed:
+            self.paths_dirty = True
+        return {"removed": removed}
+
     def sculpt(self, mode: str, points, radius: float = 32.0, strength: float = 5.0,
                target: float | None = None) -> dict:
         if self.terrain is None:
@@ -447,6 +513,18 @@ class LevelMap:
             if s.pos[1] < h - 2.0:
                 spawn_below += 1
 
+        bad_roads = 0
+        for i, road in enumerate(self.roads):
+            problem = None
+            if len(road.joints) < 2:
+                problem = "fewer than 2 joints"
+            elif self.road_materials and not (0 <= road.material < len(self.road_materials)):
+                problem = "material index out of range"
+            if problem:
+                bad_roads += 1
+                if bad_roads <= 5:
+                    warnings.append({"type": "road", "index": i, "problem": problem})
+
         if spawn_outside or spawn_in_water or spawn_below:
             warnings.append({
                 "type": "spawnpoints",
@@ -495,6 +573,8 @@ class LevelMap:
             "objects": len(self.objects),
             "trees": len(self.trees),
             "spawns": len(self.spawns),
+            "roads": len(self.roads),
+            "bad_roads": bad_roads,
             "duplicate_ids": len(dupes),
             "region_mismatch": region_bad,
             "outside_world": outside,
@@ -535,6 +615,21 @@ class LevelMap:
             _atomic_write(path, data)
             self.spawns_dirty = False
             files["spawns"] = {"bytes": len(data), "path": path, "count": len(self.spawns)}
+        if self.paths_dirty:
+            data = write_paths(self.paths_version, self.roads)
+            path = os.path.join(self.path, "Environment", "Paths.dat")
+            _atomic_write(path, data)
+            self.paths_dirty = False
+            self.paths_version = max(6, self.paths_version)
+            files["paths"] = {"bytes": len(data), "path": path, "count": len(self.roads)}
+        if self.roads_dirty:
+            data = write_materials(self.roads_version, self.road_materials)
+            path = os.path.join(self.path, "Environment", "Roads.dat")
+            _atomic_write(path, data)
+            self.roads_dirty = False
+            self.roads_version = max(2, self.roads_version)
+            files["road_materials"] = {"bytes": len(data), "path": path,
+                                       "count": len(self.road_materials)}
         if self.terrain is not None and (self.terrain.dirty or self.terrain.splat_dirty):
             files["terrain"] = self.terrain.save(self.path)
         return {"saved": True, "path": self.path, "files": files}
@@ -544,8 +639,9 @@ class LevelMap:
     @classmethod
     def create(cls, template: str, dest: str, clear_objects: bool = True,
                clear_trees: bool = True, clear_spawns: bool = True,
-               spawn: list[float] | None = None, yaw: float = 0.0) -> LevelMap:
-        """Sablon haritadan yeni harita uretir: objeleri/agaclari/spawnlari temizler."""
+               clear_roads: bool = True, spawn: list[float] | None = None,
+               yaw: float = 0.0) -> LevelMap:
+        """Sablon haritadan yeni harita uretir: objeleri/agaclari/spawnlari/yollari temizler."""
         src = cls.open(template)
         m = src.fork(dest)
         if clear_objects:
@@ -555,6 +651,9 @@ class LevelMap:
         if clear_trees and m.trees:
             m.trees = []
             m.trees_dirty = True
+        if clear_roads and m.roads:
+            m.roads = []
+            m.paths_dirty = True
         if spawn is not None:
             m.set_spawns([spawn], yaw=yaw)
         elif clear_spawns and m.spawns:
@@ -572,7 +671,8 @@ class LevelMap:
 
     def _snapshot_files(self) -> list[str]:
         files = ["Level/Objects.dat"]
-        for rel in ("Terrain/Trees.dat", "Spawns/Players.dat"):
+        for rel in ("Terrain/Trees.dat", "Spawns/Players.dat",
+                    "Environment/Paths.dat", "Environment/Roads.dat"):
             if os.path.exists(os.path.join(self.path, rel)):
                 files.append(rel)
         if self.terrain is not None:
@@ -666,14 +766,20 @@ class LevelMap:
         self.objects = fresh.objects
         self.trees = fresh.trees
         self.spawns = fresh.spawns
+        self.roads = fresh.roads
+        self.road_materials = fresh.road_materials
         self.terrain = fresh.terrain
         self.available_instance_id = fresh.available_instance_id
         self.objects_version = fresh.objects_version
         self.trees_version = fresh.trees_version
         self.spawns_version = fresh.spawns_version
+        self.paths_version = fresh.paths_version
+        self.roads_version = fresh.roads_version
         self.dirty = self.trees_dirty = self.spawns_dirty = False
+        self.paths_dirty = self.roads_dirty = False
         return {"restored": snapshot_id, "files": restored, "objects": len(self.objects),
-                "trees": len(self.trees), "spawns": len(self.spawns)}
+                "trees": len(self.trees), "spawns": len(self.spawns),
+                "roads": len(self.roads)}
 
 
 # ---------------------------------------------------------------------- binary io

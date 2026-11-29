@@ -189,6 +189,33 @@ def spawn_list() -> dict:
 
 
 @server.tool()
+def road_materials() -> dict:
+    """Yol materyallerini (genislik, yukseklik, beton mu) listeler."""
+    m = _map()
+    return {"materials": [{"index": i, **mat.as_dict()} for i, mat in enumerate(m.road_materials)]}
+
+
+@server.tool()
+def road_list() -> dict:
+    """Yollari listeler: materyal, loop, joint sayisi, ilk noktalar."""
+    m = _map()
+    return {"count": len(m.roads), "roads": [r.as_dict() for r in m.roads]}
+
+
+@server.tool()
+def road_add(points: list[list[float]], material: int = 0, loop: bool = False) -> dict:
+    """Noktalardan Bezier yol ekler. points: [[x,z], ...]; y zemine oturtulur."""
+    norm = [[p[0], 0.0, p[1]] if len(p) == 2 else [p[0], p[1], p[2]] for p in points]
+    return _map().road_add(norm, material=material, loop=loop)
+
+
+@server.tool()
+def road_delete(indices: list[int]) -> dict:
+    """Yol indeksleriyle siler."""
+    return _map().road_delete(indices)
+
+
+@server.tool()
 def terrain_sculpt(mode: str, points: list[list[float]], radius: float = 32.0,
                    strength: float = 5.0, target: float | None = None) -> dict:
     """Arazi fircasi. mode: raise|lower|smooth|flatten|set. points: [[x,z], ...]."""
