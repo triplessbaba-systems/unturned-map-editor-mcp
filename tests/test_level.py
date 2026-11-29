@@ -12,7 +12,7 @@ from unturned_mcp.level import LevelMap, _write_objects, guid_from_raw, guid_to_
 from unturned_mcp.nav import flags_for, write_bounds, write_flags
 from unturned_mcp.roads import write_materials, write_paths
 from unturned_mcp.spawns import write_player_spawns
-from unturned_mcp.terrain import load_terrain
+from unturned_mcp.terrain import load_terrain, read_holes, write_holes
 from unturned_mcp.trees import write_trees
 
 INSTALL = paths.find_unturned()
@@ -145,6 +145,15 @@ def test_nav_roundtrip():
     assert write_flags(m.flags_version, flags_for(m.nav_bounds, m.nav_extras)) == flags_raw
     assert len(m.nav_bounds) == 19
     assert len(m.nav_extras) == 1
+
+
+def test_holes_roundtrip():
+    m = LevelMap.open(paths.resolve_map("PEI"))
+    assert m.terrain.holes
+    for (tx, ty), _mask in m.terrain.holes.items():
+        path = os.path.join(m.path, "Landscape", "Holes", f"Tile_{tx}_{ty}.bin")
+        _, parsed = read_holes(open(path, "rb").read())
+        assert write_holes(parsed) == open(path, "rb").read()
 
 
 def test_create_blank_map(tmp_path):

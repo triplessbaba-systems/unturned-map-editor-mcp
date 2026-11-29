@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 37 araçlı bir MCP sunucusu, 29 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 38 araçlı bir MCP sunucusu, 31 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -378,6 +378,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 37 araçlı bir MCP sunu
 **Yollar:** `Paths.dat` v6 (23 yol) ve `Roads.dat` (10 materyal) PEI'de bayt bayt round-trip ediyor. `road_add` Catmull-Rom benzeri tangentlerle Bezier spline üretiyor; `road_delete` siliyor. Top-down önizlemede yollar çiziliyor.
 
 **Zombi sinirlari:** `Bounds.dat` (19 sinir) ve `Flags_Data.dat` (20 kayit; biri yetim) bayt bayt round-trip ediyor. `nav_add` XZ merkez + boyutla yeni zombi bolgesi aciyor; `validate` oyuncu spawn'larinin hicbir sinirin icinde olmadigini yakaliyor.
+
+**Delikler:** `Landscape/Holes/*.bin` 1 bit/hucre; `terrain_hole` 4 m'lik hucrelerde magara agzi aciyor veya kapatiyor. Dokunulmayan karolar bayt bayt ayni kaliyor; top-down onizlemede delikler koyu gorunuyor.
 
 Yol haritası durumu: Faz 0 tamam; Faz 1 tamam (obje, ağaç, spawn, arazi PNG, splatmap, yollar, zombi sinirlari); Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); Faz 4'ün top-down ayağı var. Eksik: navmesh poligonlari, gerçek render, oyun içi kabul testi. Detaylar `MCP.md` içinde.
 

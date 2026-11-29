@@ -21,6 +21,27 @@ TILE_HEIGHT = 2048.0
 HEIGHT_RES = 257
 CELLS = HEIGHT_RES - 1
 CELL_M = TILE_SIZE / CELLS  # 4 m
+HOLES_RES = 256
+HOLES_BYTES = HOLES_RES * (HOLES_RES // 8)  # 8.192
+
+
+def read_holes(raw: bytes) -> tuple[int, np.ndarray]:
+    """1 = zemin var, 0 = delik. Index [hx, hy]: hx Z, hy X."""
+    if len(raw) < 1 + HOLES_BYTES:
+        raise ValueError(f"holes {len(raw)} bayt, {1 + HOLES_BYTES} bekleniyordu")
+    version = raw[0]
+    bits = np.frombuffer(raw[1:1 + HOLES_BYTES], dtype=np.uint8).reshape(HOLES_RES, HOLES_RES // 8)
+    mask = np.zeros((HOLES_RES, HOLES_RES), dtype=bool)
+    for bit in range(8):
+        mask[:, bit::8] = ((bits >> bit) & 1).astype(bool)
+    return version, mask
+
+
+def write_holes(mask: np.ndarray, version: int = 1) -> bytes:
+    bits = np.zeros((HOLES_RES, HOLES_RES // 8), dtype=np.uint8)
+    for bit in range(8):
+        bits |= (mask[:, bit::8].astype(np.uint8) << bit)
+    return bytes([version or 1]) + bits.tobytes()
 
 
 def read_sea_level(map_dir: str) -> tuple[float | None, float | None, float | None]:
@@ -69,6 +90,8 @@ class Terrain:
     splat_dirty: set[tuple[int, int]] = field(default_factory=set)
     splat_touched: set[tuple[int, int]] = field(default_factory=set)
     materials: dict[tuple[int, int], list[str]] = field(default_factory=dict)
+    holes: dict[tuple[int, int], np.ndarray] = field(default_factory=dict)
+    holes_dirty: set[tuple[int, int]] = field(default_factory=set)
 
     # ------------------------------------------------------------------ sampling
 
@@ -247,6 +270,31 @@ class Terrain:
         return {"painted_texels": painted, "skipped_points": skipped,
                 "layers": sorted(used_layers), "dirty_tiles": len(self.splat_dirty)}
 
+    def set_hole(self, points, radius: float = 16.0, hole: bool = True) -> dict:
+        cells = max(1, int(round(radius / CELL_M)))
+        changed = 0
+        for (x, z) in points:
+            tx = int(math.floor(x / TILE_SIZE))
+            ty = int(math.floor(z / TILE_SIZE))
+            if (tx, ty) not in self.raw_tiles:
+                continue
+            hy = int((x - tx * TILE_SIZE) // CELL_M)
+            hx = int((z - ty * TILE_SIZE) // CELL_M)
+            mask = self.holes.get((tx, ty))
+            if mask is None:
+                mask = np.ones((HOLES_RES, HOLES_RES), dtype=bool)
+                self.holes[(tx, ty)] = mask
+            for dx in range(-cells, cells + 1):
+                for dz in range(-cells, cells + 1):
+                    if dx * dx + dz * dz > cells * cells:
+                        continue
+                    px, pz = hx + dx, hy + dz
+                    if 0 <= px < HOLES_RES and 0 <= pz < HOLES_RES:
+                        mask[px, pz] = not hole
+                        changed += 1
+            self.holes_dirty.add((tx, ty))
+        return {"changed_cells": changed, "hole": hole, "dirty_tiles": len(self.holes_dirty)}
+
     # ------------------------------------------------------------------ png
 
     def export_png(self, path: str) -> dict:
@@ -285,8 +333,8 @@ class Terrain:
     # ------------------------------------------------------------------ save
 
     def save(self, map_dir: str) -> dict:
-        if not self.dirty and not self.splat_dirty:
-            return {"saved": False, "tiles": 0, "splats": 0}
+        if not self.dirty and not self.splat_dirty and not self.holes_dirty:
+            return {"saved": False, "tiles": 0, "splats": 0, "holes": 0}
         hdir = os.path.join(map_dir, "Landscape", "Heightmaps")
         written = 0
         for (tx, ty) in sorted(self.dirty):
@@ -302,7 +350,22 @@ class Terrain:
         self.dirty.clear()
         splats = save_splat_tiles(map_dir, self.splat_tiles, self.splat_dirty)
         self.splat_dirty.clear()
-        return {"saved": True, "tiles": written, "splats": splats.get("tiles", 0)}
+        written_holes = 0
+        if self.holes_dirty:
+            hd = os.path.join(map_dir, "Landscape", "Holes")
+            os.makedirs(hd, exist_ok=True)
+            for (tx, ty) in sorted(self.holes_dirty):
+                path = os.path.join(hd, f"Tile_{tx}_{ty}.bin")
+                tmp = path + ".tmp"
+                with open(tmp, "wb") as fh:
+                    fh.write(write_holes(self.holes[(tx, ty)]))
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                os.replace(tmp, path)
+                written_holes += 1
+            self.holes_dirty.clear()
+        return {"saved": True, "tiles": written, "splats": splats.get("tiles", 0),
+                "holes": written_holes}
 
 
 def load_terrain(map_dir: str) -> Terrain | None:
@@ -356,6 +419,21 @@ def load_terrain(map_dir: str) -> Terrain | None:
                 continue
             splat_tiles[(stx, sty)] = read_splatmap(open(os.path.join(sdir, name), "rb").read())
 
+    holes: dict[tuple[int, int], np.ndarray] = {}
+    hdir = os.path.join(map_dir, "Landscape", "Holes")
+    if os.path.isdir(hdir):
+        for name in os.listdir(hdir):
+            if not name.endswith(".bin"):
+                continue
+            parts = name[: -len(".bin")].split("_")
+            try:
+                htx, hty = int(parts[1]), int(parts[2])
+            except (IndexError, ValueError):
+                continue
+            _, hmask = read_holes(open(os.path.join(hdir, name), "rb").read())
+            holes[(htx, hty)] = hmask
+
     return Terrain(mosaic, min_x * TILE_SIZE, min_y * TILE_SIZE,
                    sorted(tiles.keys()), sea, source, raw_tiles=tiles,
-                   splat_tiles=splat_tiles, materials=read_tile_materials(map_dir))
+                   splat_tiles=splat_tiles, materials=read_tile_materials(map_dir),
+                   holes=holes)

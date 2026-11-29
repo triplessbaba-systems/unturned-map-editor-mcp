@@ -257,6 +257,12 @@ def cmd_paint(args) -> None:
     _print({"paint": res, "saved": False})
 
 
+def cmd_hole(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.at
+    _print({"holes": m.set_holes([[x, z]], radius=args.radius, hole=not args.fill), "saved": False})
+
+
 def cmd_newmap(args) -> None:
     dest = args.dest
     if os.path.exists(dest):
@@ -509,6 +515,12 @@ def build_parser() -> argparse.ArgumentParser:
         at={"nargs": 2, "type": float, "required": True},
         radius={"type": float, "default": 32.0},
         strength={"type": float, "default": 1.0},
+    )
+    _cmd(
+        sub, "hole", cmd_hole, "map",
+        at={"nargs": 2, "type": float, "required": True},
+        radius={"type": float, "default": 16.0},
+        fill={"action": "store_true"},
     )
     _cmd(
         sub, "newmap", cmd_newmap,

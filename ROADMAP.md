@@ -17,8 +17,9 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 | Map creation | template → blank map, spawn, terrain, trees, objects |
 | Roads | `Paths.dat` v6 + material table; add/delete; rendered top-down |
 | Zombie bounds | `Bounds.dat` + `Flags_Data.dat`; add/delete; spawn coverage |
+| Terrain holes | 1-bit hole cells; open/fill cave entrances |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 37 tools over stdio |
+| MCP server | 38 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -39,7 +40,6 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 
 - Object batching / culling repairs.
 - Foliage occupancy editing.
-- Terrain holes.
 - Multi-map diff and merge.
 - A small DSL for settlements and road networks.
 

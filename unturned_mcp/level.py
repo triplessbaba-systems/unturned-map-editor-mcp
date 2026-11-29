@@ -198,7 +198,8 @@ class LevelMap:
         return bool(self.dirty or self.trees_dirty or self.spawns_dirty
                     or self.paths_dirty or self.roads_dirty or self.nav_dirty
                     or (self.terrain is not None
-                        and (self.terrain.dirty or self.terrain.splat_dirty)))
+                        and (self.terrain.dirty or self.terrain.splat_dirty
+                             or self.terrain.holes_dirty)))
 
     def summary(self, assets=None) -> dict:
         xs = [o.pos[0] for o in self.objects]
@@ -435,6 +436,11 @@ class LevelMap:
         if self.terrain is None:
             raise ValueError("Bu haritada heightmap yok")
         return self.terrain.paint_material(material_guid, points, radius, strength)
+
+    def set_holes(self, points, radius: float = 16.0, hole: bool = True) -> dict:
+        if self.terrain is None:
+            raise ValueError("Bu haritada heightmap yok")
+        return self.terrain.set_hole(points, radius, hole)
 
     def materials_at(self, x: float, z: float) -> dict:
         if self.terrain is None:
@@ -698,7 +704,8 @@ class LevelMap:
             self.nav_dirty = False
             files["nav_bounds"] = {"bytes": len(bdata), "path": bpath,
                                    "count": len(self.nav_bounds)}
-        if self.terrain is not None and (self.terrain.dirty or self.terrain.splat_dirty):
+        if self.terrain is not None and (self.terrain.dirty or self.terrain.splat_dirty
+                                         or self.terrain.holes_dirty):
             files["terrain"] = self.terrain.save(self.path)
         return {"saved": True, "path": self.path, "files": files}
 
@@ -749,6 +756,8 @@ class LevelMap:
                 files.append(f"Landscape/Heightmaps/Tile_{tx}_{ty}_Source.heightmap")
             for tx, ty in sorted(self.terrain.splat_tiles):
                 files.append(f"Landscape/Splatmaps/Tile_{tx}_{ty}_Source.splatmap")
+            for tx, ty in sorted(self.terrain.holes):
+                files.append(f"Landscape/Holes/Tile_{tx}_{ty}.bin")
         return files
 
     def snapshot(self, label: str = "manual") -> dict:

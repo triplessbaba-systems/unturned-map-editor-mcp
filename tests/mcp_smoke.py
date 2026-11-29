@@ -72,6 +72,11 @@ async def main() -> int:
         })
         print("nav:", nav)
 
+        hole = await call(session, "terrain_hole", {
+            "points": [[-600.0, 200.0]], "radius": 12.0, "hole": True,
+        })
+        print("hole:", hole)
+
         sculpt = await call(session, "terrain_sculpt", {
             "mode": "raise", "points": [[-576.0, 192.0]], "radius": 40.0, "strength": 10.0,
         })

@@ -5,8 +5,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-37%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-29%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-38%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-31%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -40,6 +40,7 @@ version-gated and tested against real maps.
 | Trees | v8 read + write, v5/v6 read, placement |
 | Spawns | `Players.dat` v4 read + write |
 | Terrain | `raise/lower/smooth/flatten/set`, 16-bit PNG import/export |
+| Holes | 1-bit `Landscape/Holes` cells; open/fill cave entrances |
 | Materials | 8-layer splatmap painting by material GUID |
 | Roads | `Paths.dat` v6 + `Roads.dat` materials; add/delete, Bezier splines |
 | Zombie bounds | `Bounds.dat` + `Flags_Data.dat`; add/delete, spawn coverage check |
@@ -114,6 +115,7 @@ terrain_materials(-576, 192)          # 8 material GUIDs for that tile
 terrain_paint(<grass guid>, [[-576,192]], radius=40)
 road_add([[-640,192], [-576,200], [-500,210]], material=0)
 nav_add([-576,192], [400,400], max_zombies=32)
+terrain_hole([[-600,200]], radius=12)
 validate_map()
 render_preview("C:/work/after.png")
 render_view(width=960, height=540)
@@ -132,10 +134,11 @@ save_map()
 | Splatmap paint | 15/15 untouched tiles identical |
 | Roads round-trip | 23 paths + 10 materials byte-identical |
 | Zombie bounds round-trip | 19 bounds + 1 orphan flag entry byte-identical |
+| Holes round-trip | PEI hole tiles byte-identical |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 29 passing (8 hermetic, 21 integration) |
+| Tests | 31 passing (9 hermetic, 22 integration) |
 
 ## Docs
 

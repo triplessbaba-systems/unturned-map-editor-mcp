@@ -258,6 +258,12 @@ def terrain_paint(material_guid: str, points: list[list[float]], radius: float =
 
 
 @server.tool()
+def terrain_hole(points: list[list[float]], radius: float = 16.0, hole: bool = True) -> dict:
+    """Arazide delik acar (hole=True) veya kapatir. points: [[x,z], ...]."""
+    return _map().set_holes(points, radius, hole)
+
+
+@server.tool()
 def terrain_export_png(out_path: str) -> dict:
     """Araziyi 16-bit yukseklik haritasi olarak PNG'ye yazar (4 m/piksel)."""
     t = _map().terrain

@@ -133,6 +133,22 @@ def test_synthetic_nav(tmp_path):
     assert len(LevelMap.open(tmp_path / "SYN").nav_bounds) == 1
 
 
+def test_synthetic_holes(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    m.set_holes([[512, 512]], radius=20.0, hole=True)
+    m.save(backup=False)
+
+    again = LevelMap.open(tmp_path / "SYN")
+    mask = again.terrain.holes[(0, 0)]
+    assert not mask[128, 128]
+    assert again.validate()["ok"]
+
+    again.set_holes([[512, 512]], radius=20.0, hole=False)
+    again.save(backup=False)
+    assert LevelMap.open(tmp_path / "SYN").terrain.holes[(0, 0)][128, 128]
+
+
 def test_synthetic_snapshot_restores_splat_and_height(tmp_path):
     build_map(str(tmp_path / "SYN"))
     m = LevelMap.open(tmp_path / "SYN")

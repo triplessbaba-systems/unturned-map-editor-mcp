@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Terrain holes: `Landscape/Holes/*.bin` read/write (1 bit per 4 m cell,
+  set = ground). `terrain_hole` opens or fills holes; untouched tiles stay
+  byte-identical; holes render as dark cells in the top-down preview.
+- MCP surface grew to 38 tools; 31 tests.
+
 ## 0.5.0
 
 - Zombie/nav bounds: `Environment/Bounds.dat` and `Flags_Data.dat` read/write,

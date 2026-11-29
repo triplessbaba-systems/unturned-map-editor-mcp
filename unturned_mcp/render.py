@@ -75,6 +75,17 @@ def render_map(level, out_path: str, highlight: set[int] | None = None,
             outline=(70, 210, 255, 150), width=max(1, scale),
         )
 
+    for (tx, ty), mask in level.terrain.holes.items():
+        for hx, hy in np.argwhere(~mask):
+            x0 = tx * 1024.0 + float(hy) * 4.0
+            z0 = ty * 1024.0 + float(hx) * 4.0
+            sx0, sy0 = px(x0, z0)
+            draw.rectangle(
+                [(sx0 - offset[0]) * scale, (sy0 - offset[1]) * scale,
+                 (sx0 - offset[0] + 4.0) * scale, (sy0 - offset[1] + 4.0) * scale],
+                fill=(18, 16, 14, 230),
+            )
+
     for road in level.roads:
         pts = bezier_points(road, steps=8)
         xy = []

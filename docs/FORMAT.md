@@ -158,6 +158,15 @@ by their sum. The eight layer GUIDs per tile live in `Level.hierarchy` under
 `Coord` → `Materials`. Painting by GUID resolves the layer per tile, so the API
 does not expose tile-local indices.
 
+## Terrain holes
+
+`Landscape/Holes/Tile_x_y.bin`: `u8` version (1), then 256 rows × 32 bytes
+(8,192 bytes total). Bits are LSB-first, eight cells per byte. A **set** bit is
+ground; a clear bit removes that 4 m quad from the drawn mesh and collider.
+
+Index `[x, y]` matches the splatmap transposition: `x` from world Z, `y` from
+world X. Missing files mean the whole tile is solid, so old maps never need one.
+
 ## Water level
 
 Two independent sources agree on stock maps:
