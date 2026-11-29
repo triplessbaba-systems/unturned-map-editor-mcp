@@ -8,7 +8,7 @@ version = "0.3.0"
 description = "Read, edit, validate and preview Unturned level files through MCP."
 readme = "README.md"
 license = "MIT"
-authors = [{ name = "ume contributors" }]
+authors = [{ name = "unturned-mcp contributors" }]
 requires-python = ">=3.11"
 keywords = ["unturned", "mcp", "level-editor", "map", "game-modding", "reverse-engineering"]
 classifiers = [
@@ -37,6 +37,11 @@ dev = [
 [project.scripts]
 unturned-level = "unturned_mcp.cli:main"
 unturned-level-mcp = "unturned_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/triplessbaba-systems/unturned-mcp"
+Repository = "https://github.com/triplessbaba-systems/unturned-mcp"
+Issues = "https://github.com/triplessbaba-systems/unturned-mcp/issues"
 
 [tool.setuptools]
 packages = ["unturned_mcp"]

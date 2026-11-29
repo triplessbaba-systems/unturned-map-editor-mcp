@@ -269,6 +269,9 @@ def render_view(level, out_path: str, camera=None, target=None,
               fill=(255, 255, 255, 230))
     draw.text((12, 26), "software preview: heightmap + proxies, not the game renderer",
               fill=(255, 255, 255, 180))
+    if width >= 480:
+        draw.text((12, height - 22), "orange: objects   green: trees   cyan: spawn",
+                  fill=(255, 255, 255, 210))
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
     img.save(out_path, quality=92)

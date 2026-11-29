@@ -1,8 +1,9 @@
-# ume
+# unturned-mcp
 
 **Read, edit, validate and preview Unturned level files — through MCP or a CLI.**
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
+[![CI](https://github.com/triplessbaba-systems/unturned-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
 ![MCP](https://img.shields.io/badge/MCP-30%20tools-6f42c1)
 ![Tests](https://img.shields.io/badge/tests-25%20passing-brightgreen)
@@ -17,7 +18,7 @@ just the same files Unturned reads.
 ## What it is
 
 Unturned maps are folders of binary files. The in-game editor is a UI on top of
-them. `ume` works on the files directly, so an agent or a script can:
+them. The tool works on the files directly, so an agent or a script can:
 
 - place, move and delete objects and trees by name;
 - sculpt terrain and paint ground materials;
@@ -49,8 +50,8 @@ version-gated and tested against real maps.
 ## Install
 
 ```bash
-git clone <repo>
-cd ume
+git clone https://github.com/triplessbaba-systems/unturned-mcp.git
+cd unturned-mcp
 python -m pip install -e ".[dev]"
 ```
 
@@ -91,7 +92,7 @@ python -m unturned_mcp.cli verify
       "type": "local",
       "command": ["python", "-m", "unturned_mcp.server"],
       "enabled": true,
-      "environment": { "PYTHONPATH": "/absolute/path/to/ume" }
+      "environment": { "PYTHONPATH": "/absolute/path/to/unturned-mcp" }
     }
   }
 }

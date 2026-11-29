@@ -3,8 +3,8 @@
 ## Setup
 
 ```powershell
-git clone <repo>
-cd ume
+git clone https://github.com/triplessbaba-systems/unturned-mcp.git
+cd unturned-mcp
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -e ".[dev]"
