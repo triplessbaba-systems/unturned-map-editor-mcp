@@ -216,6 +216,28 @@ def road_delete(indices: list[int]) -> dict:
 
 
 @server.tool()
+def nav_bounds() -> dict:
+    """Zombi/nav sinirlarini listeler."""
+    m = _map()
+    return {"count": len(m.nav_bounds), "bounds": [b.as_dict() for b in m.nav_bounds]}
+
+
+@server.tool()
+def nav_add(center: list[float], size: list[float], difficulty: str = "",
+            max_zombies: int = 64, spawn_zombies: bool = True,
+            hyper_agro: bool = False, max_boss_zombies: int = -1) -> dict:
+    """XZ merkez ve boyutla zombi siniri ekler. center/size 2 veya 3 bilesen olabilir."""
+    return _map().nav_add(center, size, difficulty, max_zombies, spawn_zombies,
+                          hyper_agro, max_boss_zombies)
+
+
+@server.tool()
+def nav_delete(indices: list[int]) -> dict:
+    """Nav sinirlarini indeksle siler."""
+    return _map().nav_delete(indices)
+
+
+@server.tool()
 def terrain_sculpt(mode: str, points: list[list[float]], radius: float = 32.0,
                    strength: float = 5.0, target: float | None = None) -> dict:
     """Arazi fircasi. mode: raise|lower|smooth|flatten|set. points: [[x,z], ...]."""

@@ -204,6 +204,24 @@ def cmd_road_del(args) -> None:
     _print({"deleted": m.road_delete(args.index), "saved": False})
 
 
+def cmd_nav(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print({"count": len(m.nav_bounds), "bounds": [b.as_dict() for b in m.nav_bounds]})
+
+
+def cmd_nav_add(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    res = m.nav_add(args.center, args.size, difficulty=args.difficulty,
+                    max_zombies=args.max_zombies, spawn_zombies=not args.no_spawn,
+                    hyper_agro=args.hyper_agro, max_boss_zombies=args.max_boss)
+    _print({"nav": res, "saved": False})
+
+
+def cmd_nav_del(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print({"deleted": m.nav_delete(args.index), "saved": False})
+
+
 def cmd_create(args) -> None:
     dest = args.dest
     if os.path.exists(dest):
@@ -462,6 +480,18 @@ def build_parser() -> argparse.ArgumentParser:
         loop={"action": "store_true"},
     )
     _cmd(sub, "road-del", cmd_road_del, "map", index={"nargs": "+", "type": int, "required": True})
+    _cmd(sub, "nav", cmd_nav, "map")
+    _cmd(
+        sub, "nav-add", cmd_nav_add, "map",
+        center={"nargs": 2, "type": float, "required": True},
+        size={"nargs": 2, "type": float, "required": True},
+        difficulty={"default": ""},
+        max_zombies={"type": int, "default": 64},
+        no_spawn={"action": "store_true"},
+        hyper_agro={"action": "store_true"},
+        max_boss={"type": int, "default": -1},
+    )
+    _cmd(sub, "nav-del", cmd_nav_del, "map", index={"nargs": "+", "type": int, "required": True})
     _cmd(
         sub, "create", cmd_create,
         template={"default": "PEI"},

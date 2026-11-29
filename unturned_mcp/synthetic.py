@@ -12,6 +12,7 @@ import struct
 import numpy as np
 
 from .binary import Writer
+from .nav import NavBound, write_bounds, write_flags
 from .roads import RoadMaterial, write_materials, write_paths
 from .splat import LAYERS, SPLAT_RES, write_splatmap
 from .terrain import CELL_M, CELLS, TILE_HEIGHT, TILE_SIZE
@@ -121,6 +122,14 @@ def build_map(dest: str, tiles: int = 2, seed: int = 7) -> dict:
         fh.write(write_materials(2, road_mats))
     with open(os.path.join(dest, "Environment", "Paths.dat"), "wb") as fh:
         fh.write(write_paths(6, []))
+
+    # Zombi/nav siniri: tum adayi kapsar
+    total = tiles * int(TILE_SIZE)
+    bound = NavBound((total / 2, 150.0, total / 2), (total, 400.0, total), "", 64, True, False, -1)
+    with open(os.path.join(dest, "Environment", "Bounds.dat"), "wb") as fh:
+        fh.write(write_bounds(1, [bound]))
+    with open(os.path.join(dest, "Environment", "Flags_Data.dat"), "wb") as fh:
+        fh.write(write_flags(5, [bound]))
 
     # Level.hierarchy: deniz hacmi + karo materyalleri
     material_guids = [f"{i:032x}" for i in range(1, LAYERS + 1)]

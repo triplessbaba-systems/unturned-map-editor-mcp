@@ -115,6 +115,24 @@ def test_synthetic_roads(tmp_path):
     assert len(LevelMap.open(tmp_path / "SYN").roads) == 0
 
 
+def test_synthetic_nav(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    assert len(m.nav_bounds) == 1
+    assert m.nav_bounds[0].contains(m.spawns[0].pos[0], m.spawns[0].pos[2])
+
+    res = m.nav_add([1000, 1000], [300, 300], max_zombies=32)
+    assert res["bounds"] == 2
+    m.save(backup=False)
+    again = LevelMap.open(tmp_path / "SYN")
+    assert len(again.nav_bounds) == 2
+    assert again.nav_bounds[1].max_zombies == 32
+
+    again.nav_delete([1])
+    again.save(backup=False)
+    assert len(LevelMap.open(tmp_path / "SYN").nav_bounds) == 1
+
+
 def test_synthetic_snapshot_restores_splat_and_height(tmp_path):
     build_map(str(tmp_path / "SYN"))
     m = LevelMap.open(tmp_path / "SYN")

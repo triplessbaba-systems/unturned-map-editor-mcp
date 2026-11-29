@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 
 from .binary import Reader, Writer
 from .guids import guid_from_raw, guid_to_raw
+from .nav import NavBound, flags_for, load_nav, write_bounds, write_flags
 from .roads import (
     PlacedRoad,
     RoadJoint,
@@ -89,12 +90,17 @@ class LevelMap:
     road_materials: list[RoadMaterial]
     paths_version: int
     roads_version: int
+    nav_bounds: list[NavBound]
+    nav_extras: list[NavBound]
+    bounds_version: int
+    flags_version: int
     terrain: Terrain | None
     dirty: bool = False
     trees_dirty: bool = False
     spawns_dirty: bool = False
     paths_dirty: bool = False
     roads_dirty: bool = False
+    nav_dirty: bool = False
     _snap_dir: str = field(default="", init=False)
 
     # ------------------------------------------------------------------ open
@@ -136,6 +142,8 @@ class LevelMap:
         if os.path.exists(roads_path):
             roads_version, road_materials = read_materials(open(roads_path, "rb").read())
 
+        bounds_version, flags_version, nav_bounds, nav_extras = load_nav(os.path.join(p, "Environment"))
+
         terrain = load_terrain(p)
 
         m = cls(
@@ -156,6 +164,10 @@ class LevelMap:
             road_materials=road_materials,
             paths_version=paths_version,
             roads_version=roads_version,
+            nav_bounds=nav_bounds,
+            nav_extras=nav_extras,
+            bounds_version=bounds_version,
+            flags_version=flags_version,
             terrain=terrain,
         )
         m._snap_dir = os.path.join(p, ".ume", "snapshots")
@@ -184,7 +196,7 @@ class LevelMap:
     @property
     def is_dirty(self) -> bool:
         return bool(self.dirty or self.trees_dirty or self.spawns_dirty
-                    or self.paths_dirty or self.roads_dirty
+                    or self.paths_dirty or self.roads_dirty or self.nav_dirty
                     or (self.terrain is not None
                         and (self.terrain.dirty or self.terrain.splat_dirty)))
 
@@ -208,6 +220,7 @@ class LevelMap:
             "spawns": len(self.spawns),
             "roads": len(self.roads),
             "road_materials": len(self.road_materials),
+            "nav_bounds": len(self.nav_bounds),
             "dirty": self.is_dirty,
             "bbox": {
                 "x": [round(min(xs), 1), round(max(xs), 1)],
@@ -383,6 +396,34 @@ class LevelMap:
             self.paths_dirty = True
         return {"removed": removed}
 
+    def nav_add(self, center, size, difficulty: str = "", max_zombies: int = 64,
+                spawn_zombies: bool = True, hyper_agro: bool = False,
+                max_boss_zombies: int = -1) -> dict:
+        if len(center) == 2:
+            cx, cz = float(center[0]), float(center[1])
+            cy = (self.terrain.sea_level if self.terrain and self.terrain.sea_level is not None else 0.0) + 50.0
+        else:
+            cx, cy, cz = (float(center[0]), float(center[1]), float(center[2]))
+        if len(size) == 2:
+            sx, sz = float(size[0]), float(size[1])
+            sy = 200.0
+        else:
+            sx, sy, sz = (float(size[0]), float(size[1]), float(size[2]))
+        bound = NavBound((cx, cy, cz), (sx, sy, sz), difficulty, int(max_zombies),
+                         bool(spawn_zombies), bool(hyper_agro), int(max_boss_zombies))
+        self.nav_bounds.append(bound)
+        self.nav_dirty = True
+        return {"bounds": len(self.nav_bounds), "bound": bound.as_dict()}
+
+    def nav_delete(self, indices) -> dict:
+        wanted = {int(i) for i in indices}
+        before = len(self.nav_bounds)
+        self.nav_bounds = [b for i, b in enumerate(self.nav_bounds) if i not in wanted]
+        removed = before - len(self.nav_bounds)
+        if removed:
+            self.nav_dirty = True
+        return {"removed": removed}
+
     def sculpt(self, mode: str, points, radius: float = 32.0, strength: float = 5.0,
                target: float | None = None) -> dict:
         if self.terrain is None:
@@ -525,6 +566,20 @@ class LevelMap:
                 if bad_roads <= 5:
                     warnings.append({"type": "road", "index": i, "problem": problem})
 
+        spawns_outside_nav = 0
+        if self.nav_bounds:
+            for s in self.spawns:
+                if not any(b.contains(s.pos[0], s.pos[2]) for b in self.nav_bounds):
+                    spawns_outside_nav += 1
+            if spawns_outside_nav:
+                warnings.append({
+                    "type": "spawns_outside_nav",
+                    "count": spawns_outside_nav,
+                    "note": "Bu spawn noktalari hicbir zombi/nav sinirinin icinde degil.",
+                })
+        bounds_outside = sum(1 for b in self.nav_bounds
+                             if abs(b.center[0]) > 4096 or abs(b.center[2]) > 4096)
+
         if spawn_outside or spawn_in_water or spawn_below:
             warnings.append({
                 "type": "spawnpoints",
@@ -575,6 +630,9 @@ class LevelMap:
             "spawns": len(self.spawns),
             "roads": len(self.roads),
             "bad_roads": bad_roads,
+            "nav_bounds": len(self.nav_bounds),
+            "spawns_outside_nav": spawns_outside_nav,
+            "bounds_outside_world": bounds_outside,
             "duplicate_ids": len(dupes),
             "region_mismatch": region_bad,
             "outside_world": outside,
@@ -630,6 +688,16 @@ class LevelMap:
             self.roads_version = max(2, self.roads_version)
             files["road_materials"] = {"bytes": len(data), "path": path,
                                        "count": len(self.road_materials)}
+        if self.nav_dirty:
+            bpath = os.path.join(self.path, "Environment", "Bounds.dat")
+            fpath = os.path.join(self.path, "Environment", "Flags_Data.dat")
+            bdata = write_bounds(self.bounds_version, self.nav_bounds)
+            fdata = write_flags(self.flags_version, flags_for(self.nav_bounds, self.nav_extras))
+            _atomic_write(bpath, bdata)
+            _atomic_write(fpath, fdata)
+            self.nav_dirty = False
+            files["nav_bounds"] = {"bytes": len(bdata), "path": bpath,
+                                   "count": len(self.nav_bounds)}
         if self.terrain is not None and (self.terrain.dirty or self.terrain.splat_dirty):
             files["terrain"] = self.terrain.save(self.path)
         return {"saved": True, "path": self.path, "files": files}
@@ -672,7 +740,8 @@ class LevelMap:
     def _snapshot_files(self) -> list[str]:
         files = ["Level/Objects.dat"]
         for rel in ("Terrain/Trees.dat", "Spawns/Players.dat",
-                    "Environment/Paths.dat", "Environment/Roads.dat"):
+                    "Environment/Paths.dat", "Environment/Roads.dat",
+                    "Environment/Bounds.dat", "Environment/Flags_Data.dat"):
             if os.path.exists(os.path.join(self.path, rel)):
                 files.append(rel)
         if self.terrain is not None:
@@ -768,6 +837,8 @@ class LevelMap:
         self.spawns = fresh.spawns
         self.roads = fresh.roads
         self.road_materials = fresh.road_materials
+        self.nav_bounds = fresh.nav_bounds
+        self.nav_extras = fresh.nav_extras
         self.terrain = fresh.terrain
         self.available_instance_id = fresh.available_instance_id
         self.objects_version = fresh.objects_version
@@ -775,11 +846,13 @@ class LevelMap:
         self.spawns_version = fresh.spawns_version
         self.paths_version = fresh.paths_version
         self.roads_version = fresh.roads_version
+        self.bounds_version = fresh.bounds_version
+        self.flags_version = fresh.flags_version
         self.dirty = self.trees_dirty = self.spawns_dirty = False
-        self.paths_dirty = self.roads_dirty = False
+        self.paths_dirty = self.roads_dirty = self.nav_dirty = False
         return {"restored": snapshot_id, "files": restored, "objects": len(self.objects),
                 "trees": len(self.trees), "spawns": len(self.spawns),
-                "roads": len(self.roads)}
+                "roads": len(self.roads), "nav_bounds": len(self.nav_bounds)}
 
 
 # ---------------------------------------------------------------------- binary io

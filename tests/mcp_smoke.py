@@ -67,6 +67,11 @@ async def main() -> int:
         })
         print("road:", road)
 
+        nav = await call(session, "nav_add", {
+            "center": [-576.0, 192.0], "size": [400.0, 400.0], "max_zombies": 32,
+        })
+        print("nav:", nav)
+
         sculpt = await call(session, "terrain_sculpt", {
             "mode": "raise", "points": [[-576.0, 192.0]], "radius": 40.0, "strength": 10.0,
         })

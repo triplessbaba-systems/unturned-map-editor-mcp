@@ -2,7 +2,7 @@
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (34)
+## Araçlar (37)
 
 **Harita**
 
@@ -43,6 +43,8 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `spawn_set` / `spawn_list` | Oyuncu spawn noktaları |
 | `road_materials` / `road_list` | Yol materyalleri ve mevcut yollar |
 | `road_add` / `road_delete` | Bezier yol ekle / sil |
+| `nav_bounds` | Zombi/nav sinirlarini listeler |
+| `nav_add` / `nav_delete` | XZ merkez + boyutla sinir ekle / sil |
 | `validate_map` | Bölge, çakışan ID, dünya dışı, eksik asset, spawn, pivot sapması |
 | `pivot_profile_build` | Resmi haritalardan GUID başına pivot istatistiği |
 | `render_preview` | Top-down PNG |
@@ -136,6 +138,15 @@ road_list()
 save_map()
 ```
 
+**Zombi siniri**
+
+```
+nav_bounds()
+nav_add([-576, 192], [400, 400], max_zombies=32)
+validate_map()      # spawns_outside_nav kontrolu
+save_map()
+```
+
 **Bozuk yerleşimi bul ve düzelt**
 
 ```
@@ -156,7 +167,7 @@ object_snap_ground(ids=[283])  # sadece seçili objeler
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 27 test (7 sentetik, 20 entegrasyon)
+python -m pytest tests -q          # 29 test (8 sentetik, 21 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -167,7 +178,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 34
+tools: 37
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

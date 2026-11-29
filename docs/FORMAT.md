@@ -176,6 +176,32 @@ water volume, spawn/volume nodes, and the per-tile material lists. The parser
 only needs `Coord`+`Materials` and the sea-level volume, but the file is the
 authority for both.
 
+## Zombie / nav bounds
+
+`Environment/Bounds.dat`:
+
+| Field | Type |
+|---|---|
+| version | u8 (1) |
+| count | u8 |
+| per bound | center 3 × f32, size 3 × f32 |
+
+`Environment/Flags_Data.dat` holds the per-bound gameplay flags:
+
+| Field | Type | Condition |
+|---|---|---|
+| version | u8 (5 on PEI) | |
+| count | u8 | may exceed the bound count |
+| difficulty | string | |
+| max_zombies | u8 | version > 1 |
+| spawn_zombies | bool | version > 2 |
+| hyper_agro | bool | version ≥ 4 |
+| max_boss_zombies | i32 | version ≥ 5 |
+
+PEI ships 19 bounds and **20** flag entries: one orphan flag has no bound.
+The loader keeps it and writes it back, otherwise the file is not
+byte-identical. Bounds are XZ rectangles; Y is irrelevant to containment.
+
 ## Roads
 
 `Environment/Roads.dat` is the material table:

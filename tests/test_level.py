@@ -9,6 +9,7 @@ import pytest
 from unturned_mcp import paths
 from unturned_mcp.assets import AssetIndex
 from unturned_mcp.level import LevelMap, _write_objects, guid_from_raw, guid_to_raw, region_of
+from unturned_mcp.nav import flags_for, write_bounds, write_flags
 from unturned_mcp.roads import write_materials, write_paths
 from unturned_mcp.spawns import write_player_spawns
 from unturned_mcp.terrain import load_terrain
@@ -133,6 +134,17 @@ def test_roads_roundtrip():
     assert write_materials(m.roads_version, m.road_materials) == roads_raw
     assert len(m.roads) == 23
     assert len(m.road_materials) == 10
+
+
+def test_nav_roundtrip():
+    m = LevelMap.open(paths.resolve_map("PEI"))
+    env = os.path.join(m.path, "Environment")
+    bounds_raw = open(os.path.join(env, "Bounds.dat"), "rb").read()
+    flags_raw = open(os.path.join(env, "Flags_Data.dat"), "rb").read()
+    assert write_bounds(m.bounds_version, m.nav_bounds) == bounds_raw
+    assert write_flags(m.flags_version, flags_for(m.nav_bounds, m.nav_extras)) == flags_raw
+    assert len(m.nav_bounds) == 19
+    assert len(m.nav_extras) == 1
 
 
 def test_create_blank_map(tmp_path):

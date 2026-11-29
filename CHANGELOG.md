@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Zombie/nav bounds: `Environment/Bounds.dat` and `Flags_Data.dat` read/write,
+  byte-identical on PEI (19 bounds + 1 orphan flag entry).
+- `nav_bounds`, `nav_add`, `nav_delete`; bounds render in the top-down preview.
+- Validation warns when player spawns fall outside every bound.
+- MCP surface grew to 37 tools; 29 tests.
+
 ## 0.4.0
 
 - Road support: `Paths.dat` v6 reader/writer (byte-identical on PEI's 23 roads)

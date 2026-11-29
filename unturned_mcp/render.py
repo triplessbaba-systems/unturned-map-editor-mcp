@@ -62,6 +62,19 @@ def render_map(level, out_path: str, highlight: set[int] | None = None,
     draw = ImageDraw.Draw(img, "RGBA")
     mark = highlight or set()
 
+    for b in level.nav_bounds:
+        x0 = b.center[0] - b.size[0] / 2.0
+        x1 = b.center[0] + b.size[0] / 2.0
+        z0 = b.center[2] - b.size[2] / 2.0
+        z1 = b.center[2] + b.size[2] / 2.0
+        sx0, sy0 = px(x0, z0)
+        sx1, sy1 = px(x1, z1)
+        draw.rectangle(
+            [(sx0 - offset[0]) * scale, (sy0 - offset[1]) * scale,
+             (sx1 - offset[0]) * scale, (sy1 - offset[1]) * scale],
+            outline=(70, 210, 255, 150), width=max(1, scale),
+        )
+
     for road in level.roads:
         pts = bezier_points(road, steps=8)
         xy = []
