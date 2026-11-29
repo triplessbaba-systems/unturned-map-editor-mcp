@@ -1,0 +1,299 @@
+"""Unturned Level MCP sunucusu.
+
+Calistirma:
+    python -m unturned_mcp.server
+
+Araçlar harita dosyalarini semantik seviyede yonetir; model ham bayt gormez.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from mcp.server.mcpserver import MCPServer
+
+from . import __version__, paths
+from .assets import AssetIndex
+from .level import LevelMap
+from .pivot import build_from_installed, default_cache, load_profile
+from .render import render_map
+
+server = MCPServer(
+    "unturned-level",
+    version=__version__,
+    instructions=(
+        "Unturned harita dosyalarini okur ve yazar. Once open_map veya fork_map cagir. "
+        "Obje koymadan once object_search ile GUID bul. Degisiklikten sonra validate ve "
+        "render_preview calistir, en son save_map. Harita acikken dosyalar kilitli olabilir."
+    ),
+)
+
+_state: dict = {"map": None, "assets": None, "profile": None}
+
+
+def _map() -> LevelMap:
+    m = _state["map"]
+    if m is None:
+        raise RuntimeError("Once open_map(path) veya fork_map(source, dest) cagir.")
+    return m
+
+
+def _assets() -> AssetIndex:
+    idx = _state["assets"]
+    if idx is None:
+        idx = AssetIndex(cache_path=os.path.join(os.getcwd(), "out", "assetdb.json"))
+        idx.build()
+        _state["assets"] = idx
+    return idx
+
+
+def _profile() -> dict:
+    prof = _state["profile"]
+    if prof is None:
+        prof = load_profile(default_cache())
+        if not prof.get("assets"):
+            prof = build_from_installed()
+        _state["profile"] = prof
+    return prof
+
+
+def _resolve(name_or_path: str) -> str:
+    p = Path(name_or_path)
+    if p.is_dir():
+        return str(p.resolve())
+    for base in [paths.maps_dir(), paths.bundles_dir() / "Workshop" / "Maps"]:
+        cand = base / name_or_path
+        if cand.is_dir():
+            return str(cand.resolve())
+    raise FileNotFoundError(f"Harita bulunamadi: {name_or_path}")
+
+
+@server.tool()
+def list_maps() -> dict:
+    """Kurulu haritalari listeler (Unturned/Maps altindakiler)."""
+    return {
+        "install": str(paths.find_unturned() or ""),
+        "maps": [{"name": p.name, "path": str(p)} for p in paths.list_maps()],
+    }
+
+
+@server.tool()
+def open_map(path: str) -> dict:
+    """Bir haritayi acar. path: harita adi ("PEI") veya tam klasor yolu."""
+    m = LevelMap.open(_resolve(path))
+    _state["map"] = m
+    return m.summary(_assets())
+
+
+@server.tool()
+def fork_map(source: str, dest: str) -> dict:
+    """Haritayi kopyalar ve kopyayi calisma haritasi yapar. Orijinal degismez."""
+    src = LevelMap.open(_resolve(source))
+    m = src.fork(dest)
+    _state["map"] = m
+    return {"source": src.path, "dest": m.path, "objects": len(m.objects),
+            "trees": len(m.trees), "spawns": len(m.spawns), "size": m.size_name}
+
+
+@server.tool()
+def map_create(template: str, dest: str, spawn: list[float] | None = None,
+               yaw: float = 0.0, clear_objects: bool = True, clear_trees: bool = True) -> dict:
+    """Sablondan yeni harita uretir: objeler/agaclar temizlenir, istege bagli spawn konur."""
+    sp = None
+    if spawn:
+        sp = [spawn[0], 0.0, spawn[1]] if len(spawn) == 2 else [spawn[0], spawn[1], spawn[2]]
+    m = LevelMap.create(_resolve(template), dest, clear_objects=clear_objects,
+                        clear_trees=clear_trees, spawn=sp, yaw=yaw)
+    _state["map"] = m
+    return {"dest": m.path, "objects": len(m.objects), "trees": len(m.trees),
+            "spawns": len(m.spawns), "size": m.size_name}
+
+
+@server.tool()
+def map_summary() -> dict:
+    """Acik haritanin ozeti: boyut, obje sayisi, sinirlar, deniz seviyesi, en sik objeler."""
+    return _map().summary(_assets())
+
+
+@server.tool()
+def object_search(query: str, limit: int = 10, category: str = "") -> dict:
+    """Isimle obje asset'i arar. Ornek: "fence", "house", "wall", "tree"."""
+    idx = _assets()
+    if not idx.assets:
+        idx.build()
+    hits = idx.search(query, limit=limit, category=category or None)
+    return {"query": query, "count": len(hits), "results": hits}
+
+
+@server.tool()
+def object_place(guid: str, points: list[list[float]], rot: list[float] | None = None,
+                 scale: list[float] | None = None, snap: bool = True, pivot: bool = True) -> dict:
+    """Objeleri GUID ile yerlestirir. snap=True ise zemine, pivot=True ise assetin medyan pivotuna oturtur."""
+    r = rot or [0.0, 0.0, 0.0]
+    s = scale or [1.0, 1.0, 1.0]
+    return _map().place(guid, points, r, s, snap, _profile() if pivot else None, pivot)
+
+
+@server.tool()
+def object_move(ids: list[int], delta: list[float]) -> dict:
+    """Objeleri instance ID ile tasir. delta: [dx, dy, dz]."""
+    return _map().move(ids, delta)
+
+
+@server.tool()
+def object_delete(ids: list[int]) -> dict:
+    """Objeleri instance ID ile siler."""
+    return _map().delete(ids)
+
+
+@server.tool()
+def object_query(rect: list[float] | None = None, guid: str = "", limit: int = 100) -> dict:
+    """Objeleri sorgular. rect: [min_x, min_z, max_x, max_z]."""
+    rows = _map().query(rect=rect, guid=guid or None, limit=limit)
+    return {"count": len(rows), "objects": rows}
+
+
+@server.tool()
+def tree_place(guid: str, points: list[list[float]], rot: list[float] | None = None,
+               scale: list[float] | None = None, snap: bool = True) -> dict:
+    """Agac/kaya yerlestirir. GUID'ler object_search(category="Trees") ile bulunur."""
+    return _map().place_tree(guid, points, rot or [0, 0, 0], scale or [1, 1, 1], snap)
+
+
+@server.tool()
+def tree_query(rect: list[float] | None = None, limit: int = 100) -> dict:
+    """Yerlestirilmis agaclari listeler. rect: [min_x, min_z, max_x, max_z]."""
+    m = _map()
+    rows = m.trees
+    if rect:
+        x0, z0, x1, z1 = rect
+        rows = [t for t in rows if x0 <= t.pos[0] <= x1 and z0 <= t.pos[2] <= z1]
+    out = [{"index": i, **t.as_dict()} for i, t in enumerate(rows[:limit])]
+    return {"count": len(rows), "trees": out}
+
+
+@server.tool()
+def spawn_set(points: list[list[float]], yaw: float = 0.0, alternate: bool = False) -> dict:
+    """Oyuncu spawn noktalarini ayarlar. points: [[x,z], ...] veya [[x,y,z], ...]."""
+    norm = []
+    for p in points:
+        norm.append([p[0], p[1], p[2]] if len(p) >= 3 else [p[0], 0.0, p[1]])
+    return _map().set_spawns(norm, yaw=yaw, alternate=alternate)
+
+
+@server.tool()
+def spawn_list() -> dict:
+    """Mevcut oyuncu spawn noktalarini listeler."""
+    return {"count": len(_map().spawns), "spawns": [s.as_dict() for s in _map().spawns]}
+
+
+@server.tool()
+def terrain_sculpt(mode: str, points: list[list[float]], radius: float = 32.0,
+                   strength: float = 5.0, target: float | None = None) -> dict:
+    """Arazi fircasi. mode: raise|lower|smooth|flatten|set. points: [[x,z], ...]."""
+    return _map().sculpt(mode, points, radius, strength, target)
+
+
+@server.tool()
+def terrain_materials(x: float, z: float) -> dict:
+    """Verilen noktanin karo materyallerini (8 LandscapeMaterial GUID) dondurur."""
+    return _map().materials_at(x, z)
+
+
+@server.tool()
+def terrain_paint(material_guid: str, points: list[list[float]], radius: float = 32.0,
+                  strength: float = 1.0) -> dict:
+    """Zemin materyali boyar. points: [[x,z], ...]. GUID, terrain_materials'tan gelir."""
+    return _map().paint_material(material_guid, points, radius, strength)
+
+
+@server.tool()
+def terrain_export_png(out_path: str) -> dict:
+    """Araziyi 16-bit yukseklik haritasi olarak PNG'ye yazar (4 m/piksel)."""
+    t = _map().terrain
+    if t is None:
+        return {"error": "heightmap yok"}
+    return t.export_png(out_path)
+
+
+@server.tool()
+def terrain_import_png(path: str, rect: list[float] | None = None) -> dict:
+    """PNG'den arazi yuksekligi alir. rect: [min_x, min_z, max_x, max_z]."""
+    t = _map().terrain
+    if t is None:
+        return {"error": "heightmap yok"}
+    return t.import_png(path, rect)
+
+
+@server.tool()
+def terrain_height(x: float, z: float) -> dict:
+    """Verilen dunya koordinatinda zemin yuksekligi ve su durumu."""
+    m = _map()
+    if m.terrain is None:
+        return {"error": "heightmap yok"}
+    h = m.terrain.sample(x, z)
+    return {
+        "x": x, "z": z, "height_m": None if h is None else round(h, 3),
+        "sea_level_m": m.terrain.sea_level,
+        "is_water": None if h is None or m.terrain.sea_level is None else h <= m.terrain.sea_level,
+    }
+
+
+@server.tool()
+def validate_map() -> dict:
+    """Tutarlilik kontrolu: bolge, cakisan ID, dunya disi, eksik asset, spawn, pivot sapmasi."""
+    return _map().validate(_assets(), _profile())
+
+
+@server.tool()
+def pivot_profile_build(exclude: str = "") -> dict:
+    """Resmi haritalardan GUID basina pivot istatistigi cikarir (cache: out/pivot_stats.json)."""
+    prof = build_from_installed(exclude=exclude or None)
+    _state["profile"] = prof
+    return {"count": prof["count"], "maps": prof["maps"], "cache": default_cache()}
+
+
+@server.tool()
+def object_snap_ground(ids: list[int] | None = None, only_floating: bool = True) -> dict:
+    """Objeleri zemine oturtur. only_floating=True ise sadece profilden sapanlari duzeltir."""
+    return _map().snap_to_ground(ids, _profile(), only_floating=only_floating)
+
+
+@server.tool()
+def render_preview(out_path: str = "") -> dict:
+    """Top-down PNG onizleme. Yeni/degisen objeleri vurgulamak icin once object_place kullan."""
+    m = _map()
+    out = out_path or os.path.join(os.getcwd(), "out", f"preview_{m.name}.png")
+    return render_map(m, out)
+
+
+@server.tool()
+def snapshot(label: str = "manual") -> dict:
+    """Mevcut Objects.dat'in snapshot'ini alir."""
+    return _map().snapshot(label)
+
+
+@server.tool()
+def list_snapshots() -> dict:
+    """Alinan snapshot'lari listeler."""
+    return {"snapshots": _map().list_snapshots()}
+
+
+@server.tool()
+def restore_snapshot(snapshot_id: str) -> dict:
+    """Snapshot'a geri doner."""
+    return _map().restore(snapshot_id)
+
+
+@server.tool()
+def save_map() -> dict:
+    """Degisiklikleri diske yazar (once otomatik snapshot alir)."""
+    return _map().save()
+
+
+def main() -> None:
+    server.run("stdio")
+
+
+if __name__ == "__main__":
+    main()

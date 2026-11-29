@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unturned-mcp"
+version = "0.2.0"
+description = "Read, edit, validate and preview Unturned level files through MCP."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "ume contributors" }]
+requires-python = ">=3.11"
+keywords = ["unturned", "mcp", "level-editor", "map", "game-modding", "reverse-engineering"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Games/Entertainment",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+  "mcp>=2.0",
+  "numpy>=1.26",
+  "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.9",
+  "build>=1.2",
+]
+
+[project.scripts]
+unturned-level = "unturned_mcp.cli:main"
+unturned-level-mcp = "unturned_mcp.server:main"
+
+[tool.setuptools]
+packages = ["unturned_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "integration: requires a real Unturned installation",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+exclude = ["out", "docs", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = [
+  "E501",   # handled by the formatter; long URLs and strings are fine
+  "SIM115", # one-shot open(...).read() is a deliberate style here
+]

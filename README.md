@@ -1,0 +1,147 @@
+# ume
+
+**Read, edit, validate and preview Unturned level files — through MCP or a CLI.**
+
+![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
+![License](https://img.shields.io/badge/license-MIT-2ea44f)
+![MCP](https://img.shields.io/badge/MCP-28%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)
+
+![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
+
+The image above is a map built entirely by this repo: no game assets, no
+editor, just the same files Unturned reads.
+
+## What it is
+
+Unturned maps are folders of binary files. The in-game editor is a UI on top of
+them. `ume` works on the files directly, so an agent or a script can:
+
+- place, move and delete objects and trees by name;
+- sculpt terrain and paint ground materials;
+- set player spawns;
+- create a blank map from a template;
+- validate regions, IDs, assets, spawns and placement height;
+- render a top-down preview;
+- snapshot and restore.
+
+The MCP layer exposes semantic tools (`object_place`, `terrain_paint`,
+`validate_map`). Raw bytes stay inside the library, where the writers are
+version-gated and tested against real maps.
+
+## Features
+
+| Area | What works |
+|---|---|
+| Objects | v9 / v11 / v12 read + write, byte-identical round-trip on 10 stock maps |
+| Trees | v8 read + write, v5/v6 read, placement |
+| Spawns | `Players.dat` v4 read + write |
+| Terrain | `raise/lower/smooth/flatten/set`, 16-bit PNG import/export |
+| Materials | 8-layer splatmap painting by material GUID |
+| Assets | 1,233 object/tree assets indexed by name |
+| Placement | region bucketing, ground snapping, median pivot profile |
+| Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
+| Map creation | template → blank map with spawn, terrain, trees, objects |
+| Previews | top-down hillshade with object/tree markers |
+
+## Install
+
+```bash
+git clone <repo>
+cd ume
+python -m pip install -e ".[dev]"
+```
+
+Python 3.11+. Unturned is only needed for `integration` tests and real maps.
+
+## Quick start
+
+```bash
+python -m pytest -m "not integration" -q   # no game required
+python -m pytest -q                        # all, integration skips without a game
+python -m unturned_mcp.cli doctor          # scan every installed map
+```
+
+Generate a map and a preview without owning any assets:
+
+```bash
+python -m unturned_mcp.cli demo --map PEI --dest out/demo/PEI_AI --force
+python -m unturned_mcp.cli newmap --force
+```
+
+`newmap` builds a blank map from PEI: clears objects and trees, raises a hill,
+plants pines, places a fence line and drops a spawn point.
+
+## MCP
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "unturned-level": {
+      "type": "local",
+      "command": ["python", "-m", "unturned_mcp.server"],
+      "enabled": true,
+      "environment": { "PYTHONPATH": "/absolute/path/to/ume" }
+    }
+  }
+}
+```
+
+Claude Desktop uses the `mcpServers` form. Full tool list and flows:
+[MCP.md](MCP.md).
+
+Typical agent loop:
+
+```
+fork_map("PEI", "C:/work/PEI_AI")
+object_search("Fence Wood")
+object_place(guid, [[-576,0,192], [-571,0,192]])
+terrain_sculpt("raise", [[-576,192]], radius=60, strength=12)
+terrain_materials(-576, 192)          # 8 material GUIDs for that tile
+terrain_paint(<grass guid>, [[-576,192]], radius=40)
+validate_map()
+render_preview("C:/work/after.png")
+save_map()
+```
+
+## Verification
+
+| Check | Result |
+|---|---|
+| `Objects.dat` round-trip, 10 stock maps | byte-identical (v9, v11, v12) |
+| `Trees.dat` round-trip, PEI | byte-identical, 1,694 trees |
+| `Players.dat` round-trip, PEI | byte-identical, 22 spawns |
+| Heightmap PNG round-trip | 16/16 tiles identical |
+| Splatmap paint | 15/15 untouched tiles identical |
+| Region formula | 24,882 objects, all match |
+| Pivot profile | 575 assets; +30 m displaced object detected and fixed |
+| Tests | 24 passing (5 hermetic, 19 integration) |
+
+## Docs
+
+- [docs/FORMAT.md](docs/FORMAT.md) — byte-level level format, version gates, equations
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, invariants, testing strategy
+- [ROADMAP.md](ROADMAP.md) — done / next / non-goals
+- [CHANGELOG.md](CHANGELOG.md)
+- [ANALIZ.md](ANALIZ.md) — Turkish long-form analysis: can an AI make a map?
+
+## Limitations
+
+- **Navmesh is not generated.** Zombies need a bake in the editor.
+- **No prefab bounds.** Placement height uses an empirical per-asset median, not
+  mesh geometry.
+- **No roads.** `Paths.dat` is read-only for now.
+- **No in-game test.** Validation is file-level, not a launched server.
+
+These are tracked in [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The short version: no game assets, every
+format change needs a round-trip test, keep the MCP surface semantic.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Unturned belongs to Smartly Dressed Games; this
+project ships no game content. See [NOTICE.md](NOTICE.md).

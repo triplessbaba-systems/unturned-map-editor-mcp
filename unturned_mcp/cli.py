@@ -1,0 +1,434 @@
+"""Komut satiri: demo, round-trip, arama, render."""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import shutil
+
+from . import paths
+from .assets import AssetIndex
+from .level import LevelMap, _write_objects
+from .pivot import build_from_installed, default_cache, load_profile
+from .render import render_map
+
+
+def _print(obj) -> None:
+    print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def _assets(install=None) -> AssetIndex:
+    idx = AssetIndex(install=install, cache_path=os.path.join(os.getcwd(), "out", "assetdb.json"))
+    idx.build()
+    return idx
+
+
+def cmd_summary(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(m.summary(_assets() if args.assets else None))
+
+
+def cmd_roundtrip(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    data = _write_objects(m.objects_version, m.available_instance_id, m.objects)
+    original = open(os.path.join(m.path, "Level", "Objects.dat"), "rb").read()
+    _print({
+        "map": m.name,
+        "objects": len(m.objects),
+        "bytes_written": len(data),
+        "bytes_original": len(original),
+        "byte_identical": data == original,
+    })
+
+
+def cmd_search(args) -> None:
+    _print({"results": _assets().search(args.query, limit=args.limit)})
+
+
+def cmd_fork(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.source))
+    f = m.fork(args.dest)
+    _print({"source": m.path, "dest": f.path, "objects": len(f.objects)})
+
+
+def cmd_place(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.near
+    rot = [0.0, args.rot, 0.0]
+    points = []
+    for i in range(args.count):
+        px = x + (i - args.count / 2) * args.spacing
+        points.append([px, 0.0, z])
+    res = m.place(args.guid, points, rot=rot, profile=load_profile(default_cache()))
+    _print({"placed": res, "objects_now": len(m.objects), "saved": False})
+
+
+def cmd_render(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(render_map(m, args.out))
+
+
+def cmd_validate(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(m.validate(_assets() if args.assets else None, load_profile(default_cache())))
+
+
+def cmd_profile(args) -> None:
+    prof = build_from_installed(exclude=args.exclude or None)
+    _print({"count": prof["count"], "maps": prof["maps"], "cache": default_cache()})
+
+
+def cmd_snap(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    prof = load_profile(default_cache())
+    ids = args.ids if args.ids else None
+    _print({"snapped": m.snap_to_ground(ids, prof, only_floating=not args.all), "saved": False})
+
+
+def cmd_doctor(args) -> None:
+    from unturned_mcp.trees import write_trees
+
+    rows = []
+    for p in paths.list_maps():
+        row = {"map": p.name}
+        try:
+            m = LevelMap.open(p)
+            original = open(os.path.join(m.path, "Level", "Objects.dat"), "rb").read()
+            row.update({
+                "objects": len(m.objects),
+                "objects_version": m.objects_version,
+                "objects_roundtrip": _write_objects(m.objects_version, m.available_instance_id, m.objects) == original,
+                "trees": len(m.trees),
+                "trees_version": m.trees_version,
+                "spawns": len(m.spawns),
+                "terrain_tiles": len(m.terrain.tiles) if m.terrain else 0,
+            })
+            if m.trees and m.trees_version >= 6:
+                source = open(os.path.join(m.path, "Terrain", "Trees.dat"), "rb").read()
+                row["trees_roundtrip"] = write_trees(m.trees_version, m.trees) == source
+                if m.trees_version < 8:
+                    row["trees_note"] = "v8'e yukseltilir; yazim formati degisir"
+            elif m.trees:
+                row["trees_note"] = "v5: GUID yok, agac yazimi desteklenmiyor"
+        except Exception as exc:
+            row["error"] = f"{type(exc).__name__}: {exc}"
+        rows.append(row)
+    _print({"count": len(rows), "maps": rows})
+
+
+def cmd_sculpt(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.at
+    res = m.sculpt(args.mode, [[x, z]], radius=args.radius, strength=args.strength,
+                   target=args.target)
+    _print({"sculpt": res, "height_now": m.terrain.sample(x, z), "saved": False})
+
+
+def cmd_tree(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.near
+    points = [[x + (i - args.count / 2) * args.spacing, 0.0, z] for i in range(args.count)]
+    _print({"trees": m.place_tree(args.guid, points, scale=[args.scale] * 3), "saved": False})
+
+
+def cmd_spawn(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.at
+    _print({"spawns": m.set_spawns([[x, 0.0, z]], yaw=args.yaw), "saved": False})
+
+
+def cmd_create(args) -> None:
+    dest = args.dest
+    if os.path.exists(dest):
+        if not args.force:
+            raise SystemExit(f"hedef var, --force ile sil: {dest}")
+        shutil.rmtree(dest)
+    sp = [args.spawn[0], 0.0, args.spawn[1]] if args.spawn else None
+    m = LevelMap.create(str(paths.resolve_map(args.template)), dest, spawn=sp, yaw=args.yaw)
+    _print({"dest": m.path, "objects": len(m.objects), "trees": len(m.trees),
+            "spawns": len(m.spawns)})
+
+
+def cmd_terrain_export(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(m.terrain.export_png(args.out))
+
+
+def cmd_terrain_import(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(m.terrain.import_png(args.png))
+
+
+def cmd_materials(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.at
+    _print(m.materials_at(x, z))
+
+
+def cmd_paint(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.at
+    res = m.paint_material(args.guid, [[x, z]], radius=args.radius, strength=args.strength)
+    _print({"paint": res, "saved": False})
+
+
+def cmd_newmap(args) -> None:
+    dest = args.dest
+    if os.path.exists(dest):
+        if not args.force:
+            raise SystemExit(f"hedef var, --force ile sil: {dest}")
+        shutil.rmtree(dest)
+
+    src = LevelMap.open(paths.resolve_map(args.template))
+    anchor = _dense_anchor(src)
+    m = LevelMap.create(str(src.path), dest, spawn=None)
+    ax, az = anchor
+
+    hill = m.sculpt("raise", [[ax, az]], radius=args.radius, strength=args.strength)
+    m.set_spawns([[ax, 0.0, az]], yaw=args.yaw)
+
+    pine = _assets().search("Pine", limit=1, category="Trees")
+    tree_guid = pine[0]["guid"] if pine else _assets().search("Birch", limit=1, category="Trees")[0]["guid"]
+    tree_points = []
+    for i in range(args.trees):
+        ang = i * 2.399963  # altin aci
+        r = 30 + (i % 9) * 14
+        x, z = ax + r * math.cos(ang), az + r * math.sin(ang)
+        h = m.terrain.sample(x, z)
+        if h is None or (m.terrain.sea_level is not None and h <= m.terrain.sea_level + 1):
+            continue
+        tree_points.append([x, 0.0, z])
+
+    fence = _assets().search("Fence Wood", limit=1)[0]
+    fence_points = [[ax + (i - args.fences / 2) * 4.0, 0.0, az + 28.0] for i in range(args.fences)]
+
+    t = m.place_tree(tree_guid, tree_points)
+    f = m.place(fence["guid"], fence_points, profile=load_profile(default_cache()))
+    saved = m.save(backup=False)
+    reopened = LevelMap.open(dest)
+    validation = reopened.validate(_assets(), load_profile(default_cache()))
+    shot = render_map(reopened, args.out or os.path.join(os.getcwd(), "out", "demo", "newmap.png"),
+                      highlight=set(f["added"]))
+
+    _print({
+        "dest": dest,
+        "anchor": [round(ax, 1), round(az, 1)],
+        "hill": hill,
+        "trees": t["count"],
+        "fences": f["count"],
+        "spawns": len(reopened.spawns),
+        "spawn_height": round(reopened.spawns[0].pos[1], 2) if reopened.spawns else None,
+        "saved": saved,
+        "validate_ok": validation["ok"],
+        "validate_stats": validation["stats"],
+        "image": shot["path"],
+    })
+
+
+def _dense_anchor(m: LevelMap) -> tuple[float, float]:
+    """Obje yogunlugunun en yuksek oldugu 128 m'lik bolgenin merkezi."""
+    counts: dict[tuple[int, int], list[float]] = {}
+    for o in m.objects:
+        counts.setdefault(o.region, []).append(o.pos[0])
+    best = max(counts.items(), key=lambda kv: len(kv[1]))
+    (rx, ry), xs = best
+    x = (rx + 0.5) * 128.0 - 4096.0
+    z = (ry + 0.5) * 128.0 - 4096.0
+    return x, z
+
+
+def _find_land_row(m: LevelMap, anchor: tuple[float, float], half: int, spacing: float) -> tuple[float, float]:
+    ax, az = anchor
+    t = m.terrain
+    if t is None:
+        return ax, az
+    best = (ax, az)
+    best_score = -1
+    for dz in range(0, 900, 40):
+        for sign in (1, -1):
+            z = az + sign * dz
+            points = [ax + (i - half) * spacing for i in range(half * 2 + 1)]
+            hs = [t.sample(x, z) for x in points]
+            if any(h is None for h in hs):
+                continue
+            ok = sum(1 for h in hs if t.sea_level is None or h > t.sea_level + 1.0)
+            if ok > best_score:
+                best_score = ok
+                best = (ax, z)
+            if ok == len(hs):
+                return ax, z
+    return best
+
+
+def cmd_demo(args) -> None:
+    src = LevelMap.open(paths.resolve_map(args.map))
+    before_png = os.path.join(os.getcwd(), "out", "demo", "before.png")
+    after_png = os.path.join(os.getcwd(), "out", "demo", "after.png")
+
+    if os.path.exists(args.dest):
+        if not args.force:
+            raise SystemExit(f"hedef var, --force ile sil: {args.dest}")
+        shutil.rmtree(args.dest)
+
+    idx = _assets()
+    fences = idx.search("fence", limit=5)
+    if not fences:
+        fences = idx.search("wall", limit=5)
+    if not fences:
+        raise SystemExit("asset bulunamadi")
+
+    m = src.fork(args.dest)
+    before_count = len(m.objects)
+    anchor = _dense_anchor(m)
+    spacing = 4.0
+    count = 24
+    x, z = _find_land_row(m, anchor, count // 2, spacing)
+
+    points = [[x + (i - count // 2) * spacing, 0.0, z] for i in range(count)]
+    placed = m.place(fences[0]["guid"], points, rot=[0.0, 0.0, 0.0])
+    placed_ids = set(placed["added"])
+
+    near = sorted(
+        (o for o in m.objects if o.instance_id not in placed_ids),
+        key=lambda o: (o.pos[0] - x) ** 2 + (o.pos[2] - z) ** 2,
+    )
+    move_ids = [o.instance_id for o in near[:3]]
+    moved = m.move(move_ids, [2.0, 0.0, 2.0])
+    delete_ids = [o.instance_id for o in near[3:5]]
+    deleted = m.delete(delete_ids)
+
+    snap = m.snapshot("before_save")
+    saved = m.save(backup=False)
+    reopened = LevelMap.open(args.dest)
+    validation = reopened.validate(_assets(), load_profile(default_cache()))
+
+    before = render_map(src, before_png)
+    after = render_map(reopened, after_png, highlight=placed_ids)
+
+    _print({
+        "source": src.path,
+        "dest": m.path,
+        "asset": fences[0],
+        "anchor": [round(x, 1), round(z, 1)],
+        "counts": {
+            "before": before_count,
+            "placed": placed["count"],
+            "deleted": deleted["removed"],
+            "after_expected": before_count + placed["count"] - deleted["removed"],
+            "after_reopened": len(reopened.objects),
+        },
+        "moved": moved,
+        "deleted_ids": delete_ids,
+        "snapshot": snap,
+        "save": saved,
+        "validate_ok": validation["ok"],
+        "validate_stats": validation["stats"],
+        "images": {"before": before["path"], "after": after["path"]},
+    })
+
+
+def _cmd(sub, name: str, func, *positional, **options):
+    sp = sub.add_parser(name)
+    for arg in positional:
+        sp.add_argument(arg)
+    for arg, opts in options.items():
+        sp.add_argument("--" + arg.replace("_", "-"), **opts)
+    sp.set_defaults(func=func)
+    return sp
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="unturned_mcp", description="Unturned level tools")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    _cmd(sub, "summary", cmd_summary, "map", assets={"action": "store_true"})
+    _cmd(sub, "roundtrip", cmd_roundtrip, "map")
+    _cmd(sub, "search", cmd_search, "query", limit={"type": int, "default": 10})
+    _cmd(sub, "fork", cmd_fork, "source", "dest")
+    _cmd(
+        sub, "place", cmd_place, "map",
+        guid={"required": True},
+        near={"nargs": 2, "type": float, "required": True},
+        count={"type": int, "default": 10},
+        spacing={"type": float, "default": 6.0},
+        rot={"type": float, "default": 0.0},
+    )
+    _cmd(sub, "render", cmd_render, "map", "out")
+    _cmd(sub, "validate", cmd_validate, "map", assets={"action": "store_true"})
+    _cmd(
+        sub, "demo", cmd_demo,
+        map={"default": "PEI"},
+        dest={"default": os.path.join("out", "demo", "PEI_AI")},
+        force={"action": "store_true"},
+    )
+
+    _cmd(
+        sub, "sculpt", cmd_sculpt, "map",
+        mode={"required": True},
+        at={"nargs": 2, "type": float, "required": True},
+        radius={"type": float, "default": 32.0},
+        strength={"type": float, "default": 5.0},
+        target={"type": float, "default": None},
+    )
+    _cmd(
+        sub, "tree", cmd_tree, "map",
+        guid={"required": True},
+        near={"nargs": 2, "type": float, "required": True},
+        count={"type": int, "default": 30},
+        spacing={"type": float, "default": 8.0},
+        scale={"type": float, "default": 1.0},
+    )
+    _cmd(
+        sub, "spawn", cmd_spawn, "map",
+        at={"nargs": 2, "type": float, "required": True},
+        yaw={"type": float, "default": 0.0},
+    )
+    _cmd(
+        sub, "create", cmd_create,
+        template={"default": "PEI"},
+        dest={"required": True},
+        spawn={"nargs": 2, "type": float, "default": None},
+        yaw={"type": float, "default": 0.0},
+        force={"action": "store_true"},
+    )
+    _cmd(sub, "terrain-export", cmd_terrain_export, "map", "out")
+    _cmd(sub, "terrain-import", cmd_terrain_import, "map", "png")
+    _cmd(sub, "materials", cmd_materials, "map", at={"nargs": 2, "type": float, "required": True})
+    _cmd(
+        sub, "paint", cmd_paint, "map",
+        guid={"required": True},
+        at={"nargs": 2, "type": float, "required": True},
+        radius={"type": float, "default": 32.0},
+        strength={"type": float, "default": 1.0},
+    )
+    _cmd(
+        sub, "newmap", cmd_newmap,
+        template={"default": "PEI"},
+        dest={"default": os.path.join("out", "demo", "NEW_MAP")},
+        radius={"type": float, "default": 90.0},
+        strength={"type": float, "default": 20.0},
+        trees={"type": int, "default": 70},
+        fences={"type": int, "default": 16},
+        yaw={"type": float, "default": 90.0},
+        out={"default": ""},
+        force={"action": "store_true"},
+    )
+    _cmd(sub, "profile", cmd_profile, exclude={"default": ""})
+    _cmd(
+        sub, "snap", cmd_snap, "map",
+        ids={"nargs": "*", "type": int, "default": None},
+        all={"action": "store_true"},
+    )
+    _cmd(sub, "doctor", cmd_doctor)
+    return p
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    args.func(args)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

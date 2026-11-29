@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.2.0
+
+- Terrain writer: `raise/lower/smooth/flatten/set` brushes, 16-bit PNG
+  import/export, atomic dirty-tile saves.
+- Splatmap painting by material GUID, 8 layers, normalised weights.
+- `Trees.dat` reader/writer (v8; v5/v6 read) and tree placement.
+- `Spawns/Players.dat` reader/writer and `spawn_set`.
+- `LevelMap.create`: blank map from a template.
+- Pivot profile built from stock maps; `object_snap_ground`; pivot-aware
+  `object_place`.
+- `Objects.dat` v9 and v11 write support, legacy names preserved.
+- `doctor` command: reads and round-trips every installed map.
+- Synthetic map generator and hermetic tests; CI runs without the game.
+- MCP surface grew from 16 to 28 tools.
+
+## 0.1.0
+
+- `Objects.dat` v12 reader/writer with byte-identical round-trip.
+- Asset index, region grid, top-down renderer.
+- MCP server with fork/place/move/delete/validate/save.
+- Initial analysis in `ANALIZ.md`.

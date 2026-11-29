@@ -1,0 +1,102 @@
+"""Oyun kurulumu gerektirmeyen testler: sentetik harita uzerinde tam dongu."""
+from __future__ import annotations
+
+import os
+
+import pytest
+
+from unturned_mcp.level import LevelMap, _write_objects
+from unturned_mcp.splat import splat_coord
+from unturned_mcp.synthetic import build_map
+from unturned_mcp.terrain import load_terrain
+
+
+def test_synthetic_map_opens(tmp_path):
+    info = build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    assert len(m.objects) == 0
+    assert len(m.trees) == 0
+    assert len(m.spawns) == 1
+    assert len(m.terrain.tiles) == info["tiles"] ** 2
+    assert m.terrain.sea_level == pytest.approx(25.6, abs=0.01)
+
+
+def test_synthetic_objects_roundtrip(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    original = open(os.path.join(m.path, "Level", "Objects.dat"), "rb").read()
+    assert _write_objects(m.objects_version, m.available_instance_id, m.objects) == original
+
+
+def test_synthetic_full_edit_cycle(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    h0 = m.terrain.sample(512, 512)
+
+    obj_guid = "ab" * 16
+    tree_guid = "cd" * 16
+    m.place(obj_guid, [[512, 0, 512], [520, 0, 520]])
+    m.place_tree(tree_guid, [[500, 0, 500]])
+    m.set_spawns([[512, 0, 512]], yaw=90)
+    m.sculpt("raise", [[512, 512]], radius=40, strength=12)
+
+    mats = m.materials_at(512, 512)["materials"]
+    assert len(mats) == 8
+    p = m.paint_material(mats[0], [[512, 512]], radius=24)
+    assert p["painted_texels"] > 0
+    assert p["layers"] == [0]
+
+    tx, ty, sx, sy = splat_coord(512, 512)
+    dominant = int(m.terrain.splat_tiles[(tx, ty)][sx, sy].argmax())
+    assert dominant == 0
+
+    m.save(backup=False)
+    again = LevelMap.open(tmp_path / "SYN")
+    assert len(again.objects) == 2
+    assert len(again.trees) == 1
+    assert len(again.spawns) == 1
+    assert again.spawns[0].yaw_degrees == 90.0
+    assert again.terrain.sample(512, 512) > h0 + 8
+    assert int(again.terrain.splat_tiles[(tx, ty)][sx, sy].argmax()) == 0
+    result = again.validate()
+    assert result["ok"], result["errors"]
+    assert result["stats"]["spawns_in_water"] == 0
+
+
+def test_synthetic_terrain_png_roundtrip(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    before = {}
+    for tx, ty in m.terrain.tiles:
+        name = f"Tile_{tx}_{ty}_Source.heightmap"
+        before[(tx, ty)] = open(os.path.join(m.path, "Landscape", "Heightmaps", name), "rb").read()
+
+    png = tmp_path / "height.png"
+    m.terrain.export_png(str(png))
+    t2 = load_terrain(str(tmp_path / "SYN"))
+    t2.import_png(str(png))
+    t2.save(str(tmp_path / "SYN"))
+
+    for (tx, ty), original in before.items():
+        name = f"Tile_{tx}_{ty}_Source.heightmap"
+        assert open(os.path.join(m.path, "Landscape", "Heightmaps", name), "rb").read() == original
+
+
+def test_synthetic_snapshot_restores_splat_and_height(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    m.sculpt("raise", [[512, 512]], radius=40, strength=10)
+    m.save(backup=False)
+    h1 = m.terrain.sample(512, 512)
+
+    snap = m.snapshot("before")
+    m.sculpt("raise", [[512, 512]], radius=40, strength=20)
+    mats = m.materials_at(512, 512)["materials"]
+    m.paint_material(mats[0], [[512, 512]], radius=24)
+    m.save(backup=False)
+
+    m.restore(snap["id"])
+    h2 = m.terrain.sample(512, 512)
+    assert h2 == pytest.approx(h1, abs=0.05)
+    tx, ty, sx, sy = splat_coord(512, 512)
+    assert int(m.terrain.splat_tiles[(tx, ty)][sx, sy].argmax()) == 2

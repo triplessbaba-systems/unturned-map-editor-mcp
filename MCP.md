@@ -1,0 +1,184 @@
+# Unturned Level MCP
+
+Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
+
+## Araçlar (28)
+
+**Harita**
+
+| Araç | İş |
+|---|---|
+| `list_maps` | Kurulu haritaları listeler |
+| `open_map` | Harita açar (`"PEI"` veya tam yol) |
+| `fork_map` | Kopyalar, kopyayı çalışma haritası yapar |
+| `map_create` | Şablondan yeni harita: objeler/ağaçlar temiz, isteğe bağlı spawn |
+| `map_summary` | Boyut, obje/ağaç/spawn sayısı, sınırlar, deniz seviyesi |
+| `save_map` | Atomik yazma (önce snapshot) |
+
+**Objeler**
+
+| Araç | İş |
+|---|---|
+| `object_search` | İsimle asset arar ("fence", "house", "bridge") |
+| `object_place` | GUID + noktalarla yerleştirir, zemine oturtur |
+| `object_move` / `object_delete` / `object_query` | Taşı / sil / sorgula |
+| `object_snap_ground` | Pivot profiline göre zemine oturtur |
+
+**Arazi**
+
+| Araç | İş |
+|---|---|
+| `terrain_height` | Zemin yüksekliği + su durumu |
+| `terrain_sculpt` | `raise/lower/smooth/flatten/set` fırçası |
+| `terrain_materials` | Noktanın 8 karo materyali (GUID) |
+| `terrain_paint` | Materyal GUID'i ile zemin boyama |
+| `terrain_export_png` | 16-bit yükseklik haritası (4 m/piksel) |
+| `terrain_import_png` | PNG'den yükseklik al (isteğe bağlı rect) |
+
+**Ağaç, spawn, doğrulama**
+
+| Araç | İş |
+|---|---|
+| `tree_place` / `tree_query` | Ağaç/kaya yerleştir, listele |
+| `spawn_set` / `spawn_list` | Oyuncu spawn noktaları |
+| `validate_map` | Bölge, çakışan ID, dünya dışı, eksik asset, spawn, pivot sapması |
+| `pivot_profile_build` | Resmi haritalardan GUID başına pivot istatistiği |
+| `render_preview` | Top-down PNG |
+| `snapshot` / `list_snapshots` / `restore_snapshot` | Geri alma |
+
+## Kurulum
+
+```powershell
+python -m pip install "mcp>=2" numpy pillow
+```
+
+Tek başına:
+
+```powershell
+python -m unturned_mcp.server
+```
+
+## OpenCode
+
+`opencode.json`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "unturned-level": {
+      "type": "local",
+      "command": ["python", "-m", "unturned_mcp.server"],
+      "enabled": true,
+      "environment": {
+        "PYTHONPATH": "C:\\Users\\sekir\\OneDrive\\Masaüstü\\ker\\ume"
+      }
+    }
+  }
+}
+```
+
+Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "unturned-level": {
+      "command": "python",
+      "args": ["-m", "unturned_mcp.server"],
+      "env": { "PYTHONPATH": "C:\\Users\\sekir\\OneDrive\\Masaüstü\\ker\\ume" }
+    }
+  }
+}
+```
+
+## Akışlar
+
+**Mevcut haritayı düzenle**
+
+```
+fork_map(source="PEI", dest="C:\\work\\PEI_AI")
+object_search("Fence Wood")
+object_place(guid="40921a1a...", points=[[-576,0,192], [-571,0,192]])
+validate_map()
+render_preview("C:\\work\\after.png")
+save_map()
+```
+
+**Sıfırdan harita**
+
+```
+map_create(template="PEI", dest="C:\\work\\NEW", spawn=[-576, 192], yaw=90)
+terrain_sculpt("raise", points=[[-576,192]], radius=90, strength=20)
+tree_place(guid="<pine>", points=[[-560,0,200], [-570,0,205]])
+spawn_set(points=[[-576,192]], yaw=90)
+save_map()
+```
+
+**Yükseklik haritasından arazi**
+
+```
+terrain_import_png("C:\\work\\dem.png")
+terrain_export_png("C:\\work\\check.png")
+save_map()
+```
+
+**Bozuk yerleşimi bul ve düzelt**
+
+```
+pivot_profile_build()          # bir kez; out/pivot_stats.json
+validate_map()                 # misplaced_vs_pivot_profile
+object_snap_ground(ids=[283])  # sadece seçili objeler
+```
+
+## Kurallar
+
+- **Orijinali düzenleme.** `Maps/PEI` gibi kurulu haritalar `Program Files` altında; `fork_map` veya `map_create` kullan.
+- **Oyun kapalıyken kaydet.** Editör/açık oyun dosyayı kilitler.
+- **Kaydetmeden önce `validate_map`.** `ok: false` ise yazma.
+- **`object_snap_ground` dikkatli.** `only_floating=true` bile köprü/çatı gibi meşru yüksek objeleri düşürebilir; mümkünse `ids` ver.
+- **Navmesh üretilmez.** Zombi yolu için haritayı editörde açıp navmesh'i pişirmen gerekir.
+- **Splatmap boyama yok.** Zemin materyali henüz yazılmıyor.
+
+## Test
+
+```powershell
+python -m pytest tests -q          # 24 test (5 sentetik, 19 entegrasyon)
+python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
+python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
+python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
+```
+
+`doctor` sonucu: 10/10 haritada `Objects.dat` bayt bayt round-trip (v9, v11 ve v12). Ağaçlar v8 haritalarda bayt bayt; v6 harita yazınca v8'e yükseliyor; v5'te GUID olmadığı için ağaç yazımı kapalı.
+
+Son çalıştırma:
+
+```
+tools: 28
+fork: 4329 obje, Medium
+placed: [4777, 4778, 4779, 4780, 4781]
+trees: 3 -> 1697 Pine #1
+spawns: 1 {'position': [-576.0, 33.3, 192.0], 'yaw': 90.0, 'alternate': False}
+sculpt: {'mode': 'raise', 'touched': 317, 'dirty_tiles': 1}
+validate: True {'objects': 4334, 'trees': 1697, 'spawns': 1, 'duplicate_ids': 0,
+                'region_mismatch': 0, 'outside_world': 0, 'outside_terrain': 0,
+                'missing_asset_guids': 0, 'missing_tree_guids': 0,
+                'misplaced_vs_profile': 26, 'spawns_in_water': 0}
+reopened: 4334 obje, 1697 agac, 1 spawn
+```
+
+## Format notları
+
+| Dosya | Format |
+|---|---|
+| `Level/Objects.dat` | v12: `uint8` sürüm, `uint32` availableInstanceID, 64×64 bölge (`uint16` adet), kayıt 84 bayt |
+| `Terrain/Trees.dat` | v8: `uint8` sürüm, `int32` adet, kayıt 55 bayt (GUID + pos + rot + scale + bool) |
+| `Spawns/Players.dat` | v4: `uint8` sürüm, `uint8` adet, kayıt 14 bayt (3 float + yaw/2 + alternate) |
+| `Landscape/Heightmaps/*` | 257×257 big-endian `uint16`, 1024 m karo, 2048 m dikey |
+| `Landscape/Splatmaps/*` | 256×256×8 bayt; `(sx*256+sy)*8+layer`; sx←Z, sy←X |
+| `Environment/Lighting.dat` | `SeaLevel × 256` = su yüzeyi |
+
+- GUID 18 bayt: `uint16` uzunluk + 16 bayt .NET Guid. Ham baytlar karışık-endian; canonical string'e çevrilmezse asset araması tutmaz.
+- Bölge: `floor((x + 4096) / 128)`, `floor((z + 4096) / 128)`. 24.882 objede test edildi.
+- Ağaç: PEI `1 + 4 + 1694×55 = 93.175` bayt.
+- Spawn: PEI `2 + 22×14 = 310` bayt.

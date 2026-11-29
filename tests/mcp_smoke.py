@@ -1,0 +1,97 @@
+"""MCP sunucusunu gercek bir stdio istemcisiyle bastan sona dener."""
+import asyncio
+import json
+import os
+import shutil
+import sys
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEST = os.path.join(ROOT, "out", "mcp_smoke", "PEI_AI")
+
+
+def payload(res) -> dict:
+    return json.loads(res.content[0].text)
+
+
+async def call(session: ClientSession, name: str, args: dict) -> dict:
+    res = await session.call_tool(name, args)
+    if res.is_error:
+        raise RuntimeError(f"{name} hata: {payload(res)}")
+    return payload(res)
+
+
+async def main() -> int:
+    if os.path.exists(DEST):
+        shutil.rmtree(DEST)
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=["-m", "unturned_mcp.server"],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONPATH": ROOT},
+    )
+    async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
+        init = await session.initialize()
+        print("server:", init.server_info.name, init.server_info.version)
+
+        tools = await session.list_tools()
+        print("tools:", len(tools.tools), "->", ", ".join(t.name for t in tools.tools))
+
+        forked = await call(session, "fork_map", {"source": "PEI", "dest": DEST})
+        print("fork:", forked["objects"], "obje,", forked["size"])
+
+        hits = await call(session, "object_search", {"query": "Fence Wood", "limit": 2})
+        fence = hits["results"][0]
+        print("asset:", fence["name"], fence["guid"])
+
+        points = [[-576.0 + i * 5.0, 0.0, 192.0] for i in range(5)]
+        placed = await call(session, "object_place", {"guid": fence["guid"], "points": points})
+        print("placed:", placed["added"])
+
+        pines = await call(session, "object_search", {"query": "Pine", "category": "Trees", "limit": 1})
+        pine = pines["results"][0]
+        trees = await call(session, "tree_place", {
+            "guid": pine["guid"],
+            "points": [[-590.0, 0.0, 200.0], [-585.0, 0.0, 205.0], [-580.0, 0.0, 210.0]],
+        })
+        print("trees:", trees["count"], "->", trees["trees_now"], pine["name"])
+
+        spawn = await call(session, "spawn_set", {"points": [[-576.0, 192.0]], "yaw": 90.0})
+        print("spawns:", spawn["spawns"], spawn["points"][0])
+
+        sculpt = await call(session, "terrain_sculpt", {
+            "mode": "raise", "points": [[-576.0, 192.0]], "radius": 40.0, "strength": 10.0,
+        })
+        print("sculpt:", sculpt)
+
+        mats = await call(session, "terrain_materials", {"x": -576.0, "z": 192.0})
+        paint = await call(session, "terrain_paint", {
+            "material_guid": mats["materials"][0],
+            "points": [[-576.0, 192.0]],
+            "radius": 20.0,
+        })
+        print("paint:", paint, "tile:", mats["tile"])
+
+        before = await call(session, "map_summary", {})
+        moved = await call(session, "object_move", {"ids": placed["added"][:2], "delta": [3.0, 0.0, 3.0]})
+        print("moved:", moved["moved"])
+
+        validation = await call(session, "validate_map", {})
+        print("validate:", validation["ok"], validation["stats"])
+
+        saved = await call(session, "save_map", {})
+        print("saved:", saved["saved"], saved["files"]["objects"]["bytes"], "bayt")
+
+        reopened = await call(session, "open_map", {"path": DEST})
+        print("reopened:", reopened["object_count"], "obje,", reopened["trees"], "agac,",
+              reopened["spawns"], "spawn (beklenen", before["object_count"], ")")
+
+        shot = await call(session, "render_preview", {})
+        print("render:", shot["path"], shot["width"], "x", shot["height"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))

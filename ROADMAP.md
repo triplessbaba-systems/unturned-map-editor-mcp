@@ -1,0 +1,48 @@
+# Roadmap
+
+Status: **v0.2.0 — usable editor core, not a finished map maker.**
+
+## Done
+
+| Area | State |
+|---|---|
+| `Objects.dat` read/write | v9, v11, v12; byte-identical round-trip on 10 stock maps |
+| `Trees.dat` read/write | v8 byte-identical; v5/v6 read (v6 upgrades to v8 on write) |
+| `Spawns/Players.dat` read/write | v4 byte-identical |
+| Landscape heightmaps | sculpt, PNG import/export, byte-identical PNG round-trip |
+| Splatmaps | 8-layer paint by material GUID, untouched tiles byte-identical |
+| Level.hierarchy | water level, per-tile material lists |
+| Asset index | 1.233 object/tree assets, name search |
+| Pivot profile | 575 assets from 7 maps; flags misplaced objects; snap tool |
+| Map creation | template → blank map, spawn, terrain, trees, objects |
+| Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
+| MCP server | 28 tools over stdio |
+| Synthetic maps | generated without the game, used by CI |
+
+## Next
+
+1. **Roads** — `Environment/Paths.dat` spline writer, road material table.
+2. **Prefab bounds** — read the masterbundle so “floating” becomes geometry, not
+   a median delta.
+3. **Navmesh coverage** — parse `Environment/Navigation_*.dat`, check spawns and
+   POIs against the baked graph. Generation still belongs to the editor.
+4. **Real render** — drive the Godot port or a screenshot bridge so the agent
+   sees materials and silhouettes, not just height shading.
+5. **In-game acceptance test** — launch the dedicated server headless against a
+   generated map and fail on load errors.
+6. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
+
+## Later
+
+- Object batching / culling repairs.
+- Foliage occupancy editing.
+- Terrain holes.
+- Multi-map diff and merge.
+- A small DSL for settlements and road networks.
+
+## Non-goals
+
+- Generating or redistributing SDG assets.
+- Replacing the in-game editor's navmesh baker.
+- Shipping a “one click AAA map” button. The tool builds and checks; a human
+  still decides what looks good.
