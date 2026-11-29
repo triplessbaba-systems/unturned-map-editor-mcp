@@ -3,12 +3,12 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "unturned-mcp"
-version = "0.3.0"
+name = "unturned-map-editor-mcp"
+version = "0.3.1"
 description = "Read, edit, validate and preview Unturned level files through MCP."
 readme = "README.md"
 license = "MIT"
-authors = [{ name = "unturned-mcp contributors" }]
+authors = [{ name = "Unturned Map Editor MCP contributors" }]
 requires-python = ">=3.11"
 keywords = ["unturned", "mcp", "level-editor", "map", "game-modding", "reverse-engineering"]
 classifiers = [
@@ -35,13 +35,13 @@ dev = [
 ]
 
 [project.scripts]
-unturned-level = "unturned_mcp.cli:main"
-unturned-level-mcp = "unturned_mcp.server:main"
+unturned-map-editor = "unturned_mcp.cli:main"
+unturned-map-editor-mcp = "unturned_mcp.server:main"
 
 [project.urls]
-Homepage = "https://github.com/triplessbaba-systems/unturned-mcp"
-Repository = "https://github.com/triplessbaba-systems/unturned-mcp"
-Issues = "https://github.com/triplessbaba-systems/unturned-mcp/issues"
+Homepage = "https://github.com/triplessbaba-systems/unturned-map-editor-mcp"
+Repository = "https://github.com/triplessbaba-systems/unturned-map-editor-mcp"
+Issues = "https://github.com/triplessbaba-systems/unturned-map-editor-mcp/issues"
 
 [tool.setuptools]
 packages = ["unturned_mcp"]

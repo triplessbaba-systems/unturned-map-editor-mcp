@@ -1,4 +1,4 @@
-"""Unturned Level MCP sunucusu.
+"""Unturned Map Editor MCP sunucusu.
 
 Calistirma:
     python -m unturned_mcp.server
@@ -20,7 +20,7 @@ from .render import render_map
 from .view3d import render_view as render_3d
 
 server = MCPServer(
-    "unturned-level",
+    "unturned-map-editor",
     version=__version__,
     instructions=(
         "Unturned harita dosyalarini okur ve yazar. Once open_map veya fork_map cagir. "

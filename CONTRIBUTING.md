@@ -3,8 +3,8 @@
 ## Setup
 
 ```powershell
-git clone https://github.com/triplessbaba-systems/unturned-mcp.git
-cd unturned-mcp
+git clone https://github.com/triplessbaba-systems/unturned-map-editor-mcp.git
+cd unturned-map-editor-mcp
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -e ".[dev]"

@@ -1,6 +1,6 @@
 # Notice
 
-`unturned-mcp` is an unofficial tool. It is not affiliated with, endorsed by, or
+`Unturned Map Editor MCP` is an unofficial tool. It is not affiliated with, endorsed by, or
 supported by Smartly Dressed Games.
 
 Unturned and its content belong to Smartly Dressed Games. This repository

@@ -1,4 +1,4 @@
-# Unturned Level MCP
+# Unturned Map Editor MCP
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
@@ -68,7 +68,7 @@ python -m unturned_mcp.server
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "unturned-level": {
+    "unturned-map-editor": {
       "type": "local",
       "command": ["python", "-m", "unturned_mcp.server"],
       "enabled": true,
@@ -85,7 +85,7 @@ Claude Desktop:
 ```json
 {
   "mcpServers": {
-    "unturned-level": {
+    "unturned-map-editor": {
       "command": "python",
       "args": ["-m", "unturned_mcp.server"],
       "env": { "PYTHONPATH": "C:\\Users\\sekir\\OneDrive\\Masaüstü\\ker\\ume" }

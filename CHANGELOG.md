@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- Renamed the project to **Unturned Map Editor MCP**.
+  Repository: `triplessbaba-systems/unturned-map-editor-mcp`.
+  MCP server name: `unturned-map-editor`.
+- Package distribution renamed to `unturned-map-editor-mcp`; Python import
+  package stays `unturned_mcp`.
+
 ## 0.3.0
 
 - Perspective 3D preview: software heightfield raycaster with terrain shading,

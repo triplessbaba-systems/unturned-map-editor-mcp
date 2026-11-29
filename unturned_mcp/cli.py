@@ -383,7 +383,7 @@ def _cmd(sub, name: str, func, *positional, **options):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="unturned_mcp", description="Unturned level tools")
+    p = argparse.ArgumentParser(prog="unturned-map-editor", description="Unturned level tools")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     _cmd(sub, "summary", cmd_summary, "map", assets={"action": "store_true"})
