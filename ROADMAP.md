@@ -28,6 +28,8 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 
 ## Next
 
+Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
+
 1. **Prefab bounds** — read the masterbundle so “floating” becomes geometry, not
    a median delta.
 2. **Real render** — the software preview shows terrain and volumes; textures,
