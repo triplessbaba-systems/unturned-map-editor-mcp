@@ -5,8 +5,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-38%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-31%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-41%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-34%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -44,6 +44,8 @@ version-gated and tested against real maps.
 | Materials | 8-layer splatmap painting by material GUID |
 | Roads | `Paths.dat` v6 + `Roads.dat` materials; add/delete, Bezier splines |
 | Zombie bounds | `Bounds.dat` + `Flags_Data.dat`; add/delete, spawn coverage check |
+| Navmesh | `Navigation_*.dat` reader, 4 m XZ coverage grid, spawn validation |
+| Road-side placement | objects along a spline: tangent yaw, offset, scale jitter |
 | Assets | 1,233 object/tree assets indexed by name |
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
@@ -114,8 +116,10 @@ terrain_sculpt("raise", [[-576,192]], radius=60, strength=12)
 terrain_materials(-576, 192)          # 8 material GUIDs for that tile
 terrain_paint(<grass guid>, [[-576,192]], radius=40)
 road_add([[-640,192], [-576,200], [-500,210]], material=0)
+object_place_along_road(0, <fence guid>, spacing=12, offset=4.5, side="both")
 nav_add([-576,192], [400,400], max_zombies=32)
 terrain_hole([[-600,200]], radius=12)
+navmesh_coverage([[-576,192], [0,0]])
 validate_map()
 render_preview("C:/work/after.png")
 render_view(width=960, height=540)
@@ -135,10 +139,12 @@ save_map()
 | Roads round-trip | 23 paths + 10 materials byte-identical |
 | Zombie bounds round-trip | 19 bounds + 1 orphan flag entry byte-identical |
 | Holes round-trip | PEI hole tiles byte-identical |
+| Navmesh parse | 19 flags, 42,642 triangles; spawn coverage verified |
+| Along-road placement | 58 objects, ±6 m offset, yaw follows tangent |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 31 passing (9 hermetic, 22 integration) |
+| Tests | 34 passing (11 hermetic, 23 integration) |
 
 ## Docs
 

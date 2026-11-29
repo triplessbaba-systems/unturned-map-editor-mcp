@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0
+
+- Road-aware placement: `object_place_along_road` samples a road's Bezier
+  spline by arc length and places objects on one or both sides, rotated to the
+  tangent, offset from the centreline, with deterministic scale jitter.
+- `newmap` now fences the generated road on both sides instead of a straight
+  line.
+- MCP surface grew to 41 tools; 34 tests.
+
+## 0.7.0
+
+- Navmesh reader for `Environment/Navigation_*.dat` (A* Pathfinding RecastGraph
+  tiles, Int3 millimetres). PEI: 19 flags, 42,642 triangles.
+- XZ coverage raster (4 m cells) and `navmesh_info` / `navmesh_coverage` tools.
+- Validation warns when a player spawn sits off the baked navmesh.
+- MCP surface grew to 40 tools; 33 tests.
+
 ## 0.6.0
 
 - Terrain holes: `Landscape/Holes/*.bin` read/write (1 bit per 4 m cell,

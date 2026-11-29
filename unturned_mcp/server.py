@@ -216,6 +216,19 @@ def road_delete(indices: list[int]) -> dict:
 
 
 @server.tool()
+def object_place_along_road(road_index: int, guid: str, spacing: float = 20.0,
+                            offset: float = 6.0, side: str = "both",
+                            yaw_offset: float = 0.0, scale: list[float] | None = None,
+                            scale_jitter: float = 0.0, jitter: float = 0.0,
+                            seed: int = 0) -> dict:
+    """Yol boyunca obje dizer. side: both/left/right; offset merkezden metre."""
+    return _map().place_along_road(
+        road_index, guid, spacing, offset, side, yaw_offset,
+        scale or [1.0, 1.0, 1.0], scale_jitter, jitter, seed, _profile(),
+    )
+
+
+@server.tool()
 def nav_bounds() -> dict:
     """Zombi/nav sinirlarini listeler."""
     m = _map()
@@ -235,6 +248,18 @@ def nav_add(center: list[float], size: list[float], difficulty: str = "",
 def nav_delete(indices: list[int]) -> dict:
     """Nav sinirlarini indeksle siler."""
     return _map().nav_delete(indices)
+
+
+@server.tool()
+def navmesh_info() -> dict:
+    """Pişirilmiş navmesh: flag sayisi, ucgen sayisi, kapsanan 4 m hucre."""
+    return _map().navmesh_info()
+
+
+@server.tool()
+def navmesh_coverage(points: list[list[float]]) -> dict:
+    """Noktalarin pişirilmiş navmesh uzerinde olup olmadigini soyler. points: [[x,z], ...]."""
+    return _map().navmesh_at(points)
 
 
 @server.tool()

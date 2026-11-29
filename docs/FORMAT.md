@@ -233,12 +233,27 @@ byte-identical. Bounds are XZ rectangles; Y is irrelevant to containment.
 PEI: `Roads.dat` 172 bytes (10 materials), `Paths.dat` 4,625 bytes (23 roads).
 Both round-trip byte-identically.
 
+## Navmesh
+
+`Environment/Navigation_<N>.dat` is the baked RecastGraph:
+
+| Field | Type |
+|---|---|
+| version | u8 |
+| forced bounds center | 3 × f32 |
+| forced bounds size | 3 × f32 |
+| tileXCount, tileZCount | u8, u8 |
+| per tile | u16 index count + u16 indices, u16 vertex count + 3 × i32 (millimetres) |
+
+Tiles are z-major. Vertices are Int3 millimetres, so divide by 1000 for metres.
+PEI: 19 flags, 42,642 triangles. The reader builds an XZ coverage raster at 4 m
+cells; spawn validation checks against it.
+
 ## Opaque for now
 
-`Foliage.blob`, `Environment/Navigation_*.dat`, `Level/Buildables.dat` and
-`Level/Visibility.dat` are read only as counts/bytes or not at all. Foliage is
-tens of megabytes of per-chunk instances; navmesh is Unity's baked output. They
-are on the roadmap.
+`Foliage.blob`, `Level/Buildables.dat` and `Level/Visibility.dat` are read only
+as counts/bytes or not at all. Foliage is tens of megabytes of per-chunk
+instances. They are on the roadmap.
 
 ## Verification
 

@@ -204,6 +204,16 @@ def cmd_road_del(args) -> None:
     _print({"deleted": m.road_delete(args.index), "saved": False})
 
 
+def cmd_along(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    res = m.place_along_road(
+        args.road, args.guid, spacing=args.spacing, offset=args.offset, side=args.side,
+        yaw_offset=args.yaw_offset, scale=args.scale, scale_jitter=args.scale_jitter,
+        jitter=args.jitter, seed=args.seed, profile=load_profile(default_cache()),
+    )
+    _print({"along": res, "saved": False})
+
+
 def cmd_nav(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     _print({"count": len(m.nav_bounds), "bounds": [b.as_dict() for b in m.nav_bounds]})
@@ -220,6 +230,14 @@ def cmd_nav_add(args) -> None:
 def cmd_nav_del(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     _print({"deleted": m.nav_delete(args.index), "saved": False})
+
+
+def cmd_navmesh(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    if args.at:
+        _print(m.navmesh_at([args.at]))
+    else:
+        _print(m.navmesh_info())
 
 
 def cmd_create(args) -> None:
@@ -291,24 +309,24 @@ def cmd_newmap(args) -> None:
         tree_points.append([x, 0.0, z])
 
     fence = _assets().search("Fence Wood", limit=1)[0]
-    fence_points = [[ax + (i - args.fences / 2) * 4.0, 0.0, az + 28.0] for i in range(args.fences)]
 
     t = m.place_tree(tree_guid, tree_points)
-    f = m.place(fence["guid"], fence_points, profile=load_profile(default_cache()))
     road = m.road_add([[ax - 60.0, az - 20.0], [ax - 10.0, az + 4.0],
                        [ax + 50.0, az + 10.0], [ax + 110.0, az + 20.0]], material=0)
+    f = m.place_along_road(0, fence["guid"], spacing=12.0, offset=4.5, side="both",
+                           profile=load_profile(default_cache()))
     saved = m.save(backup=False)
     reopened = LevelMap.open(dest)
     validation = reopened.validate(_assets(), load_profile(default_cache()))
     shot = render_map(reopened, args.out or os.path.join(os.getcwd(), "out", "demo", "newmap.png"),
-                      highlight=set(f["added"]))
+                      highlight=set(f["ids"]))
 
     _print({
         "dest": dest,
         "anchor": [round(ax, 1), round(az, 1)],
         "hill": hill,
         "trees": t["count"],
-        "fences": f["count"],
+        "fences": f["placed"],
         "road": road,
         "roads": len(reopened.roads),
         "spawns": len(reopened.spawns),
@@ -486,6 +504,19 @@ def build_parser() -> argparse.ArgumentParser:
         loop={"action": "store_true"},
     )
     _cmd(sub, "road-del", cmd_road_del, "map", index={"nargs": "+", "type": int, "required": True})
+    _cmd(
+        sub, "along", cmd_along, "map",
+        road={"type": int, "required": True},
+        guid={"required": True},
+        spacing={"type": float, "default": 20.0},
+        offset={"type": float, "default": 6.0},
+        side={"default": "both"},
+        yaw_offset={"type": float, "default": 0.0},
+        scale={"nargs": 3, "type": float, "default": [1.0, 1.0, 1.0]},
+        scale_jitter={"type": float, "default": 0.0},
+        jitter={"type": float, "default": 0.0},
+        seed={"type": int, "default": 0},
+    )
     _cmd(sub, "nav", cmd_nav, "map")
     _cmd(
         sub, "nav-add", cmd_nav_add, "map",
@@ -498,6 +529,7 @@ def build_parser() -> argparse.ArgumentParser:
         max_boss={"type": int, "default": -1},
     )
     _cmd(sub, "nav-del", cmd_nav_del, "map", index={"nargs": "+", "type": int, "required": True})
+    _cmd(sub, "navmesh", cmd_navmesh, "map", at={"nargs": 2, "type": float, "default": None})
     _cmd(
         sub, "create", cmd_create,
         template={"default": "PEI"},
@@ -529,7 +561,6 @@ def build_parser() -> argparse.ArgumentParser:
         radius={"type": float, "default": 90.0},
         strength={"type": float, "default": 20.0},
         trees={"type": int, "default": 70},
-        fences={"type": int, "default": 16},
         yaw={"type": float, "default": 90.0},
         out={"default": ""},
         force={"action": "store_true"},

@@ -18,8 +18,10 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 | Roads | `Paths.dat` v6 + material table; add/delete; rendered top-down |
 | Zombie bounds | `Bounds.dat` + `Flags_Data.dat`; add/delete; spawn coverage |
 | Terrain holes | 1-bit hole cells; open/fill cave entrances |
+| Navmesh coverage | `Navigation_*.dat` parsed; spawn points checked against baked triangles |
+| Road-aware placement | objects follow a spline: tangent yaw, offset, scale jitter |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 38 tools over stdio |
+| MCP server | 41 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -28,13 +30,11 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 
 1. **Prefab bounds** — read the masterbundle so “floating” becomes geometry, not
    a median delta.
-2. **Navmesh coverage** — parse `Environment/Navigation_*.dat`, check spawns and
-   POIs against the baked graph. Generation still belongs to the editor.
-3. **Real render** — the software preview shows terrain and volumes; textures,
+2. **Real render** — the software preview shows terrain and volumes; textures,
    meshes and lighting still need the Godot port or a screenshot bridge.
-4. **In-game acceptance test** — launch the dedicated server headless against a
+3. **In-game acceptance test** — launch the dedicated server headless against a
    generated map and fail on load errors.
-5. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
+4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later
 

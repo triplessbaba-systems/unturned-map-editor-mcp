@@ -2,7 +2,7 @@
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (38)
+## Araçlar (41)
 
 **Harita**
 
@@ -44,8 +44,11 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `spawn_set` / `spawn_list` | Oyuncu spawn noktaları |
 | `road_materials` / `road_list` | Yol materyalleri ve mevcut yollar |
 | `road_add` / `road_delete` | Bezier yol ekle / sil |
+| `object_place_along_road` | Yol boyunca obje diz: tangent yaw, offset, scale jitter |
 | `nav_bounds` | Zombi/nav sinirlarini listeler |
 | `nav_add` / `nav_delete` | XZ merkez + boyutla sinir ekle / sil |
+| `navmesh_info` | Pisirilmis navmesh: flag, ucgen, kapsanan hucre |
+| `navmesh_coverage` | Noktalar navmesh uzerinde mi? |
 | `validate_map` | Bölge, çakışan ID, dünya dışı, eksik asset, spawn, pivot sapması |
 | `pivot_profile_build` | Resmi haritalardan GUID başına pivot istatistiği |
 | `render_preview` | Top-down PNG |
@@ -135,6 +138,8 @@ save_map()
 ```
 road_materials()
 road_add([[-640, 192], [-576, 200], [-500, 210]], material=0)
+object_place_along_road(0, "<fence guid>", spacing=12, offset=4.5, side="both",
+                        yaw_offset=0, scale=[1, 1, 1], scale_jitter=0.08)
 road_list()
 save_map()
 ```
@@ -154,6 +159,14 @@ save_map()
 terrain_hole([[-600, 200]], radius=12, hole=True)
 terrain_hole([[-600, 200]], radius=12, hole=False)   # kapat
 save_map()
+```
+
+**Navmesh kapsama**
+
+```
+navmesh_info()                       # 19 flag, 42.642 ucgen
+navmesh_coverage([[-576, 192], [0, 0]])
+# -> ilki True (karada), ikincisi False (lagun)
 ```
 
 **Bozuk yerleşimi bul ve düzelt**
@@ -176,7 +189,7 @@ object_snap_ground(ids=[283])  # sadece seçili objeler
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 31 test (9 sentetik, 22 entegrasyon)
+python -m pytest tests -q          # 34 test (11 sentetik, 23 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -187,7 +200,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 38
+tools: 41
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

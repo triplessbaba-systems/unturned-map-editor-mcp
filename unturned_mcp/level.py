@@ -11,10 +11,12 @@ from dataclasses import dataclass, field
 from .binary import Reader, Writer
 from .guids import guid_from_raw, guid_to_raw
 from .nav import NavBound, flags_for, load_nav, write_bounds, write_flags
+from .navmesh import NavFlag, coverage_grid, load_navmeshes, sample_grid
 from .roads import (
     PlacedRoad,
     RoadJoint,
     RoadMaterial,
+    bezier_points,
     read_materials,
     read_paths,
     smooth_tangents,
@@ -92,6 +94,7 @@ class LevelMap:
     roads_version: int
     nav_bounds: list[NavBound]
     nav_extras: list[NavBound]
+    nav_flags: list[NavFlag]
     bounds_version: int
     flags_version: int
     terrain: Terrain | None
@@ -101,6 +104,7 @@ class LevelMap:
     paths_dirty: bool = False
     roads_dirty: bool = False
     nav_dirty: bool = False
+    _nav_grid: object = field(default=None, init=False, repr=False)
     _snap_dir: str = field(default="", init=False)
 
     # ------------------------------------------------------------------ open
@@ -143,6 +147,7 @@ class LevelMap:
             roads_version, road_materials = read_materials(open(roads_path, "rb").read())
 
         bounds_version, flags_version, nav_bounds, nav_extras = load_nav(os.path.join(p, "Environment"))
+        nav_flags = load_navmeshes(os.path.join(p, "Environment"))
 
         terrain = load_terrain(p)
 
@@ -166,6 +171,7 @@ class LevelMap:
             roads_version=roads_version,
             nav_bounds=nav_bounds,
             nav_extras=nav_extras,
+            nav_flags=nav_flags,
             bounds_version=bounds_version,
             flags_version=flags_version,
             terrain=terrain,
@@ -222,6 +228,10 @@ class LevelMap:
             "roads": len(self.roads),
             "road_materials": len(self.road_materials),
             "nav_bounds": len(self.nav_bounds),
+            "navmesh": {
+                "flags": len(self.nav_flags),
+                "triangles": sum(f.triangle_count for f in self.nav_flags),
+            },
             "dirty": self.is_dirty,
             "bbox": {
                 "x": [round(min(xs), 1), round(max(xs), 1)],
@@ -397,6 +407,67 @@ class LevelMap:
             self.paths_dirty = True
         return {"removed": removed}
 
+    def place_along_road(self, road_index: int, guid: str, spacing: float = 20.0,
+                         offset: float = 6.0, side: str = "both",
+                         yaw_offset: float = 0.0, scale=(1.0, 1.0, 1.0),
+                         scale_jitter: float = 0.0, jitter: float = 0.0,
+                         seed: int = 0, profile=None) -> dict:
+        """Yolun tangentine gore obje dizer: sokak lambasi, cit, ev, tabela.
+
+        offset: merkez cizgiden metre; side: both/left/right; yaw_offset: derece.
+        """
+        import random
+
+        if not (0 <= int(road_index) < len(self.roads)):
+            raise ValueError(f"yol {road_index} yok; 0..{len(self.roads) - 1}")
+        if side not in ("both", "left", "right"):
+            raise ValueError("side: both/left/right")
+        road = self.roads[int(road_index)]
+        pts = bezier_points(road, steps=32)
+        if len(pts) < 2:
+            return {"placed": 0, "road": road_index, "ids": []}
+
+        cum = [0.0]
+        for a, b in zip(pts, pts[1:], strict=False):
+            cum.append(cum[-1] + math.dist((a[0], a[2]), (b[0], b[2])))
+        total = cum[-1]
+        if total <= 0.0 or spacing <= 0.0:
+            return {"placed": 0, "road": road_index, "ids": []}
+
+        rng = random.Random(seed)
+        sides = [1.0] if side == "left" else ([-1.0] if side == "right" else [1.0, -1.0])
+        cursor = spacing * 0.5
+        seg = 0
+        items: list[tuple[float, float, float]] = []
+        yaws: list[float] = []
+        scales: list[tuple[float, float, float]] = []
+        while cursor <= total:
+            while seg + 1 < len(cum) - 1 and cum[seg + 1] < cursor:
+                seg += 1
+            span = max(1e-6, cum[seg + 1] - cum[seg])
+            t = (cursor - cum[seg]) / span
+            a, b = pts[seg], pts[seg + 1]
+            px = a[0] + (b[0] - a[0]) * t
+            pz = a[2] + (b[2] - a[2]) * t
+            tx, tz = b[0] - a[0], b[2] - a[2]
+            tl = math.hypot(tx, tz) or 1.0
+            nx, nz = -tz / tl, tx / tl
+            yaw = math.degrees(math.atan2(tx, tz)) + yaw_offset
+            for s in sides:
+                lateral = offset + (rng.uniform(-jitter, jitter) if jitter else 0.0)
+                items.append((px + nx * lateral * s, 0.0, pz + nz * lateral * s))
+                yaws.append(yaw)
+                k = 1.0 + (rng.uniform(-scale_jitter, scale_jitter) if scale_jitter else 0.0)
+                scales.append((scale[0] * k, scale[1] * k, scale[2] * k))
+            cursor += spacing
+
+        ids: list[int] = []
+        for (x, _y, z), yaw, sc in zip(items, yaws, scales, strict=True):
+            res = self.place(guid, [[x, 0.0, z]], rot=[0.0, yaw, 0.0], scale=sc,
+                             profile=profile, pivot=True)
+            ids.extend(res["added"])
+        return {"placed": len(ids), "road": int(road_index), "ids": ids[:200]}
+
     def nav_add(self, center, size, difficulty: str = "", max_zombies: int = 64,
                 spawn_zombies: bool = True, hyper_agro: bool = False,
                 max_boss_zombies: int = -1) -> dict:
@@ -424,6 +495,32 @@ class LevelMap:
         if removed:
             self.nav_dirty = True
         return {"removed": removed}
+
+    def _ensure_nav_grid(self):
+        if self._nav_grid is None:
+            self._nav_grid = coverage_grid(self.nav_flags)
+        return self._nav_grid
+
+    def navmesh_info(self) -> dict:
+        if not self.nav_flags:
+            return {"flags": 0, "triangles": 0, "covered_cells": 0, "note": "navmesh yok"}
+        grid = self._ensure_nav_grid()
+        return {
+            "flags": len(self.nav_flags),
+            "triangles": sum(f.triangle_count for f in self.nav_flags),
+            "covered_cells": int(grid.sum()),
+            "cell_m": 4.0,
+        }
+
+    def navmesh_at(self, points) -> dict:
+        if not self.nav_flags:
+            return {"flags": 0, "points": [{"x": p[0], "z": p[1], "covered": None} for p in points]}
+        grid = self._ensure_nav_grid()
+        return {
+            "flags": len(self.nav_flags),
+            "points": [{"x": p[0], "z": p[1], "covered": sample_grid(grid, p[0], p[1])}
+                       for p in points],
+        }
 
     def sculpt(self, mode: str, points, radius: float = 32.0, strength: float = 5.0,
                target: float | None = None) -> dict:
@@ -586,6 +683,19 @@ class LevelMap:
         bounds_outside = sum(1 for b in self.nav_bounds
                              if abs(b.center[0]) > 4096 or abs(b.center[2]) > 4096)
 
+        spawns_without_navmesh = 0
+        if self.nav_flags and self.spawns:
+            grid = self._ensure_nav_grid()
+            for s in self.spawns:
+                if not sample_grid(grid, s.pos[0], s.pos[2]):
+                    spawns_without_navmesh += 1
+            if spawns_without_navmesh:
+                warnings.append({
+                    "type": "spawns_without_navmesh",
+                    "count": spawns_without_navmesh,
+                    "note": "Spawn noktasi pişirilmiş navmesh'in uzerinde degil; zombi yolu buradan gecmez.",
+                })
+
         if spawn_outside or spawn_in_water or spawn_below:
             warnings.append({
                 "type": "spawnpoints",
@@ -639,6 +749,8 @@ class LevelMap:
             "nav_bounds": len(self.nav_bounds),
             "spawns_outside_nav": spawns_outside_nav,
             "bounds_outside_world": bounds_outside,
+            "navmesh_flags": len(self.nav_flags),
+            "spawns_without_navmesh": spawns_without_navmesh,
             "duplicate_ids": len(dupes),
             "region_mismatch": region_bad,
             "outside_world": outside,
@@ -848,6 +960,8 @@ class LevelMap:
         self.road_materials = fresh.road_materials
         self.nav_bounds = fresh.nav_bounds
         self.nav_extras = fresh.nav_extras
+        self.nav_flags = fresh.nav_flags
+        self._nav_grid = None
         self.terrain = fresh.terrain
         self.available_instance_id = fresh.available_instance_id
         self.objects_version = fresh.objects_version

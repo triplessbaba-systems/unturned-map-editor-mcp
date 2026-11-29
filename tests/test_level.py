@@ -156,6 +156,18 @@ def test_holes_roundtrip():
         assert write_holes(parsed) == open(path, "rb").read()
 
 
+def test_navmesh_parse_and_coverage():
+    m = LevelMap.open(paths.resolve_map("PEI"))
+    assert len(m.nav_flags) == 19
+    assert sum(f.triangle_count for f in m.nav_flags) == 42642
+
+    info = m.navmesh_info()
+    assert info["covered_cells"] > 30000
+    points = m.navmesh_at([[-576, 192], [0, 0]])["points"]
+    assert points[0]["covered"] is True
+    assert points[1]["covered"] is False
+
+
 def test_create_blank_map(tmp_path):
     dest = tmp_path / "NEW_MAP"
     m = LevelMap.create(str(paths.resolve_map("PEI")), str(dest), spawn=[-576.0, 0.0, 192.0], yaw=90.0)

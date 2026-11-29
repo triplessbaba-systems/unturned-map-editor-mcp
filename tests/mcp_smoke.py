@@ -67,6 +67,12 @@ async def main() -> int:
         })
         print("road:", road)
 
+        along = await call(session, "object_place_along_road", {
+            "road_index": road["road"], "guid": fence["guid"], "spacing": 12.0,
+            "offset": 5.0, "side": "both", "seed": 1,
+        })
+        print("along:", along["placed"])
+
         nav = await call(session, "nav_add", {
             "center": [-576.0, 192.0], "size": [400.0, 400.0], "max_zombies": 32,
         })
@@ -76,6 +82,10 @@ async def main() -> int:
             "points": [[-600.0, 200.0]], "radius": 12.0, "hole": True,
         })
         print("hole:", hole)
+
+        nm = await call(session, "navmesh_info", {})
+        cov = await call(session, "navmesh_coverage", {"points": [[-576.0, 192.0], [0.0, 0.0]]})
+        print("navmesh:", nm["flags"], nm["triangles"], cov["points"])
 
         sculpt = await call(session, "terrain_sculpt", {
             "mode": "raise", "points": [[-576.0, 192.0]], "radius": 40.0, "strength": 10.0,

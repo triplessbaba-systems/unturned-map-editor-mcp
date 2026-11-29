@@ -72,7 +72,7 @@ def render_map(level, out_path: str, highlight: set[int] | None = None,
         draw.rectangle(
             [(sx0 - offset[0]) * scale, (sy0 - offset[1]) * scale,
              (sx1 - offset[0]) * scale, (sy1 - offset[1]) * scale],
-            outline=(70, 210, 255, 150), width=max(1, scale),
+            outline=(70, 210, 255, 80), width=1,
         )
 
     for (tx, ty), mask in level.terrain.holes.items():

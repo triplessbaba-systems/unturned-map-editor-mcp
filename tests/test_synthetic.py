@@ -149,6 +149,26 @@ def test_synthetic_holes(tmp_path):
     assert LevelMap.open(tmp_path / "SYN").terrain.holes[(0, 0)][128, 128]
 
 
+def test_synthetic_place_along_road(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    m.road_add([[512, 700], [1100, 700]], material=0)
+    res = m.place_along_road(0, "ab" * 16, spacing=20.0, offset=6.0,
+                             side="both", seed=1)
+    assert res["placed"] == 58
+    assert {round(o.pos[2], 1) for o in m.objects} == {694.0, 706.0}
+    assert all(o.rot[1] == 90.0 for o in m.objects)
+    m.save(backup=False)
+    assert len(LevelMap.open(tmp_path / "SYN").objects) == 58
+
+
+def test_synthetic_navmesh_empty(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    assert m.navmesh_info()["flags"] == 0
+    assert m.navmesh_at([[512, 512]])["points"][0]["covered"] is None
+
+
 def test_synthetic_snapshot_restores_splat_and_height(tmp_path):
     build_map(str(tmp_path / "SYN"))
     m = LevelMap.open(tmp_path / "SYN")
