@@ -2,7 +2,7 @@
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (29)
+## Araçlar (30)
 
 **Harita**
 
@@ -45,6 +45,7 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `pivot_profile_build` | Resmi haritalardan GUID başına pivot istatistiği |
 | `render_preview` | Top-down PNG |
 | `render_view` | Perspektif 3D PNG (heightmap + obje/agac proksileri) |
+| `look_at_map` | Ayni goruntuyu **image content** olarak dondurur; ajan pikseli gorur |
 | `snapshot` / `list_snapshots` / `restore_snapshot` | Geri alma |
 
 ## Kurulum
@@ -155,7 +156,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 29
+tools: 30
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

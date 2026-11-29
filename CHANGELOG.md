@@ -4,9 +4,11 @@
 
 - Perspective 3D preview: software heightfield raycaster with terrain shading,
   water, fog, object/tree proxies and spawn markers (`render_view`).
+- `look_at_map` returns the render as MCP image content, so the model receives
+  pixels instead of a path.
 - `verify` command: builds a synthetic map, edits it, saves, reopens,
   validates and renders both views in one run.
-- MCP surface grew to 29 tools.
+- MCP surface grew to 30 tools.
 
 ## 0.2.0
 

@@ -93,6 +93,10 @@ async def main() -> int:
 
         view = await call(session, "render_view", {"width": 320, "height": 180})
         print("view:", view["path"], view["width"], "x", view["height"])
+
+        res = await session.call_tool("look_at_map", {"width": 320, "height": 180})
+        block = res.content[0]
+        print("look:", block.type, block.mime_type, len(block.data), "base64 chars")
     return 0
 
 

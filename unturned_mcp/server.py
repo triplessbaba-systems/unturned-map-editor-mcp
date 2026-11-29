@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Image, MCPServer
 
 from . import __version__, paths
 from .assets import AssetIndex
@@ -275,6 +275,16 @@ def render_view(camera: list[float] | None = None, target: list[float] | None = 
     m = _map()
     out = out_path or os.path.join(os.getcwd(), "out", f"view_{m.name}.png")
     return render_3d(m, out, camera, target, width, height, assets=_assets())
+
+
+@server.tool()
+def look_at_map(camera: list[float] | None = None, target: list[float] | None = None,
+                width: int = 640, height: int = 360) -> Image:
+    """Haritaya bakar ve goruntuyu dogrudan dondurur; ajan pikseli gorur, sadece yol degil."""
+    m = _map()
+    out = os.path.join(os.getcwd(), "out", f"look_{m.name}.png")
+    render_3d(m, out, camera, target, width, height, assets=_assets())
+    return Image(path=out)
 
 
 @server.tool()

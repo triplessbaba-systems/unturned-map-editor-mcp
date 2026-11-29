@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-29%20tools-6f42c1)
+![MCP](https://img.shields.io/badge/MCP-30%20tools-6f42c1)
 ![Tests](https://img.shields.io/badge/tests-25%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
@@ -44,7 +44,7 @@ version-gated and tested against real maps.
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
 | Map creation | template → blank map with spawn, terrain, trees, objects |
-| Previews | top-down hillshade and perspective 3D with object/tree proxies |
+| Previews | top-down hillshade, perspective 3D, and `look_at_map` returning the PNG to the model |
 
 ## Install
 
@@ -112,6 +112,7 @@ terrain_paint(<grass guid>, [[-576,192]], radius=40)
 validate_map()
 render_preview("C:/work/after.png")
 render_view(width=960, height=540)
+look_at_map(width=960, height=540)
 save_map()
 ```
 

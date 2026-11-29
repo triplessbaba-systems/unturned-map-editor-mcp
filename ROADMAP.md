@@ -16,7 +16,7 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 | Pivot profile | 575 assets from 7 maps; flags misplaced objects; snap tool |
 | Map creation | template → blank map, spawn, terrain, trees, objects |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 29 tools over stdio |
+| MCP server | 30 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
