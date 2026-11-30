@@ -171,7 +171,7 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
     }
 
 
-def apply_town(level, plan: dict, profile=None) -> dict:
+def apply_town(level, plan: dict, profile=None, bounds=None) -> dict:
     """Plani uygular: yollar, binalar, lambalar, agaclar, spawn ve sinir."""
     road_ids = []
     for road in plan.get("roads", []):
@@ -182,12 +182,13 @@ def apply_town(level, plan: dict, profile=None) -> dict:
     object_ids = []
     for obj in plan.get("objects", []):
         res = level.place(obj["guid"], [obj["pos"]], rot=obj.get("rot", [0, 0, 0]),
-                          scale=obj.get("scale", [1, 1, 1]), profile=profile)
+                          scale=obj.get("scale", [1, 1, 1]), profile=profile, bounds=bounds)
         object_ids.extend(res["added"])
 
     tree_count = 0
     for tree in plan.get("trees", []):
-        res = level.place_tree(tree["guid"], [tree["pos"]], scale=tree.get("scale", [1, 1, 1]))
+        res = level.place_tree(tree["guid"], [tree["pos"]], scale=tree.get("scale", [1, 1, 1]),
+                               bounds=bounds)
         tree_count += res["count"]
 
     if plan.get("spawns"):

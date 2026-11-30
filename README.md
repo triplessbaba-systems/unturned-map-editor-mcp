@@ -5,8 +5,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-46%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-48%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-39%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -48,6 +48,7 @@ version-gated and tested against real maps.
 | Road-side placement | objects along a spline: tangent yaw, offset, scale jitter |
 | Town planner | JSON plan: roads, lots, buildings, lamps, trees, spawn, bound |
 | Design interview | `map_questions` → brief → `map_design` → `map_build` |
+| Prefab bounds | masterbundle AABB; real footprint, base snapping, bounds validation |
 | Assets | 1,233 object/tree assets indexed by name |
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
@@ -59,8 +60,11 @@ version-gated and tested against real maps.
 ```bash
 git clone https://github.com/triplessbaba-systems/unturned-map-editor-mcp.git
 cd unturned-map-editor-mcp
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,bounds]"
 ```
+
+`bounds` is optional (UnityPy, MIT) and only needed for
+`prefab_bounds_build`; without it, placement falls back to the pivot profile.
 
 Python 3.11+. Unturned is only needed for `integration` tests and real maps.
 
@@ -150,10 +154,11 @@ save_map()
 | Along-road placement | 58 objects, ±6 m offset, yaw follows tangent |
 | Town plan | 18 buildings + 14 lamps + 48 trees, deterministic; applied and reopened |
 | Design brief | 2 towns, 5 roads, 10+ buildings; build + reopen + validate |
+| Prefab bounds | 1,111 assets; PEI 4,015 objects with real AABB; base snap verified |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 37 passing (14 hermetic, 23 integration) |
+| Tests | 39 passing (15 hermetic, 24 integration) |
 
 ## Docs
 

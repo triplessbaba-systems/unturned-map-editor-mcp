@@ -2,7 +2,7 @@
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (46)
+## Araçlar (48)
 
 **Harita**
 
@@ -45,6 +45,8 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `road_materials` / `road_list` | Yol materyalleri ve mevcut yollar |
 | `road_add` / `road_delete` | Bezier yol ekle / sil |
 | `object_place_along_road` | Yol boyunca obje diz: tangent yaw, offset, scale jitter |
+| `prefab_bounds_build` | Masterbundle'dan prefab AABB önbelleği (UnityPy) |
+| `prefab_bounds` | GUID'in yerel min/max/size değerleri |
 | `town_plan` | Kasaba plani: yollar, parseller, binalar, lambalar, agaclar |
 | `town_apply` | Plani uygular; plan JSON'u duzenlenebilir |
 | `map_questions` | Kullaniciya sorulacak tasarim sorulari |
@@ -205,6 +207,17 @@ validate_map()                 # misplaced_vs_pivot_profile
 object_snap_ground(ids=[283])  # sadece seçili objeler
 ```
 
+**Prefab bounds**
+
+```
+prefab_bounds_build()          # ~25 s; out/prefab_bounds.json
+prefab_bounds("<fence guid>")  # min/max/size
+object_place(...)              # varsa tabanı gerçek min.y ile zemine oturtur
+```
+
+`prefab_bounds_build` UnityPy ister: `python -m pip install UnityPy`.
+Cache yoksa yerleşim pivot profiline düşer.
+
 ## Kurallar
 
 - **Orijinali düzenleme.** `Maps/PEI` gibi kurulu haritalar `Program Files` altında; `fork_map` veya `map_create` kullan.
@@ -217,7 +230,7 @@ object_snap_ground(ids=[283])  # sadece seçili objeler
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 37 test (14 sentetik, 23 entegrasyon)
+python -m pytest tests -q          # 39 test (15 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -228,7 +241,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 46
+tools: 48
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

@@ -205,6 +205,21 @@ def test_synthetic_holes(tmp_path):
     assert LevelMap.open(tmp_path / "SYN").terrain.holes[(0, 0)][128, 128]
 
 
+def test_synthetic_place_uses_prefab_bounds(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    h = m.terrain.sample(512, 512)
+    bounds = {"assets": {"ab" * 16: {"min": [-1, -2, -1], "max": [1, 2, 1],
+                                     "size": [2, 4, 2]}}}
+    m.place("ab" * 16, [[512, 0, 512]], scale=[2, 2, 2], bounds=bounds)
+    obj = m.objects[-1]
+    assert obj.pos[1] == pytest.approx(h + 4.0)
+    result = m.validate(bounds=bounds)
+    assert result["stats"]["objects_with_bounds"] == 1
+    assert result["stats"]["bounds_above_2m"] == 0
+    assert result["stats"]["bounds_below_2m"] == 0
+
+
 def test_synthetic_place_along_road(tmp_path):
     build_map(str(tmp_path / "SYN"))
     m = LevelMap.open(tmp_path / "SYN")

@@ -270,3 +270,14 @@ def test_snapshot_restores_terrain(tmp_path):
     m.restore(snap["id"])
     h3 = LevelMap.open(dest).terrain.sample(-576.0, 192.0)
     assert h3 == pytest.approx(h1, abs=0.05)
+
+
+def test_prefab_bounds_build(tmp_path):
+    from unturned_mcp.prefabs import build_bounds, load_bounds
+
+    cache = tmp_path / "bounds.json"
+    res = build_bounds(paths.require_unturned(), str(cache), limit=5)
+    assert res["count"] == 5
+    data = load_bounds(str(cache))
+    assert data["count"] == 5
+    assert all(a["size"][1] > 0 for a in data["assets"].values())

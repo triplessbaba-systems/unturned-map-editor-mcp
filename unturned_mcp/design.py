@@ -173,7 +173,8 @@ def plan(level, brief: dict | None, assets=None) -> dict:
     }
 
 
-def build(level, brief: dict | None, assets=None, profile=None, clean: bool = True) -> dict:
+def build(level, brief: dict | None, assets=None, profile=None, clean: bool = True,
+          bounds=None) -> dict:
     if clean:
         level.objects = []
         level.available_instance_id = 1
@@ -188,5 +189,5 @@ def build(level, brief: dict | None, assets=None, profile=None, clean: bool = Tr
         level.nav_dirty = True
 
     p = plan(level, brief, assets)
-    applied = apply_town(level, p, profile)
+    applied = apply_town(level, p, profile, bounds)
     return {"plan": p, "applied": applied, "cleaned": clean}

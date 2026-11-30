@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0
+
+- Prefab bounds from `core.masterbundle` via UnityPy (MIT). 1,111 of 1,233
+  object/tree assets resolved; PEI: 4,015 placed objects have real AABB.
+- `prefab_bounds_build`, `prefab_bounds(guid)`; CLI `bounds`, `bounds-info`.
+- `object_place`/`place_along_road`/town/design snap the prefab's `min.y` to
+  the terrain instead of a median pivot when bounds are available.
+- `validate` reports real bounds-vs-terrain counts.
+- MCP surface grew to 48 tools; 39 tests.
+
 ## 0.10.0
 
 - Design interview: `map_questions` returns the questions the agent should ask

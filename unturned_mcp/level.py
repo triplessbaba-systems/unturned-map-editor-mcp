@@ -12,6 +12,7 @@ from .binary import Reader, Writer
 from .guids import guid_from_raw, guid_to_raw
 from .nav import NavBound, flags_for, load_nav, write_bounds, write_flags
 from .navmesh import NavFlag, coverage_grid, load_navmeshes, sample_grid
+from .prefabs import bounds_for
 from .roads import (
     PlacedRoad,
     RoadJoint,
@@ -263,23 +264,26 @@ class LevelMap:
         return i
 
     def place(self, guid: str, points, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0),
-              snap: bool = True, profile=None, pivot: bool = True) -> dict:
+              snap: bool = True, profile=None, pivot: bool = True,
+              bounds: dict | None = None) -> dict:
         g = guid.replace("-", "").lower()
         if len(g) != 32:
             raise ValueError("GUID 32 karakter hex olmali")
         raw = guid_to_raw(g)
+        entry = bounds_for(bounds, g) if bounds else None
         offset = 0.0
-        if pivot and profile:
-            entry = profile.get("assets", {}).get(g)
-            if entry:
-                offset = float(entry.get("median", 0.0))
+        if entry is None and pivot and profile:
+            prof = profile.get("assets", {}).get(g)
+            if prof:
+                offset = float(prof.get("median", 0.0))
         added = []
         for point in points:
             x, y, z = (float(point[0]), float(point[1]), float(point[2]))
             if snap and self.terrain is not None:
                 h = self.terrain.sample(x, z)
                 if h is not None:
-                    y = h + offset
+                    y = (h - float(entry["min"][1]) * float(scale[1])
+                         if entry is not None else h + offset)
             obj = PlacedObject(
                 pos=(x, y, z),
                 rot=(float(rot[0]), float(rot[1]), float(rot[2])),
@@ -340,19 +344,20 @@ class LevelMap:
         return {"removed": removed, "missing": sorted(wanted - set(o.instance_id for o in self.objects))}
 
     def place_tree(self, guid: str, points, rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0),
-                   snap: bool = True) -> dict:
+                   snap: bool = True, bounds: dict | None = None) -> dict:
         if self.trees_version and self.trees_version < 6:
             raise ValueError("Trees.dat v5: agaclarin GUID'i yok, yazim desteklenmiyor")
         g = guid.replace("-", "").lower()
         if len(g) != 32:
             raise ValueError("GUID 32 karakter hex olmali")
+        entry = bounds_for(bounds, g) if bounds else None
         added = []
         for point in points:
             x, y, z = (float(point[0]), float(point[1]), float(point[2]))
             if snap and self.terrain is not None:
                 h = self.terrain.sample(x, z)
                 if h is not None:
-                    y = h
+                    y = h - float(entry["min"][1]) * float(scale[1]) if entry else h
             self.trees.append(PlacedTree((x, y, z), (float(rot[0]), float(rot[1]), float(rot[2])),
                                          (float(scale[0]), float(scale[1]), float(scale[2])), g, False))
             added.append(len(self.trees) - 1)
@@ -415,7 +420,7 @@ class LevelMap:
                          offset: float = 6.0, side: str = "both",
                          yaw_offset: float = 0.0, scale=(1.0, 1.0, 1.0),
                          scale_jitter: float = 0.0, jitter: float = 0.0,
-                         seed: int = 0, profile=None) -> dict:
+                         seed: int = 0, profile=None, bounds: dict | None = None) -> dict:
         """Yolun tangentine gore obje dizer: sokak lambasi, cit, ev, tabela.
 
         offset: merkez cizgiden metre; side: both/left/right; yaw_offset: derece.
@@ -468,7 +473,7 @@ class LevelMap:
         ids: list[int] = []
         for (x, _y, z), yaw, sc in zip(items, yaws, scales, strict=True):
             res = self.place(guid, [[x, 0.0, z]], rot=[0.0, yaw, 0.0], scale=sc,
-                             profile=profile, pivot=True)
+                             profile=profile, pivot=True, bounds=bounds)
             ids.extend(res["added"])
         return {"placed": len(ids), "road": int(road_index), "ids": ids[:200]}
 
@@ -589,7 +594,7 @@ class LevelMap:
 
     # ------------------------------------------------------------------ validate
 
-    def validate(self, assets=None, profile=None) -> dict:
+    def validate(self, assets=None, profile=None, bounds=None) -> dict:
         errors: list[dict] = []
         warnings: list[dict] = []
         seen: dict[int, int] = {}
@@ -599,6 +604,9 @@ class LevelMap:
         spawn_outside = 0
         spawn_in_water = 0
         spawn_below = 0
+        bounds_above = 0
+        bounds_below = 0
+        bounds_known = 0
         region_bad = 0
         outside = 0
         no_terrain = 0
@@ -640,6 +648,15 @@ class LevelMap:
                                 "expected_m": entry["median"],
                                 "deviation_m": round(dev, 2),
                             })
+                    entry_b = bounds_for(bounds, o.guid) if bounds else None
+                    if entry_b is not None:
+                        bounds_known += 1
+                        bottom = o.pos[1] + float(entry_b["min"][1]) * float(o.scale[1])
+                        bd = bottom - h
+                        if bd > 2.0:
+                            bounds_above += 1
+                        elif bd < -2.0:
+                            bounds_below += 1
 
         dupes = {i: c for i, c in seen.items() if c > 1}
         for i, c in list(dupes.items())[:5]:
@@ -733,6 +750,15 @@ class LevelMap:
                 "note": "Objenin zemine gore yuksekligi, ayni assetin resmi haritalardaki medyanindan sapmis.",
             })
 
+        if bounds_known and (bounds_above or bounds_below):
+            warnings.append({
+                "type": "bounds_vs_terrain",
+                "known": bounds_known,
+                "above_2m": bounds_above,
+                "below_2m": bounds_below,
+                "note": "Prefab tabani zemine gore 2 m'den fazla sapmis; kopru/cati mesru olabilir.",
+            })
+
         if deltas:
             import numpy as np
             p5, p50, p95 = np.percentile(deltas, [5, 50, 95])
@@ -755,6 +781,9 @@ class LevelMap:
             "bounds_outside_world": bounds_outside,
             "navmesh_flags": len(self.nav_flags),
             "spawns_without_navmesh": spawns_without_navmesh,
+            "objects_with_bounds": bounds_known,
+            "bounds_above_2m": bounds_above,
+            "bounds_below_2m": bounds_below,
             "duplicate_ids": len(dupes),
             "region_mismatch": region_bad,
             "outside_world": outside,

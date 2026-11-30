@@ -14,6 +14,8 @@ from .design import build as build_design
 from .design import plan as plan_design
 from .level import LevelMap, _write_objects
 from .pivot import build_from_installed, default_cache, load_profile
+from .prefabs import bounds_for, load_bounds
+from .prefabs import build_bounds as build_prefab_bounds
 from .render import render_map
 from .synthetic import build_map
 from .town import apply_town, plan_town
@@ -28,6 +30,10 @@ def _assets(install=None) -> AssetIndex:
     idx = AssetIndex(install=install, cache_path=os.path.join(os.getcwd(), "out", "assetdb.json"))
     idx.build()
     return idx
+
+
+def _bounds() -> dict:
+    return load_bounds(os.path.join(os.getcwd(), "out", "prefab_bounds.json"))
 
 
 def cmd_summary(args) -> None:
@@ -66,7 +72,7 @@ def cmd_place(args) -> None:
     for i in range(args.count):
         px = x + (i - args.count / 2) * args.spacing
         points.append([px, 0.0, z])
-    res = m.place(args.guid, points, rot=rot, profile=load_profile(default_cache()))
+    res = m.place(args.guid, points, rot=rot, profile=load_profile(default_cache()), bounds=_bounds())
     _print({"placed": res, "objects_now": len(m.objects), "saved": False})
 
 
@@ -77,7 +83,7 @@ def cmd_render(args) -> None:
 
 def cmd_validate(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
-    _print(m.validate(_assets() if args.assets else None, load_profile(default_cache())))
+    _print(m.validate(_assets() if args.assets else None, load_profile(default_cache()), _bounds()))
 
 
 def cmd_profile(args) -> None:
@@ -214,7 +220,7 @@ def cmd_along(args) -> None:
         args.road, args.guid, spacing=args.spacing, offset=args.offset, side=args.side,
         yaw_offset=args.yaw_offset, scale=args.scale, scale_jitter=args.scale_jitter,
         jitter=args.jitter, seed=args.seed, profile=load_profile(default_cache()),
-    )
+        bounds=_bounds())
     saved = {"saved": False, "reason": "dry run"} if args.dry_run else m.save(backup=True)
     _print({"along": res, "save": saved})
 
@@ -262,7 +268,7 @@ def cmd_town_apply(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     with open(args.plan, encoding="utf-8") as fh:
         plan = json.load(fh)
-    applied = apply_town(m, plan, load_profile(default_cache()))
+    applied = apply_town(m, plan, load_profile(default_cache()), _bounds())
     saved = {"saved": False, "reason": "dry run"} if args.dry_run else m.save(backup=True)
     _print({"applied": applied, "save": saved})
 
@@ -276,6 +282,18 @@ def cmd_questions(args) -> None:
     _print({"questions": QUESTIONS})
 
 
+def cmd_bounds(args) -> None:
+    cache = os.path.join(os.getcwd(), "out", "prefab_bounds.json")
+    _print(build_prefab_bounds(paths.require_unturned(), cache, args.limit or None))
+
+
+def cmd_bounds_info(args) -> None:
+    b = load_bounds(os.path.join(os.getcwd(), "out", "prefab_bounds.json"))
+    entry = bounds_for(b, args.guid)
+    info = _assets().get(args.guid) if entry else None
+    _print({"guid": args.guid, "bounds": entry, "asset": info})
+
+
 def cmd_design(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     brief = {}
@@ -284,7 +302,8 @@ def cmd_design(args) -> None:
             brief = json.load(fh)
     assets = _assets() if args.assets else None
     if args.apply:
-        res = build_design(m, brief, assets, load_profile(default_cache()), clean=not args.keep)
+        res = build_design(m, brief, assets, load_profile(default_cache()), clean=not args.keep,
+                           bounds=_bounds())
         saved = m.save(backup=True)
         _print({"stats": res["plan"]["stats"], "applied": res["applied"], "save": saved})
         return
@@ -371,7 +390,7 @@ def cmd_newmap(args) -> None:
     road = m.road_add([[ax - 60.0, az - 20.0], [ax - 10.0, az + 4.0],
                        [ax + 50.0, az + 10.0], [ax + 110.0, az + 20.0]], material=0)
     f = m.place_along_road(0, fence["guid"], spacing=12.0, offset=4.5, side="both",
-                           profile=load_profile(default_cache()))
+                           profile=load_profile(default_cache()), bounds=_bounds())
     saved = m.save(backup=False)
     reopened = LevelMap.open(dest)
     validation = reopened.validate(_assets(), load_profile(default_cache()))
@@ -455,7 +474,8 @@ def cmd_demo(args) -> None:
     x, z = _find_land_row(m, anchor, count // 2, spacing)
 
     points = [[x + (i - count // 2) * spacing, 0.0, z] for i in range(count)]
-    placed = m.place(fences[0]["guid"], points, rot=[0.0, 0.0, 0.0])
+    placed = m.place(fences[0]["guid"], points, rot=[0.0, 0.0, 0.0],
+                     profile=load_profile(default_cache()), bounds=_bounds())
     placed_ids = set(placed["added"])
 
     near = sorted(
@@ -600,6 +620,8 @@ def build_parser() -> argparse.ArgumentParser:
     _cmd(sub, "town-apply", cmd_town_apply, "map", "plan", dry_run={"action": "store_true"})
     _cmd(sub, "save", cmd_save, "map", no_backup={"action": "store_true"})
     _cmd(sub, "questions", cmd_questions)
+    _cmd(sub, "bounds", cmd_bounds, limit={"type": int, "default": 0})
+    _cmd(sub, "bounds-info", cmd_bounds_info, guid={"required": True})
     _cmd(
         sub, "design", cmd_design, "map",
         brief={"default": ""},

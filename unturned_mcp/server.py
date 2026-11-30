@@ -19,6 +19,8 @@ from .design import build as build_design
 from .design import plan as plan_design
 from .level import LevelMap
 from .pivot import build_from_installed, default_cache, load_profile
+from .prefabs import bounds_for, load_bounds
+from .prefabs import build_bounds as build_prefab_bounds
 from .render import render_map
 from .town import apply_town as apply_town_plan
 from .town import plan_town as make_town_plan
@@ -36,7 +38,7 @@ server = MCPServer(
     ),
 )
 
-_state: dict = {"map": None, "assets": None, "profile": None}
+_state: dict = {"map": None, "assets": None, "profile": None, "bounds": None}
 
 
 def _map() -> LevelMap:
@@ -63,6 +65,14 @@ def _profile() -> dict:
             prof = build_from_installed()
         _state["profile"] = prof
     return prof
+
+
+def _bounds() -> dict:
+    b = _state["bounds"]
+    if b is None:
+        b = load_bounds(os.path.join(os.getcwd(), "out", "prefab_bounds.json"))
+        _state["bounds"] = b
+    return b
 
 
 def _resolve(name_or_path: str) -> str:
@@ -139,7 +149,8 @@ def object_place(guid: str, points: list[list[float]], rot: list[float] | None =
     """Objeleri GUID ile yerlestirir. snap=True ise zemine, pivot=True ise assetin medyan pivotuna oturtur."""
     r = rot or [0.0, 0.0, 0.0]
     s = scale or [1.0, 1.0, 1.0]
-    return _map().place(guid, points, r, s, snap, _profile() if pivot else None, pivot)
+    return _map().place(guid, points, r, s, snap, _profile() if pivot else None, pivot,
+                        bounds=_bounds() if pivot else None)
 
 
 @server.tool()
@@ -231,7 +242,7 @@ def object_place_along_road(road_index: int, guid: str, spacing: float = 20.0,
     """Yol boyunca obje dizer. side: both/left/right; offset merkezden metre."""
     return _map().place_along_road(
         road_index, guid, spacing, offset, side, yaw_offset,
-        scale or [1.0, 1.0, 1.0], scale_jitter, jitter, seed, _profile(),
+        scale or [1.0, 1.0, 1.0], scale_jitter, jitter, seed, _profile(), _bounds(),
     )
 
 
@@ -306,7 +317,7 @@ def map_design(brief: dict) -> dict:
 @server.tool()
 def map_build(brief: dict, clean: bool = True) -> dict:
     """Brief'ten haritayi kurar: yerlesimler, yollar, agaclar, spawn, sinirlar."""
-    return build_design(_map(), brief, _assets(), _profile(), clean)
+    return build_design(_map(), brief, _assets(), _profile(), clean, _bounds())
 
 
 @server.prompt()
@@ -380,7 +391,7 @@ def terrain_height(x: float, z: float) -> dict:
 @server.tool()
 def validate_map() -> dict:
     """Tutarlilik kontrolu: bolge, cakisan ID, dunya disi, eksik asset, spawn, pivot sapmasi."""
-    return _map().validate(_assets(), _profile())
+    return _map().validate(_assets(), _profile(), _bounds())
 
 
 @server.tool()
@@ -389,6 +400,23 @@ def pivot_profile_build(exclude: str = "") -> dict:
     prof = build_from_installed(exclude=exclude or None)
     _state["profile"] = prof
     return {"count": prof["count"], "maps": prof["maps"], "cache": default_cache()}
+
+
+@server.tool()
+def prefab_bounds_build(limit: int = 0) -> dict:
+    """Masterbundle'dan prefab AABB'lerini cikarir (cache: out/prefab_bounds.json)."""
+    cache = os.path.join(os.getcwd(), "out", "prefab_bounds.json")
+    res = build_prefab_bounds(paths.require_unturned(), cache, limit or None)
+    _state["bounds"] = load_bounds(cache)
+    return res
+
+
+@server.tool()
+def prefab_bounds(guid: str) -> dict:
+    """Bir GUID'in yerel AABB'sini ve asset adini dondurur."""
+    entry = bounds_for(_bounds(), guid.replace("-", "").lower())
+    info = _assets().get(guid) if entry else None
+    return {"guid": guid, "bounds": entry, "asset": info}
 
 
 @server.tool()

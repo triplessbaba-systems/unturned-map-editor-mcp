@@ -49,6 +49,9 @@ async def main() -> int:
         fence = hits["results"][0]
         print("asset:", fence["name"], fence["guid"])
 
+        bounds = await call(session, "prefab_bounds", {"guid": fence["guid"]})
+        print("bounds:", bounds["bounds"]["size"] if bounds["bounds"] else None)
+
         points = [[-576.0 + i * 5.0, 0.0, 192.0] for i in range(5)]
         placed = await call(session, "object_place", {"guid": fence["guid"], "points": points})
         print("placed:", placed["added"])
