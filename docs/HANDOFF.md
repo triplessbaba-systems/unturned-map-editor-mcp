@@ -3,7 +3,7 @@
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `83e3111 Add design interview and multi-town map builder`
+- Son commit: `c3bd38e` (prefab bounds + cleanup)
 - Sürüm: `0.11.0`
 - MCP: **48 araç**, test: **39**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
