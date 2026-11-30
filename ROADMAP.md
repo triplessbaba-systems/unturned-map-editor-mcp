@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.11.0 — usable editor core, not a finished map maker.**
+Status: **v0.12.0 — usable editor core, not a finished map maker.**
 
 ## Done
 
@@ -25,8 +25,9 @@ Status: **v0.11.0 — usable editor core, not a finished map maker.**
 | Town planner | JSON plan with roads, lots, buildings, lamps, trees, spawn, bound |
 | Design interview | `map_questions` → brief → multi-town plan → `map_build` |
 | Prefab bounds | masterbundle AABB; base snapping and bounds validation |
+| Edit history | transaction, diff, undo/redo over objects, roads, nav and terrain |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 48 tools over stdio |
+| MCP server | 54 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -35,13 +36,10 @@ Status: **v0.11.0 — usable editor core, not a finished map maker.**
 
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
-1. **Command bus** — transactions, diff, undo/redo.
-2. **Road graph** — nodes, junctions, bridges, connectivity.
-3. **Real render** — the software preview shows terrain and volumes; textures,
-   meshes and lighting still need the Godot port or a screenshot bridge.
-4. **In-game acceptance test** — launch the dedicated server headless against a
-   generated map and fail on load errors.
-5. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
+1. **Road graph** — nodes, edges, junctions, connectivity.
+2. **Real render** — textures, meshes and lighting.
+3. **In-game acceptance test** — dedicated server headless load.
+4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later
 

@@ -6,6 +6,7 @@ import os
 import pytest
 from PIL import Image
 
+from unturned_mcp.commands import CommandHistory
 from unturned_mcp.design import build as design_build
 from unturned_mcp.design import normalize_brief
 from unturned_mcp.design import plan as design_plan
@@ -218,6 +219,77 @@ def test_synthetic_place_uses_prefab_bounds(tmp_path):
     assert result["stats"]["objects_with_bounds"] == 1
     assert result["stats"]["bounds_above_2m"] == 0
     assert result["stats"]["bounds_below_2m"] == 0
+
+
+def test_synthetic_command_bus_undo_redo(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    history = CommandHistory(m)
+
+    history.begin("add two")
+    m.place("ab" * 16, [[512, 0, 512], [530, 0, 530]])
+    result = history.commit()
+    assert result["committed"]
+    assert result["diff"]["objects"]["added"] == 2
+    assert "obje +2" in result["summary"]
+    assert len(m.objects) == 2
+
+    undone = history.undo()
+    assert undone["undone"]
+    assert m.objects == []
+    assert history.status()["undo_depth"] == 0
+    assert history.status()["redo_depth"] == 1
+
+    redone = history.redo()
+    assert redone["redone"]
+    assert len(m.objects) == 2
+
+
+def test_synthetic_command_bus_rollback(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    history = CommandHistory(m)
+
+    history.begin("will fail")
+    m.place("ab" * 16, [[512, 0, 512]])
+    m.set_spawns([[600, 600]])
+    assert len(m.objects) == 1
+    rolled = history.rollback()
+    assert rolled["rolled_back"]
+    assert m.objects == []
+    assert len(m.spawns) == 1
+    assert not history.active
+    assert history.status()["undo_depth"] == 0
+
+
+def test_synthetic_command_bus_noop_commit(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    history = CommandHistory(m)
+    history.begin("nothing")
+    result = history.commit()
+    assert not result["committed"]
+    assert history.status()["undo_depth"] == 0
+
+
+def test_synthetic_command_bus_terrain_undo(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    before_h = float(m.terrain.sample(512, 512))
+    history = CommandHistory(m)
+
+    history.begin("sculpt")
+    m.sculpt("raise", [[512, 512]], radius=48, strength=12)
+    committed = history.commit()
+    assert committed["diff"]["terrain"]["cells"] > 0
+    assert float(m.terrain.sample(512, 512)) > before_h
+
+    history.undo()
+    assert float(m.terrain.sample(512, 512)) == pytest.approx(before_h, abs=1e-6)
+    assert history.redo_depth == 1
+
+    history.redo()
+    assert float(m.terrain.sample(512, 512)) > before_h
 
 
 def test_synthetic_place_along_road(tmp_path):

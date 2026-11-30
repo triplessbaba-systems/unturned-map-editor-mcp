@@ -4,8 +4,8 @@
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
 - Son commit: `c3bd38e` (prefab bounds + cleanup)
-- Sürüm: `0.11.0`
-- MCP: **48 araç**, test: **39**, CI: **yeşil** (3.11 + 3.12)
+- Sürüm: `0.12.0`
+- MCP: **54 araç**, test: **43**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -27,16 +27,31 @@ top-down + 3D önizleme, `look_at_map` (MCP image content), `verify`, `doctor`.
 - `prefabs.py`, `prefab_bounds_build`, `prefab_bounds(guid)`, `bounds`,
   `bounds-info`; testler 39.
 
-## Sıradaki iş: command bus + road graph
+## Command bus (tamamlandı, temel)
 
-Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md). Sıradaki P0 paketleri.
+- `commands.py`: `capture` / `diff_states` / `restore` / `CommandHistory`.
+- `edit_begin`, `edit_commit`, `edit_rollback`, `edit_undo`, `edit_redo`,
+  `edit_history`.
+- Her mutasyon aracı açık transaction yoksa kendi işlemini otomatik commit eder;
+  böylece tek `object_place` bile geri alınabilir.
+- Diff: obje ekle/sil/taşı, ağaç, spawn, yol, nav sınırı, arazi hücresi, splat
+  ve delik karosu. Özet: `obje +22, agac +33, yol +2`.
+- Undo/redo bellekte; kaydetmek için `save_map`. Yalnızca değişen koleksiyonlar
+  kirli işaretlenir. 4 sentetik test.
 
-1. **Command bus.** `begin_edit` / `commit_edit` / `rollback_edit`, diff,
-   undo/redo. Snapshot'larla bağla.
-2. **Road graph.** Düğüm/kenar, kavşak, köprü, bağlantı kontrolü; `town_plan`
-   yollarını grafiğe bağla.
-3. **Dokulu render.** Godot portu veya Unity headless; sabit üç kamera.
-4. **Headless oyun testi.** U3DS ile yükleme + bot yolu.
+Eksik: komutlar veri olarak saklanmıyor (replay için yeniden uygulanabilir
+JSON komut listesi yok); undo yığını süreçle sınırlı.
+
+## Sıradaki iş: road graph
+
+Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md). Sıradaki P0 paketi.
+
+1. **Road graph.** Düğüm/kenar, kavşak, köprü, bağlantı kontrolü; `town_plan`
+   yollarını grafiğe bağla. Her kasaba yola bağlı mı, ölü uç var mı?
+2. **Dokulu render.** Godot portu veya Unity headless; sabit üç kamera.
+3. **Headless oyun testi.** U3DS ile yükleme + bot yolu.
+4. **Komut günlüğü.** Diff özetlerini `.ume/history.jsonl` gibi bir dosyaya
+   yaz; oturumlar arası denetim.
 
 Bilinen sınır: 122 asset için bounds yok (ornament, sokak lambası, icicle,
 traffic light). Klasör adı eşleşmesi tutmayanlar; isim/`Bundle_Override_Path`

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0
+
+- Command bus: `edit_begin`, `edit_commit`, `edit_rollback`, `edit_undo`,
+  `edit_redo`, `edit_history`. Every mutating MCP tool auto-commits when no
+  transaction is open, so each edit is undoable by default.
+- Diff covers objects (added/removed/moved), trees, spawns, roads, nav bounds,
+  terrain height cells, splat tiles and holes; commit returns a compact summary
+  such as `obje +22, agac +33, yol +2`.
+- Undo/redo restores in-memory state and marks only changed collections dirty.
+- `object_snap_ground` now uses prefab bounds (with pivot profile fallback);
+  `town_apply` passes bounds as well.
+- MCP surface 54 tools; 43 tests.
+
 ## 0.11.0
 
 - Prefab bounds from `core.masterbundle` via UnityPy (MIT). 1,111 of 1,233

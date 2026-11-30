@@ -554,11 +554,12 @@ class LevelMap:
         tx, ty = int(math.floor(x / 1024.0)), int(math.floor(z / 1024.0))
         return {"tile": [tx, ty], "materials": self.terrain.tile_materials(tx, ty)}
 
-    def snap_to_ground(self, ids=None, profile=None, only_floating: bool = True) -> dict:
+    def snap_to_ground(self, ids=None, profile=None, only_floating: bool = True,
+                       bounds: dict | None = None) -> dict:
         """Objeleri zemine (ve assetin medyan pivot farkina) oturtur.
 
         only_floating=True: sadece profilden belirgin sapanlari duzeltir; kopru/cati gibi
-        mesru yuksek objelere dokunmaz.
+        mesru yuksek objelere dokunmaz. bounds varsa gercek prefab tabani kullanilir.
         """
         if self.terrain is None:
             raise ValueError("Bu haritada heightmap yok")
@@ -571,8 +572,12 @@ class LevelMap:
             h = self.terrain.sample(o.pos[0], o.pos[2])
             if h is None:
                 continue
-            entry = profile_assets.get(o.guid)
-            expected = h + (entry["median"] if entry else 0.0)
+            entry_b = bounds_for(bounds, o.guid) if bounds else None
+            if entry_b is not None:
+                expected = h - float(entry_b["min"][1]) * float(o.scale[1])
+            else:
+                entry = profile_assets.get(o.guid)
+                expected = h + (entry["median"] if entry else 0.0)
             if only_floating and abs(o.pos[1] - expected) <= 8.0:
                 continue
             o.pos = (o.pos[0], expected, o.pos[2])
@@ -580,7 +585,7 @@ class LevelMap:
             moved.append(o.instance_id)
         if moved:
             self.dirty = True
-        return {"moved": len(moved), "ids": moved[:100]}
+        return {"moved": len(moved), "ids": moved[:100], "basis": "bounds" if bounds else "profile"}
 
     def query(self, rect=None, guid=None, limit=100) -> list[dict]:
         rows = self.objects

@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.11.0` · 48 MCP aracı · 39 test · CI yeşil.
+> Bugünkü sürüm: `0.12.0` · 54 MCP aracı · 43 test · CI yeşil.
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -122,6 +122,11 @@ gerçek taban ile zemin farkını raporlar.
 ---
 
 ### P0-2 — Sahne grafiği, işlem günlüğü, undo/diff
+
+**Durum (0.12.0).** Temel geldi: `CommandHistory` her mutasyon öncesi durumu
+kopyalıyor, commit'te diff çıkarıyor, undo/redo ve rollback yapıyor. Yalnızca
+değişen koleksiyonlar kirli işaretleniyor. Eksik: komutların JSON olarak
+saklanması ve yeniden oynatılması; undo yığını süreçle sınırlı.
 
 **Neden.** Şu an `LevelMap` listeleri doğrudan mutasyona uğruyor. Ajan "geri al",
 "şu planı uygula", "şu 20 objeyi taşı" dediğinde atomiklik ve geri dönüş yok.
@@ -408,14 +413,16 @@ Toplam: **12 hafta**. Paralel çalışılırsa 8 hafta.
 P0-1 (prefab bounds) **0.11.0** ile geldi: 1.111 asset, PEI'de 4.015 obje,
 taban oturtma ve bounds doğrulaması çalışıyor.
 
-Sıradaki iki iş:
+P0-2 (command bus) **0.12.0** ile temel olarak geldi: transaction, diff,
+undo/redo, 54 araç. Komutların veri olarak saklanması sonraya kaldı.
 
-1. **P0-2 command bus** — transaction, diff, undo/redo.
-2. **P0-3 road graph** — düğüm/kenar, kavşak, köprü, bağlantı.
+Sıradaki iş:
 
-Parsel ve çit yerleşimi artık gerçek ayak izine dayanabildiği için bu ikisi
-birbirini besler: yol grafiği parselleri, command bus değişiklikleri güvenli
-uygulamayı sağlar.
+1. **P0-3 road graph** — düğüm/kenar, kavşak, köprü, bağlantı.
+2. **Dokulu render** — gerçek materyal ve mesh ile sabit kameralar.
+
+Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus
+artık bu değişiklikleri güvenle denemeyi sağlıyor.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (48)
+## Araçlar (54)
 
 **Harita**
 
@@ -61,7 +61,10 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `render_preview` | Top-down PNG |
 | `render_view` | Perspektif 3D PNG (heightmap + obje/agac proksileri) |
 | `look_at_map` | Ayni goruntuyu **image content** olarak dondurur; ajan pikseli gorur |
-| `snapshot` / `list_snapshots` / `restore_snapshot` | Geri alma |
+| `snapshot` / `list_snapshots` / `restore_snapshot` | Dosya snapshot'ı (kalıcı) |
+| `edit_begin` / `edit_commit` / `edit_rollback` | Bellek içi transaction grubu |
+| `edit_undo` / `edit_redo` | Son commit'i geri al / yeniden uygula |
+| `edit_history` | Aktif işlem, undo/redo derinliği, son diff özetleri |
 
 ## Kurulum
 
@@ -218,6 +221,23 @@ object_place(...)              # varsa tabanı gerçek min.y ile zemine oturtur
 `prefab_bounds_build` UnityPy ister: `python -m pip install UnityPy`.
 Cache yoksa yerleşim pivot profiline düşer.
 
+**İşlem grubu ve geri alma**
+
+```
+edit_begin("kasaba yolu")
+road_add([...]); object_place_along_road(...); nav_add(...)
+edit_commit()      # {"summary": "obje +24, yol +1, sinir +1", ...}
+edit_undo()        # son commit'i geri al (bellekte)
+edit_redo()        # yeniden uygula
+edit_history()     # aktif işlem, undo/redo derinliği
+save_map()         # kalıcı yap
+```
+
+Her mutasyon aracı (`object_place`, `terrain_sculpt`, `map_build`...) açık
+transaction yoksa kendi işlemini otomatik commit eder. Undo/redo bellekte
+çalışır; `save_map` çağrılmadan diske yazılmaz. Snapshot'lar dosya düzeyinde
+kalıcıdır, command bus ise hızlı deneme içindir.
+
 ## Kurallar
 
 - **Orijinali düzenleme.** `Maps/PEI` gibi kurulu haritalar `Program Files` altında; `fork_map` veya `map_create` kullan.
@@ -230,7 +250,7 @@ Cache yoksa yerleşim pivot profiline düşer.
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 39 test (15 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 43 test (19 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -241,7 +261,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 48
+tools: 54
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

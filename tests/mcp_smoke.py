@@ -56,6 +56,15 @@ async def main() -> int:
         placed = await call(session, "object_place", {"guid": fence["guid"], "points": points})
         print("placed:", placed["added"])
 
+        await call(session, "edit_begin", {"label": "smoke move"})
+        await call(session, "object_move", {"ids": placed["added"][:1], "delta": [1.0, 0.0, 0.0]})
+        await call(session, "object_move", {"ids": placed["added"][1:2], "delta": [0.0, 0.0, 1.0]})
+        grouped = await call(session, "edit_commit", {})
+        undone = await call(session, "edit_undo", {})
+        redone = await call(session, "edit_redo", {})
+        print("txn:", grouped["summary"], "| undo:", undone["summary"],
+              "| redo:", redone["summary"])
+
         pines = await call(session, "object_search", {"query": "Pine", "category": "Trees", "limit": 1})
         pine = pines["results"][0]
         trees = await call(session, "tree_place", {

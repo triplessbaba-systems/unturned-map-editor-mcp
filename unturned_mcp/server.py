@@ -7,6 +7,7 @@ Araçlar harita dosyalarini semantik seviyede yonetir; model ham bayt gormez.
 """
 from __future__ import annotations
 
+import functools
 import os
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from mcp.server.mcpserver import Image, MCPServer
 
 from . import __version__, paths
 from .assets import AssetIndex
+from .commands import CommandHistory
 from .design import QUESTIONS
 from .design import build as build_design
 from .design import plan as plan_design
@@ -38,7 +40,8 @@ server = MCPServer(
     ),
 )
 
-_state: dict = {"map": None, "assets": None, "profile": None, "bounds": None}
+_state: dict = {"map": None, "assets": None, "profile": None, "bounds": None,
+                "history": None}
 
 
 def _map() -> LevelMap:
@@ -75,6 +78,47 @@ def _bounds() -> dict:
     return b
 
 
+def _history() -> CommandHistory:
+    h = _state.get("history")
+    m = _map()
+    if h is None or h.level is not m:
+        h = CommandHistory(m)
+        _state["history"] = h
+    return h
+
+
+def _reset_history() -> None:
+    _state["history"] = None
+
+
+def _txn(label: str):
+    """Mutasyonu otomatik transaction'a sarar; disaridan begin/commit varsa dokunmaz."""
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            history = _history()
+            implicit = not history.active
+            if implicit:
+                history.begin(label)
+            try:
+                result = fn(*args, **kwargs)
+            except BaseException:
+                if implicit and history.active:
+                    history.rollback()
+                raise
+            if implicit:
+                committed = history.commit()
+                if isinstance(result, dict) and committed.get("committed"):
+                    result.setdefault("txn", {
+                        "id": committed["id"],
+                        "label": committed["label"],
+                        "summary": committed["summary"],
+                    })
+            return result
+        return wrapper
+    return decorator
+
+
 def _resolve(name_or_path: str) -> str:
     p = Path(name_or_path)
     if p.is_dir():
@@ -100,6 +144,7 @@ def open_map(path: str) -> dict:
     """Bir haritayi acar. path: harita adi ("PEI") veya tam klasor yolu."""
     m = LevelMap.open(_resolve(path))
     _state["map"] = m
+    _reset_history()
     return m.summary(_assets())
 
 
@@ -109,6 +154,7 @@ def fork_map(source: str, dest: str) -> dict:
     src = LevelMap.open(_resolve(source))
     m = src.fork(dest)
     _state["map"] = m
+    _reset_history()
     return {"source": src.path, "dest": m.path, "objects": len(m.objects),
             "trees": len(m.trees), "spawns": len(m.spawns), "size": m.size_name}
 
@@ -123,6 +169,7 @@ def map_create(template: str, dest: str, spawn: list[float] | None = None,
     m = LevelMap.create(_resolve(template), dest, clear_objects=clear_objects,
                         clear_trees=clear_trees, spawn=sp, yaw=yaw)
     _state["map"] = m
+    _reset_history()
     return {"dest": m.path, "objects": len(m.objects), "trees": len(m.trees),
             "spawns": len(m.spawns), "size": m.size_name}
 
@@ -144,6 +191,7 @@ def object_search(query: str, limit: int = 10, category: str = "") -> dict:
 
 
 @server.tool()
+@_txn("object_place")
 def object_place(guid: str, points: list[list[float]], rot: list[float] | None = None,
                  scale: list[float] | None = None, snap: bool = True, pivot: bool = True) -> dict:
     """Objeleri GUID ile yerlestirir. snap=True ise zemine, pivot=True ise assetin medyan pivotuna oturtur."""
@@ -154,12 +202,14 @@ def object_place(guid: str, points: list[list[float]], rot: list[float] | None =
 
 
 @server.tool()
+@_txn("object_move")
 def object_move(ids: list[int], delta: list[float]) -> dict:
     """Objeleri instance ID ile tasir. delta: [dx, dy, dz]."""
     return _map().move(ids, delta)
 
 
 @server.tool()
+@_txn("object_delete")
 def object_delete(ids: list[int]) -> dict:
     """Objeleri instance ID ile siler."""
     return _map().delete(ids)
@@ -173,6 +223,7 @@ def object_query(rect: list[float] | None = None, guid: str = "", limit: int = 1
 
 
 @server.tool()
+@_txn("tree_place")
 def tree_place(guid: str, points: list[list[float]], rot: list[float] | None = None,
                scale: list[float] | None = None, snap: bool = True) -> dict:
     """Agac/kaya yerlestirir. GUID'ler object_search(category="Trees") ile bulunur."""
@@ -192,6 +243,7 @@ def tree_query(rect: list[float] | None = None, limit: int = 100) -> dict:
 
 
 @server.tool()
+@_txn("spawn_set")
 def spawn_set(points: list[list[float]], yaw: float = 0.0, alternate: bool = False) -> dict:
     """Oyuncu spawn noktalarini ayarlar. points: [[x,z], ...] veya [[x,y,z], ...]."""
     norm = []
@@ -221,6 +273,7 @@ def road_list() -> dict:
 
 
 @server.tool()
+@_txn("road_add")
 def road_add(points: list[list[float]], material: int = 0, loop: bool = False) -> dict:
     """Noktalardan Bezier yol ekler. points: [[x,z], ...]; y zemine oturtulur."""
     norm = [[p[0], 0.0, p[1]] if len(p) == 2 else [p[0], p[1], p[2]] for p in points]
@@ -228,12 +281,14 @@ def road_add(points: list[list[float]], material: int = 0, loop: bool = False) -
 
 
 @server.tool()
+@_txn("road_delete")
 def road_delete(indices: list[int]) -> dict:
     """Yol indeksleriyle siler."""
     return _map().road_delete(indices)
 
 
 @server.tool()
+@_txn("object_place_along_road")
 def object_place_along_road(road_index: int, guid: str, spacing: float = 20.0,
                             offset: float = 6.0, side: str = "both",
                             yaw_offset: float = 0.0, scale: list[float] | None = None,
@@ -254,6 +309,7 @@ def nav_bounds() -> dict:
 
 
 @server.tool()
+@_txn("nav_add")
 def nav_add(center: list[float], size: list[float], difficulty: str = "",
             max_zombies: int = 64, spawn_zombies: bool = True,
             hyper_agro: bool = False, max_boss_zombies: int = -1) -> dict:
@@ -263,6 +319,7 @@ def nav_add(center: list[float], size: list[float], difficulty: str = "",
 
 
 @server.tool()
+@_txn("nav_delete")
 def nav_delete(indices: list[int]) -> dict:
     """Nav sinirlarini indeksle siler."""
     return _map().nav_delete(indices)
@@ -288,9 +345,10 @@ def town_plan(center: list[float], radius: float = 160.0, seed: int = 1,
 
 
 @server.tool()
+@_txn("town_apply")
 def town_apply(plan: dict) -> dict:
     """town_plan ciktisini uygular; plan duzenlenebilir."""
-    return apply_town_plan(_map(), plan, _profile())
+    return apply_town_plan(_map(), plan, _profile(), _bounds())
 
 
 @server.tool()
@@ -315,6 +373,7 @@ def map_design(brief: dict) -> dict:
 
 
 @server.tool()
+@_txn("map_build")
 def map_build(brief: dict, clean: bool = True) -> dict:
     """Brief'ten haritayi kurar: yerlesimler, yollar, agaclar, spawn, sinirlar."""
     return build_design(_map(), brief, _assets(), _profile(), clean, _bounds())
@@ -331,6 +390,7 @@ def design_map() -> str:
 
 
 @server.tool()
+@_txn("terrain_sculpt")
 def terrain_sculpt(mode: str, points: list[list[float]], radius: float = 32.0,
                    strength: float = 5.0, target: float | None = None) -> dict:
     """Arazi fircasi. mode: raise|lower|smooth|flatten|set. points: [[x,z], ...]."""
@@ -344,6 +404,7 @@ def terrain_materials(x: float, z: float) -> dict:
 
 
 @server.tool()
+@_txn("terrain_paint")
 def terrain_paint(material_guid: str, points: list[list[float]], radius: float = 32.0,
                   strength: float = 1.0) -> dict:
     """Zemin materyali boyar. points: [[x,z], ...]. GUID, terrain_materials'tan gelir."""
@@ -351,6 +412,7 @@ def terrain_paint(material_guid: str, points: list[list[float]], radius: float =
 
 
 @server.tool()
+@_txn("terrain_hole")
 def terrain_hole(points: list[list[float]], radius: float = 16.0, hole: bool = True) -> dict:
     """Arazide delik acar (hole=True) veya kapatir. points: [[x,z], ...]."""
     return _map().set_holes(points, radius, hole)
@@ -366,6 +428,7 @@ def terrain_export_png(out_path: str) -> dict:
 
 
 @server.tool()
+@_txn("terrain_import_png")
 def terrain_import_png(path: str, rect: list[float] | None = None) -> dict:
     """PNG'den arazi yuksekligi alir. rect: [min_x, min_z, max_x, max_z]."""
     t = _map().terrain
@@ -420,9 +483,11 @@ def prefab_bounds(guid: str) -> dict:
 
 
 @server.tool()
+@_txn("object_snap_ground")
 def object_snap_ground(ids: list[int] | None = None, only_floating: bool = True) -> dict:
     """Objeleri zemine oturtur. only_floating=True ise sadece profilden sapanlari duzeltir."""
-    return _map().snap_to_ground(ids, _profile(), only_floating=only_floating)
+    return _map().snap_to_ground(ids, _profile(), only_floating=only_floating,
+                                 bounds=_bounds())
 
 
 @server.tool()
@@ -467,7 +532,45 @@ def list_snapshots() -> dict:
 @server.tool()
 def restore_snapshot(snapshot_id: str) -> dict:
     """Snapshot'a geri doner."""
-    return _map().restore(snapshot_id)
+    result = _map().restore(snapshot_id)
+    _reset_history()
+    return result
+
+
+@server.tool()
+def edit_begin(label: str = "manual") -> dict:
+    """Cok adimli duzenleme icin transaction baslatir. Sonra edit_commit veya edit_rollback."""
+    return _history().begin(label)
+
+
+@server.tool()
+def edit_commit() -> dict:
+    """Acik transaction'i kapatir; diff ozeti ve undo derinligi dondurur."""
+    return _history().commit()
+
+
+@server.tool()
+def edit_rollback() -> dict:
+    """Acik transaction'daki tum degisiklikleri geri alir."""
+    return _history().rollback()
+
+
+@server.tool()
+def edit_undo() -> dict:
+    """Son commit'i geri alir (hafizada; kalici yapmak icin save_map)."""
+    return _history().undo()
+
+
+@server.tool()
+def edit_redo() -> dict:
+    """Geri alinan son commit'i yeniden uygular."""
+    return _history().redo()
+
+
+@server.tool()
+def edit_history() -> dict:
+    """Transaction durumu, undo/redo derinligi ve son islem ozetleri."""
+    return _history().status()
 
 
 @server.tool()
