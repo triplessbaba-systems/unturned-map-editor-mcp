@@ -1,19 +1,19 @@
-# Handoff — 2026-11-29
+# Handoff — 2026-11-30
 
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `47b8f6d Add navmesh coverage and road-aware placement`
-- Sürüm: `0.8.0`
-- MCP: **41 araç**, test: **34**, CI: **yeşil** (3.11 + 3.12)
+- Son commit: `cb6f9c3 Add town planner`
+- Sürüm: `0.9.0`
+- MCP: **43 araç**, test: **35**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
 heightmap sculpt/PNG, 8 katman splatmap, `Holes/*.bin`, `Paths.dat` +
 `Roads.dat`, `Bounds.dat` + `Flags_Data.dat`, `Navigation_*.dat` okuma ve 4 m
-kapsama ızgarası, yol boyu obje yerleşimi (`object_place_along_road`), pivot
-profili, sentetik harita, top-down + 3D önizleme, `look_at_map` (MCP image
-content), `verify`, `doctor`.
+kapsama ızgarası, yol boyu obje yerleşimi (`object_place_along_road`), kasaba
+planlayıcı (`town_plan` / `town_apply`), pivot profili, sentetik harita,
+top-down + 3D önizleme, `look_at_map` (MCP image content), `verify`, `doctor`.
 
 ## Sıradaki iş: prefab bounds
 
