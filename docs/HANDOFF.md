@@ -3,16 +3,17 @@
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `cb6f9c3 Add town planner`
-- Sürüm: `0.9.0`
-- MCP: **43 araç**, test: **35**, CI: **yeşil** (3.11 + 3.12)
+- Son commit: `83e3111 Add design interview and multi-town map builder`
+- Sürüm: `0.10.0`
+- MCP: **46 araç**, test: **37**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
 heightmap sculpt/PNG, 8 katman splatmap, `Holes/*.bin`, `Paths.dat` +
 `Roads.dat`, `Bounds.dat` + `Flags_Data.dat`, `Navigation_*.dat` okuma ve 4 m
 kapsama ızgarası, yol boyu obje yerleşimi (`object_place_along_road`), kasaba
-planlayıcı (`town_plan` / `town_apply`), pivot profili, sentetik harita,
+planlayıcı (`town_plan` / `town_apply`), tasarım görüşmesi (`map_questions` →
+brief → `map_design` → `map_build`), pivot profili, sentetik harita,
 top-down + 3D önizleme, `look_at_map` (MCP image content), `verify`, `doctor`.
 
 ## Sıradaki iş: prefab bounds
