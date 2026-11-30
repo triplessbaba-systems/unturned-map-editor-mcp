@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+- Town planner: `town_plan` builds a road network, building lots, streetlights,
+  perimeter trees, a spawn and a zombie bound without touching the map.
+- `town_apply` applies a plan; plans are plain JSON and can be edited by hand or
+  by the model before applying. `newmap`'s road/fence loop stays separate.
+- Deterministic layout from a seed; buildings face their road (0/90/180/270).
+- MCP surface grew to 43 tools; 35 tests.
+
 ## 0.8.0
 
 - Road-aware placement: `object_place_along_road` samples a road's Bezier

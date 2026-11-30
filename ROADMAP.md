@@ -20,8 +20,9 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 | Terrain holes | 1-bit hole cells; open/fill cave entrances |
 | Navmesh coverage | `Navigation_*.dat` parsed; spawn points checked against baked triangles |
 | Road-aware placement | objects follow a spline: tangent yaw, offset, scale jitter |
+| Town planner | JSON plan with roads, lots, buildings, lamps, trees, spawn, bound |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 41 tools over stdio |
+| MCP server | 43 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -43,7 +44,7 @@ Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 - Object batching / culling repairs.
 - Foliage occupancy editing.
 - Multi-map diff and merge.
-- A small DSL for settlements and road networks.
+- A small DSL for settlements and road networks. → basic planner shipped in 0.9.0
 
 ## Non-goals
 

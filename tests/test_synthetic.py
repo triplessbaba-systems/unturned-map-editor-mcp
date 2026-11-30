@@ -10,6 +10,7 @@ from unturned_mcp.level import LevelMap, _write_objects
 from unturned_mcp.splat import splat_coord
 from unturned_mcp.synthetic import build_map
 from unturned_mcp.terrain import load_terrain
+from unturned_mcp.town import apply_town, plan_town
 from unturned_mcp.view3d import render_view
 
 
@@ -113,6 +114,27 @@ def test_synthetic_roads(tmp_path):
     again.road_delete([0])
     again.save(backup=False)
     assert len(LevelMap.open(tmp_path / "SYN").roads) == 0
+
+
+def test_synthetic_town_plan(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    plan = plan_town(m, [1024, 1024], radius=160.0, seed=1, assets=None)
+    assert plan["stats"]["roads"] == 2
+    assert plan["stats"]["buildings"] >= 10
+    assert {o["rot"][1] for o in plan["objects"] if o["role"] != "lamp"} == {0.0, 90.0, 180.0, 270.0}
+    assert plan_town(m, [1024, 1024], radius=160.0, seed=1, assets=None) == plan
+
+    res = apply_town(m, plan)
+    assert res["roads"] == 2
+    assert res["objects"] == plan["stats"]["buildings"] + plan["stats"]["lamps"]
+    m.save(backup=False)
+
+    again = LevelMap.open(tmp_path / "SYN")
+    assert len(again.roads) == 2
+    assert len(again.objects) == res["objects"]
+    assert len(again.trees) == res["trees"]
+    assert again.validate()["ok"]
 
 
 def test_synthetic_nav(tmp_path):

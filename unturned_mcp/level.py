@@ -364,7 +364,11 @@ class LevelMap:
                    alternate: bool = False) -> dict:
         out: list[PlayerSpawn] = []
         for p in points:
-            x, y, z = (float(p[0]), float(p[1]), float(p[2]))
+            if len(p) == 2:
+                x, z = float(p[0]), float(p[1])
+                y = 0.0
+            else:
+                x, y, z = float(p[0]), float(p[1]), float(p[2])
             if snap and self.terrain is not None:
                 h = self.terrain.sample(x, z)
                 if h is not None:

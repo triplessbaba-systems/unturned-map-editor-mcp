@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 41 araçlı bir MCP sunucusu, 34 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 43 araçlı bir MCP sunucusu, 35 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -384,6 +384,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 41 araçlı bir MCP sunu
 **Navmesh:** `Environment/Navigation_*.dat` (RecastGraph, Int3 milimetre) cozuluyor: PEI'de 19 flag, 42.642 ucgen. XZ kapsama izgarasi 4 m hucreyle cikariliyor; `navmesh_coverage` bir noktanin pişirilmiş ağın uzerinde olup olmadigini soyluyor ve `validate` spawn'lari buna gore uyariyor. Uretim hala editorde; okuma ve denetim artik bizde.
 
 **Yol boyu yerlesim:** `object_place_along_road` yolun Bezier spline'ini yay uzunluguna gore ornekliyor; objeleri merkez cizgiden `offset` kadar yana, iki tarafli veya tek tarafli, yol tangentine gore dondurerek diziyor. `scale_jitter` ile deterministik boyut cesitliligi veriyor. Sentetik testte 588 m'lik duz yolda 20 m aralikla 58 obje, ±6 m yan offset ve 90° yaw uretildi.
+
+**Kasaba planlayici:** `town_plan` saf bir JSON plan uretiyor: ana yol + capraz yol, yol boyunca iki tarafli parseller, parsellerde yolа bakan binalar (0/90/180/270 yaw), sokak lambalari, cevre agaclari, spawn ve zombi siniri. Ayni seed ayni plani veriyor. `town_apply` plani uyguluyor; ajan plani once inceleyip degistirebiliyor, sonra uyguluyor. Sentetik testte 18 bina, 14 lamba, 48 agac, 2 yol; kaydedip acinca 32 obje, 48 agac, 2 yol, dogrulama temiz.
 
 Yol haritası durumu: Faz 0 tamam; Faz 1 tamam (obje, ağaç, spawn, arazi PNG, splatmap, yollar, zombi sinirlari, delikler, navmesh okuma); Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); Faz 4'ün top-down ayağı var. Eksik: gerçek render, oyun içi kabul testi. Detaylar `MCP.md` içinde.
 

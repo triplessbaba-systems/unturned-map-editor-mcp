@@ -5,8 +5,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-41%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-34%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-43%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-35%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -46,6 +46,7 @@ version-gated and tested against real maps.
 | Zombie bounds | `Bounds.dat` + `Flags_Data.dat`; add/delete, spawn coverage check |
 | Navmesh | `Navigation_*.dat` reader, 4 m XZ coverage grid, spawn validation |
 | Road-side placement | objects along a spline: tangent yaw, offset, scale jitter |
+| Town planner | JSON plan: roads, lots, buildings, lamps, trees, spawn, bound |
 | Assets | 1,233 object/tree assets indexed by name |
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
@@ -117,6 +118,8 @@ terrain_materials(-576, 192)          # 8 material GUIDs for that tile
 terrain_paint(<grass guid>, [[-576,192]], radius=40)
 road_add([[-640,192], [-576,200], [-500,210]], material=0)
 object_place_along_road(0, <fence guid>, spacing=12, offset=4.5, side="both")
+plan = town_plan([-576,192], radius=160, seed=1)
+town_apply(plan)
 nav_add([-576,192], [400,400], max_zombies=32)
 terrain_hole([[-600,200]], radius=12)
 navmesh_coverage([[-576,192], [0,0]])
@@ -141,10 +144,11 @@ save_map()
 | Holes round-trip | PEI hole tiles byte-identical |
 | Navmesh parse | 19 flags, 42,642 triangles; spawn coverage verified |
 | Along-road placement | 58 objects, ±6 m offset, yaw follows tangent |
+| Town plan | 18 buildings + 14 lamps + 48 trees, deterministic; applied and reopened |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 34 passing (11 hermetic, 23 integration) |
+| Tests | 35 passing (12 hermetic, 23 integration) |
 
 ## Docs
 
@@ -158,7 +162,7 @@ save_map()
 
 - **Navmesh is not generated.** Zombies need a bake in the editor.
 - **No prefab bounds.** Placement height uses an empirical per-asset median, not
-  mesh geometry.
+  mesh geometry; town lots use type-based footprint estimates.
 - **No in-game test.** Validation is file-level, not a launched server.
 
 These are tracked in [ROADMAP.md](ROADMAP.md).

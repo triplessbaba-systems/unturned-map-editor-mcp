@@ -87,6 +87,12 @@ async def main() -> int:
         cov = await call(session, "navmesh_coverage", {"points": [[-576.0, 192.0], [0.0, 0.0]]})
         print("navmesh:", nm["flags"], nm["triangles"], cov["points"])
 
+        town = await call(session, "town_plan", {
+            "center": [-576.0, 192.0], "radius": 100.0, "seed": 2, "max_houses": 8,
+        })
+        applied = await call(session, "town_apply", {"plan": town})
+        print("town:", town["stats"], applied)
+
         sculpt = await call(session, "terrain_sculpt", {
             "mode": "raise", "points": [[-576.0, 192.0]], "radius": 40.0, "strength": 10.0,
         })

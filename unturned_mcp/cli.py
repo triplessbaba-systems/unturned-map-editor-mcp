@@ -13,6 +13,7 @@ from .level import LevelMap, _write_objects
 from .pivot import build_from_installed, default_cache, load_profile
 from .render import render_map
 from .synthetic import build_map
+from .town import apply_town, plan_town
 from .view3d import render_view as render_3d
 
 
@@ -211,7 +212,8 @@ def cmd_along(args) -> None:
         yaw_offset=args.yaw_offset, scale=args.scale, scale_jitter=args.scale_jitter,
         jitter=args.jitter, seed=args.seed, profile=load_profile(default_cache()),
     )
-    _print({"along": res, "saved": False})
+    saved = {"saved": False, "reason": "dry run"} if args.dry_run else m.save(backup=True)
+    _print({"along": res, "save": saved})
 
 
 def cmd_nav(args) -> None:
@@ -238,6 +240,33 @@ def cmd_navmesh(args) -> None:
         _print(m.navmesh_at([args.at]))
     else:
         _print(m.navmesh_info())
+
+
+def cmd_town_plan(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    x, z = args.at
+    plan = plan_town(m, [x, z], radius=args.radius, seed=args.seed,
+                     assets=_assets() if args.assets else None, max_houses=args.houses)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(plan, fh, indent=2)
+        _print({"plan": args.out, "stats": plan["stats"]})
+    else:
+        _print(plan)
+
+
+def cmd_town_apply(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    with open(args.plan, encoding="utf-8") as fh:
+        plan = json.load(fh)
+    applied = apply_town(m, plan, load_profile(default_cache()))
+    saved = {"saved": False, "reason": "dry run"} if args.dry_run else m.save(backup=True)
+    _print({"applied": applied, "save": saved})
+
+
+def cmd_save(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(m.save(backup=not args.no_backup))
 
 
 def cmd_create(args) -> None:
@@ -516,6 +545,7 @@ def build_parser() -> argparse.ArgumentParser:
         scale_jitter={"type": float, "default": 0.0},
         jitter={"type": float, "default": 0.0},
         seed={"type": int, "default": 0},
+        dry_run={"action": "store_true"},
     )
     _cmd(sub, "nav", cmd_nav, "map")
     _cmd(
@@ -530,6 +560,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _cmd(sub, "nav-del", cmd_nav_del, "map", index={"nargs": "+", "type": int, "required": True})
     _cmd(sub, "navmesh", cmd_navmesh, "map", at={"nargs": 2, "type": float, "default": None})
+    _cmd(
+        sub, "town-plan", cmd_town_plan, "map",
+        at={"nargs": 2, "type": float, "required": True},
+        radius={"type": float, "default": 160.0},
+        seed={"type": int, "default": 1},
+        houses={"type": int, "default": 18},
+        out={"default": ""},
+        assets={"action": "store_true"},
+    )
+    _cmd(sub, "town-apply", cmd_town_apply, "map", "plan", dry_run={"action": "store_true"})
+    _cmd(sub, "save", cmd_save, "map", no_backup={"action": "store_true"})
     _cmd(
         sub, "create", cmd_create,
         template={"default": "PEI"},

@@ -17,6 +17,8 @@ from .assets import AssetIndex
 from .level import LevelMap
 from .pivot import build_from_installed, default_cache, load_profile
 from .render import render_map
+from .town import apply_town as apply_town_plan
+from .town import plan_town as make_town_plan
 from .view3d import render_view as render_3d
 
 server = MCPServer(
@@ -260,6 +262,19 @@ def navmesh_info() -> dict:
 def navmesh_coverage(points: list[list[float]]) -> dict:
     """Noktalarin pişirilmiş navmesh uzerinde olup olmadigini soyler. points: [[x,z], ...]."""
     return _map().navmesh_at(points)
+
+
+@server.tool()
+def town_plan(center: list[float], radius: float = 160.0, seed: int = 1,
+              max_houses: int = 18) -> dict:
+    """Kasaba plani uretir: yollar, parseller, binalar, lambalar, agaclar. Haritayi degistirmez."""
+    return make_town_plan(_map(), center, radius, seed, _assets(), max_houses)
+
+
+@server.tool()
+def town_apply(plan: dict) -> dict:
+    """town_plan ciktisini uygular; plan duzenlenebilir."""
+    return apply_town_plan(_map(), plan, _profile())
 
 
 @server.tool()
