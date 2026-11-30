@@ -18,6 +18,8 @@ top-down + 3D önizleme, `look_at_map` (MCP image content), `verify`, `doctor`.
 
 ## Sıradaki iş: prefab bounds
 
+Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md). İlk paket P0-1.
+
 Amaç: yerleşim ve doğrulamayı medyan pivot yerine gerçek mesh AABB'si ile
 yapmak. `object_place` prefabın tabanını zemine oturtsun; `validate` "havada /
 gömülü" kontrolünü gerçek sınırlarla yapsın.

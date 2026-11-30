@@ -1,6 +1,8 @@
 # Roadmap
 
-Status: **v0.2.0 — usable editor core, not a finished map maker.**
+Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
+
+Status: **v0.10.0 — usable editor core, not a finished map maker.**
 
 ## Done
 

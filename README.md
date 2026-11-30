@@ -157,6 +157,7 @@ save_map()
 
 ## Docs
 
+- [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) — full capability plan, packages, phases, metrics
 - [docs/FORMAT.md](docs/FORMAT.md) — byte-level level format, version gates, equations
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — layers, invariants, testing strategy
 - [ROADMAP.md](ROADMAP.md) — done / next / non-goals
