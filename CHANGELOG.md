@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0
+
+- Road graph from Bezier splines: endpoints, intersections, snapped endpoints,
+  connected components, junctions, dead ends and near misses.
+- `road_graph(points=...)` reports component/junction stats and whether given
+  town centres sit on a road. `validate` now reports `road_components`,
+  `road_junctions`, `road_dead_ends`, `road_near_misses`, `road_isolated` and
+  adds disconnected/near-miss warnings.
+- `road_connect(centers, apply=...)` plans connectors with terrain-aware A*:
+  water and steep slopes cost more, routes simplify to 3–14 control points.
+  `apply=true` adds them inside one transaction.
+- Multi-town `map_design` uses the same connector planner instead of a straight
+  chain, so generated towns form one road component.
+- MCP surface 56 tools; 46 tests.
+
 ## 0.12.0
 
 - Command bus: `edit_begin`, `edit_commit`, `edit_rollback`, `edit_undo`,

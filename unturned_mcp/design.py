@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import random
 
+from .roadgraph import plan_connectors
 from .town import apply_town, plan_town, terrain_ok
 
 QUESTIONS = [
@@ -147,13 +148,8 @@ def plan(level, brief: dict | None, assets=None) -> dict:
         towns[f"town_{i + 1}"] = {"center": [round(ax, 1), round(az, 1)],
                                   "stats": tp["stats"]}
 
-    for a, bpt in zip(anchors, anchors[1:], strict=False):
-        mx = (a[0] + bpt[0]) / 2 + 22.0
-        mz = (a[1] + bpt[1]) / 2 - 18.0
-        roads.append({"points": [[round(a[0], 1), round(a[1], 1)],
-                                 [round(mx, 1), round(mz, 1)],
-                                 [round(bpt[0], 1), round(bpt[1], 1)]],
-                      "material": 0, "role": "connector"})
+    connectors = plan_connectors(level, anchors, seed=stable)
+    roads.extend(connectors["connectors"])
 
     return {
         "brief": {k: v for k, v in b.items() if k != "terms"},
@@ -164,9 +160,12 @@ def plan(level, brief: dict | None, assets=None) -> dict:
         "trees": trees,
         "spawns": [[round(anchors[0][0], 1), round(anchors[0][1], 1)]],
         "bounds": bounds,
+        "connectors": connectors,
         "stats": {
             "towns": len(anchors),
             "roads": len(roads),
+            "connectors": connectors["stats"]["connectors"],
+            "connector_length_m": connectors["stats"]["length_m"],
             "objects": len(objects),
             "trees": len(trees),
         },

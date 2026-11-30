@@ -3,9 +3,9 @@
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `c3bd38e` (prefab bounds + cleanup)
-- Sürüm: `0.12.0`
-- MCP: **54 araç**, test: **43**, CI: **yeşil** (3.11 + 3.12)
+- Son commit: `87fdba4` (command bus)
+- Sürüm: `0.13.0`
+- MCP: **56 araç**, test: **46**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -42,13 +42,32 @@ top-down + 3D önizleme, `look_at_map` (MCP image content), `verify`, `doctor`.
 Eksik: komutlar veri olarak saklanmıyor (replay için yeniden uygulanabilir
 JSON komut listesi yok); undo yığını süreçle sınırlı.
 
-## Sıradaki iş: road graph
+## Road graph (temel tamamlandı)
 
-Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md). Sıradaki P0 paketi.
+- `roadgraph.py`: 24 adımlı polyline örnekleme; segment kesişmesi, uçnokta
+  izdüşümü ve 1 m kümeleme ile düğüm/kenar grafiği.
+- `road_graph` çıktısı: bileşenler, kavşaklar, ölü uçlar, 6–40 m yakın
+  kaçırmalar, verilen noktaların yola uzaklığı. PEI: 23 yol, 22 bileşen,
+  1 gerçek kavşak; vanilla yolların çoğu ayrı parça.
+- `validate` yeni istatistikler: `road_components`, `road_junctions`,
+  `road_dead_ends`, `road_near_misses`, `road_isolated`.
+- `plan_connectors`: merkezleri MST ile bağlar; A* su/dik yamaç maliyetli,
+  Douglas-Peucker 3–14 kontrol noktası. `road_connect(apply=true)` tek
+  transaction'da ekler.
+- `map_design` çok kasabalı planda bu bağlayıcıyı kullanır; 2 kasaba testi
+  5 yol ve tek bileşen veriyor.
 
-1. **Road graph.** Düğüm/kenar, kavşak, köprü, bağlantı kontrolü; `town_plan`
-   yollarını grafiğe bağla. Her kasaba yola bağlı mı, ölü uç var mı?
-2. **Dokulu render.** Godot portu veya Unity headless; sabit üç kamera.
+Eksik: kavşak görseli (intersection mesh/decal), köprü kuralları, `road_connect`
+sonrası otomatik junction prop'u.
+
+## Sıradaki iş: dokulu render
+
+Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
+
+1. **Dokulu render.** Godot portu veya Unity headless; materyal, mesh ve ışıkla
+   sabit üç kamera. Şu anki yazılım render'ı terrain + proksi gösteriyor.
+2. **Kavşak görseli.** Spline kesişmelerine uygun intersection mesh/decal ve
+   gerekirse yol genişliği düzeltmesi.
 3. **Headless oyun testi.** U3DS ile yükleme + bot yolu.
 4. **Komut günlüğü.** Diff özetlerini `.ume/history.jsonl` gibi bir dosyaya
    yaz; oturumlar arası denetim.

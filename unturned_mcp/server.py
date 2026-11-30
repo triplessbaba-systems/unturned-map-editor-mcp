@@ -24,6 +24,9 @@ from .pivot import build_from_installed, default_cache, load_profile
 from .prefabs import bounds_for, load_bounds
 from .prefabs import build_bounds as build_prefab_bounds
 from .render import render_map
+from .roadgraph import build_graph as build_road_graph
+from .roadgraph import plan_connectors
+from .roadgraph import reach as road_reach
 from .town import apply_town as apply_town_plan
 from .town import plan_town as make_town_plan
 from .view3d import render_view as render_3d
@@ -299,6 +302,36 @@ def object_place_along_road(road_index: int, guid: str, spacing: float = 20.0,
         road_index, guid, spacing, offset, side, yaw_offset,
         scale or [1.0, 1.0, 1.0], scale_jitter, jitter, seed, _profile(), _bounds(),
     )
+
+
+@server.tool()
+def road_graph(points: list[list[float]] | None = None, snap: float = 6.0) -> dict:
+    """Yol grafigi: ucnokta, kavsak, bilesen, olu uc ve yakin kacirmalar.
+
+    points verilirse her noktanin en yakin yola uzakligini ve bagli olup
+    olmadigini da dondurur (kasaba merkezi testi).
+    """
+    m = _map()
+    graph = build_road_graph(m.roads, snap=snap)
+    graph["reach"] = road_reach(m.roads, points or [])
+    return graph
+
+
+@server.tool()
+@_txn("road_connect")
+def road_connect(centers: list[list[float]], loop: bool = False, seed: int = 1,
+                 snap: float = 8.0, material: int = 0, apply: bool = False) -> dict:
+    """Kasaba merkezlerini arazi-maliyetli A* ile baglar; apply=True ise yollari ekler."""
+    m = _map()
+    plan = plan_connectors(m, centers, loop=loop, seed=seed, snap=snap, material=material)
+    if not apply:
+        return {"applied": False, **plan}
+    added = []
+    for connector in plan["connectors"]:
+        res = m.road_add(connector["points"], material=material,
+                         loop=connector.get("role") == "connector_loop")
+        added.append(res["road"])
+    return {"applied": True, "roads": added, **plan}
 
 
 @server.tool()

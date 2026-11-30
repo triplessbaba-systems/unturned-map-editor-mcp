@@ -5,8 +5,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-54%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-43%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-56%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -50,6 +50,7 @@ version-gated and tested against real maps.
 | Design interview | `map_questions` → brief → `map_design` → `map_build` |
 | Prefab bounds | masterbundle AABB; real footprint, base snapping, bounds validation |
 | Edit history | transaction groups, diff summary, undo/redo; dirty flags stay honest |
+| Road graph | endpoints, junctions, components, near misses, terrain-aware connectors |
 | Assets | 1,233 object/tree assets indexed by name |
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
@@ -157,10 +158,12 @@ save_map()
 | Design brief | 2 towns, 5 roads, 10+ buildings; build + reopen + validate |
 | Prefab bounds | 1,111 assets; PEI 4,015 objects with real AABB; base snap verified |
 | Edit history | grouped 2 moves → `obje ~2`; undo/redo round-trip; terrain cells restored |
+| Road graph | crossing roads → 1 junction, 1 component; 20 m gap → near miss |
+| Connectors | 2 towns → A* route, 5 roads, 1 component after build |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 43 passing (19 hermetic, 24 integration) |
+| Tests | 46 passing (22 hermetic, 24 integration) |
 
 ## Docs
 

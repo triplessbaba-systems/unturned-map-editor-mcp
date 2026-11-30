@@ -2,7 +2,7 @@
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (54)
+## Araçlar (56)
 
 **Harita**
 
@@ -45,6 +45,8 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `road_materials` / `road_list` | Yol materyalleri ve mevcut yollar |
 | `road_add` / `road_delete` | Bezier yol ekle / sil |
 | `object_place_along_road` | Yol boyunca obje diz: tangent yaw, offset, scale jitter |
+| `road_graph` | Uçnokta, kavşak, bileşen, ölü uç, yakın kaçırma; nokta erişimi |
+| `road_connect` | Kasaba merkezlerini A* ile bağlar; `apply=true` yolları ekler |
 | `prefab_bounds_build` | Masterbundle'dan prefab AABB önbelleği (UnityPy) |
 | `prefab_bounds` | GUID'in yerel min/max/size değerleri |
 | `town_plan` | Kasaba plani: yollar, parseller, binalar, lambalar, agaclar |
@@ -238,6 +240,22 @@ transaction yoksa kendi işlemini otomatik commit eder. Undo/redo bellekte
 çalışır; `save_map` çağrılmadan diske yazılmaz. Snapshot'lar dosya düzeyinde
 kalıcıdır, command bus ise hızlı deneme içindir.
 
+**Yol grafiği ve kasaba bağlantısı**
+
+```
+road_graph(points=[[-576,192]])   # bileşen, kavşak, ölü uç, nokta erişimi
+road_connect(centers=[[-576,192],[-300,400]], apply=false)  # sadece plan
+road_connect(centers=[[-576,192],[-300,400]], apply=true)   # yolları ekle
+```
+
+`road_connect` A* ile su ve dik yamaçtan kaçınır; güzergah 3-14 kontrol
+noktasına sadeleşir. `apply=true` çağrısı `road_add` ile aynı transaction
+içinde çalışır, hata olursa hiçbir yol eklenmez.
+
+`road_graph` çıktısındaki `components > 1` her zaman hata değildir: PEI'nin
+vanilla yolları da 20+ ayrı parçadır. Yeni haritada kasaba yolları birleşmiyorsa
+`road_connect` veya `road_add` ile kapat.
+
 ## Kurallar
 
 - **Orijinali düzenleme.** `Maps/PEI` gibi kurulu haritalar `Program Files` altında; `fork_map` veya `map_create` kullan.
@@ -250,7 +268,7 @@ kalıcıdır, command bus ise hızlı deneme içindir.
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 43 test (19 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 46 test (22 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -261,7 +279,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 54
+tools: 56
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

@@ -13,6 +13,7 @@ from .guids import guid_from_raw, guid_to_raw
 from .nav import NavBound, flags_for, load_nav, write_bounds, write_flags
 from .navmesh import NavFlag, coverage_grid, load_navmeshes, sample_grid
 from .prefabs import bounds_for
+from .roadgraph import build_graph
 from .roads import (
     PlacedRoad,
     RoadJoint,
@@ -695,6 +696,40 @@ class LevelMap:
                 if bad_roads <= 5:
                     warnings.append({"type": "road", "index": i, "problem": problem})
 
+        if bad_roads:
+            warnings.append({
+                "type": "road_geometry",
+                "count": bad_roads,
+                "note": "Yol 2'den az joint'e sahip veya materyal indeksi gecersiz.",
+            })
+
+        road_graph_stats = {"components": 0, "junctions": 0, "dead_ends": 0,
+                            "near_misses": 0, "isolated": 0}
+        if self.roads:
+            graph = build_graph(self.roads)
+            road_graph_stats = {
+                "components": graph["stats"]["components"],
+                "junctions": graph["stats"]["junctions"],
+                "dead_ends": graph["stats"]["dead_ends"],
+                "near_misses": graph["stats"]["near_misses"],
+                "isolated": graph["stats"]["isolated_roads"],
+            }
+            if len(self.roads) > 1 and road_graph_stats["components"] > 1:
+                warnings.append({
+                    "type": "road_disconnected",
+                    "components": road_graph_stats["components"],
+                    "sizes": sorted((len(c["roads"]) for c in graph["components"]),
+                                    reverse=True)[:10],
+                    "note": "Yol agi birden fazla bilesene ayriliyor; kasaba baglantisi kopuk olabilir.",
+                })
+            if graph["near_misses"]:
+                warnings.append({
+                    "type": "road_near_miss",
+                    "count": len(graph["near_misses"]),
+                    "top": graph["near_misses"][:8],
+                    "note": "Bir yolun ucnoktasi baska yola 6-40 m mesafede; birlestirmeyi dusun.",
+                })
+
         spawns_outside_nav = 0
         if self.nav_bounds:
             for s in self.spawns:
@@ -798,6 +833,11 @@ class LevelMap:
             "misplaced_vs_profile": len(misplaced),
             "spawns_in_water": spawn_in_water,
             "spawns_outside_terrain": spawn_outside,
+            "road_components": road_graph_stats["components"],
+            "road_junctions": road_graph_stats["junctions"],
+            "road_dead_ends": road_graph_stats["dead_ends"],
+            "road_near_misses": road_graph_stats["near_misses"],
+            "road_isolated": road_graph_stats["isolated"],
         }
         return {"ok": not errors, "stats": stats, "errors": errors, "warnings": warnings}
 

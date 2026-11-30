@@ -88,6 +88,16 @@ async def main() -> int:
         })
         print("along:", along["placed"])
 
+        graph = await call(session, "road_graph", {
+            "points": [[-576.0, 192.0], [0.0, 0.0]], "snap": 6.0,
+        })
+        print("road graph:", graph["stats"], "reach:", graph["reach"][0]["gap_m"])
+
+        connect = await call(session, "road_connect", {
+            "centers": [[-576.0, 192.0], [-520.0, 420.0]], "apply": True,
+        })
+        print("connect:", connect["stats"], connect["roads"])
+
         nav = await call(session, "nav_add", {
             "center": [-576.0, 192.0], "size": [400.0, 400.0], "max_zombies": 32,
         })
@@ -110,7 +120,7 @@ async def main() -> int:
 
         q = await call(session, "map_questions", {})
         brief = {"mode": "roleplay", "theme": "civilian", "size": "small",
-                 "towns": 1, "players": 8}
+                 "towns": 2, "players": 8}
         design = await call(session, "map_design", {"brief": brief})
         built = await call(session, "map_build", {"brief": brief, "clean": False})
         print("design:", len(q["questions"]), design["stats"], built["applied"])

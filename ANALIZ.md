@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 54 araçlı bir MCP sunucusu, 43 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 56 araçlı bir MCP sunucusu, 46 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -392,6 +392,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 54 araçlı bir MCP sunu
 **Prefab bounds:** `core.masterbundle` UnityPy ile okunuyor; 1.233 asset'in 1.111'i icin yerel AABB cikti. PEI'de 4.015 yerlesik objenin gercek siniri var. `object_place` artik medyan pivot yerine prefabin `min.y` degerini zemine oturtuyor; `validate` taban-zemin farkini gercek bounds ile raporluyor.
 
 **Command bus:** her mutasyondan once hafiza durumu kopyalaniyor; commit obje/agac/spawn/yol/sinir/arazi farkini ozetliyor. `edit_undo` ve `edit_redo` tek adimda geri aliyor; yalnizca degisen koleksiyonlar kirli isaretleniyor. Boylece ajan "20 objeyi tasi, begenmezsem geri al" diyebiliyor.
+
+**Yol grafigi:** Bezier spline'lari 24 adimda orneklenip kesisme, uc birlesmesi ve 6 m yakinliktan dugum/kenar grafigi cikariliyor. `road_graph` bilesen, kavsak, olu uc ve yakin kacirma raporluyor; `validate` ayni sayilari warning olarak tasiyor. `road_connect` kasaba merkezlerini A* ile birlestiriyor: su ve dik yamac maliyetli, güzergah Douglas-Peucker ile 3-14 noktaya iniyor. Tasarim plani artik zincir yerine bu arazi-maliyetli baglayiciyi kullaniyor.
 
 Yol haritası durumu: Faz 0 tamam; Faz 1 tamam (obje, ağaç, spawn, arazi PNG, splatmap, yollar, zombi sinirlari, delikler, navmesh okuma, prefab bounds); Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); Faz 4'ün top-down ayağı var. Eksik: gerçek render, oyun içi kabul testi. Detaylar `MCP.md` içinde.
 

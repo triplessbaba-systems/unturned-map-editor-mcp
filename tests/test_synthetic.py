@@ -11,6 +11,7 @@ from unturned_mcp.design import build as design_build
 from unturned_mcp.design import normalize_brief
 from unturned_mcp.design import plan as design_plan
 from unturned_mcp.level import LevelMap, _write_objects
+from unturned_mcp.roadgraph import build_graph, reach
 from unturned_mcp.splat import splat_coord
 from unturned_mcp.synthetic import build_map
 from unturned_mcp.terrain import load_terrain
@@ -290,6 +291,55 @@ def test_synthetic_command_bus_terrain_undo(tmp_path):
 
     history.redo()
     assert float(m.terrain.sample(512, 512)) > before_h
+
+
+def test_synthetic_road_graph_junction(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    m.road_add([[400, 700], [900, 700]])
+    m.road_add([[650, 500], [650, 900]])
+    graph = build_graph(m.roads)
+    assert graph["stats"]["junctions"] == 1
+    assert graph["stats"]["components"] == 1
+    assert graph["stats"]["dead_ends"] == 4
+    assert graph["stats"]["isolated_roads"] == 0
+    junction = graph["junctions"][0]
+    assert junction["roads"] == [0, 1]
+    assert junction["x"] == pytest.approx(650, abs=2)
+    assert junction["z"] == pytest.approx(700, abs=2)
+
+
+def test_synthetic_road_graph_near_miss(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    m.road_add([[400, 700], [600, 700]])
+    m.road_add([[620, 700], [800, 700]])
+    graph = build_graph(m.roads)
+    assert graph["stats"]["components"] == 2
+    assert graph["stats"]["near_misses"] == 1
+    assert graph["near_misses"][0]["gap_m"] == pytest.approx(20.0, abs=1)
+    assert any(i["type"] == "near_miss" for i in graph["issues"])
+    points = reach(m.roads, [[500, 700], [610, 760], [500, 900]])
+    assert points[0]["connected"] and points[0]["gap_m"] == 0
+    assert not points[1]["connected"]
+    assert not points[2]["connected"]
+
+
+def test_synthetic_design_connects_towns(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    brief = {"mode": "survival", "theme": "mixed", "towns": 2, "players": 8,
+             "notes": "road graph"}
+    plan = design_plan(m, brief)
+    assert plan["stats"]["towns"] == 2
+    assert plan["stats"]["connectors"] >= 1
+    assert plan["connectors"]["stats"]["connectors"] >= 1
+    assert all(len(c["points"]) >= 2 for c in plan["connectors"]["connectors"])
+
+    design_build(m, brief, clean=True)
+    graph = build_graph(m.roads)
+    assert graph["stats"]["components"] == 1
+    assert graph["stats"]["isolated_roads"] == 0
 
 
 def test_synthetic_place_along_road(tmp_path):

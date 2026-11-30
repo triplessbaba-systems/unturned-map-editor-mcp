@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.12.0` · 54 MCP aracı · 43 test · CI yeşil.
+> Bugünkü sürüm: `0.13.0` · 56 MCP aracı · 46 test · CI yeşil.
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -51,7 +51,7 @@ bütçesi içinde, insan sadece "bu hoşuma gitmedi" diyor.
 - Sentetik harita, `verify`, `doctor`, top-down ve 3D önizleme, `look_at_map`.
 - Tasarım görüşmesi, kasaba planlayıcı, çok kasabalı `map_build`.
 
-Eksikler kısa liste: prefab bounds, terrain sentezi, yol grafiği, bölgeleme,
+Eksikler kısa liste: terrain sentezi, bölgeleme,
 POI/loot, foliage, hacimler, ışık/hava, batching/culling, harita boyutu,
 dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 
@@ -76,7 +76,7 @@ dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 | Obje çarpışma profili | ❌ | P0 |
 | Sahne grafiği + undo/diff | ❌ | P0 |
 | Terrain sentezi / erozyon | ❌ | P1 |
-| Yol grafiği / kavşak | ❌ | P0 |
+| Yol grafiği / kavşak | ✅ (analiz + A*) | kavşak görseli P1 |
 | Bölgeleme + parsel grameri | 🟡 | P1 |
 | POI / loot / spawn tabloları | ❌ | P1 |
 | Foliage okuma/yazma | ❌ | P1 |
@@ -147,6 +147,12 @@ başlangıca döner; diff `+312/-9/~4` gibi özet verir.
 ---
 
 ### P0-3 — Yol grafiği ve kavşaklar
+
+**Durum (0.13.0).** Grafik ve bağlantı geldi: spline'lar 24 adımda örnekleniyor,
+kesişme/uç birleşmesi/6 m yakınlık düğüm üretiyor; `road_graph` bileşen, kavşak,
+ölü uç ve yakın kaçırma raporluyor. `road_connect` kasaba merkezlerini su ve dik
+yamaçtan kaçınan A* ile bağlıyor; `map_design` bunu kullanıyor. Eksik: kavşak
+görseli (mesh/decal), köprü/tünel bayrağı, şerit genişliği düzeltmesi.
 
 **Neden.** Yollar şu an bağımsız spline listesi. Kavşak, bağlantı, köprü,
 şerit genişliği ve "her kasaba bağlı mı" sorusu yok.
@@ -414,12 +420,16 @@ P0-1 (prefab bounds) **0.11.0** ile geldi: 1.111 asset, PEI'de 4.015 obje,
 taban oturtma ve bounds doğrulaması çalışıyor.
 
 P0-2 (command bus) **0.12.0** ile temel olarak geldi: transaction, diff,
-undo/redo, 54 araç. Komutların veri olarak saklanması sonraya kaldı.
+undo/redo, 56 araç. Komutların veri olarak saklanması sonraya kaldı.
+
+P0-3 (road graph) **0.13.0** ile temel olarak geldi: bileşen/kavşak/ölü uç
+analizi ve A* bağlayıcı. Kavşak görseli ve köprü kuralları sonraya kaldı.
 
 Sıradaki iş:
 
-1. **P0-3 road graph** — düğüm/kenar, kavşak, köprü, bağlantı.
-2. **Dokulu render** — gerçek materyal ve mesh ile sabit kameralar.
+1. **Dokulu render** — gerçek materyal ve mesh ile sabit kameralar.
+2. **Kavşak görseli** — spline kesişmelerine intersection mesh/decal.
+3. **Headless oyun testi** — U3DS ile yükleme + bot yolu.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus
 artık bu değişiklikleri güvenle denemeyi sağlıyor.

@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.12.0 — usable editor core, not a finished map maker.**
+Status: **v0.13.0 — usable editor core, not a finished map maker.**
 
 ## Done
 
@@ -26,8 +26,9 @@ Status: **v0.12.0 — usable editor core, not a finished map maker.**
 | Design interview | `map_questions` → brief → multi-town plan → `map_build` |
 | Prefab bounds | masterbundle AABB; base snapping and bounds validation |
 | Edit history | transaction, diff, undo/redo over objects, roads, nav and terrain |
+| Road graph | A* connectors, junctions, components, dead ends, near misses |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 54 tools over stdio |
+| MCP server | 56 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -36,8 +37,8 @@ Status: **v0.12.0 — usable editor core, not a finished map maker.**
 
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
-1. **Road graph** — nodes, edges, junctions, connectivity.
-2. **Real render** — textures, meshes and lighting.
+1. **Real render** — textures, meshes and lighting.
+2. **Road junction art** — intersection meshes or decals where splines cross.
 3. **In-game acceptance test** — dedicated server headless load.
 4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
