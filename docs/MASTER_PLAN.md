@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.13.0` · 56 MCP aracı · 46 test · CI yeşil.
+> Bugünkü sürüm: `0.13.1` · 56 MCP aracı · 47 test · CI yeşil.
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -416,8 +416,8 @@ Toplam: **12 hafta**. Paralel çalışılırsa 8 hafta.
 
 ## 12. Bugünkü öncelik
 
-P0-1 (prefab bounds) **0.11.0** ile geldi: 1.111 asset, PEI'de 4.015 obje,
-taban oturtma ve bounds doğrulaması çalışıyor.
+P0-1 (prefab bounds) **0.11.0** ile geldi; **0.13.1**'de 1.154 asset, PEI'de
+4.319/4.329 obje, taban oturtma ve bounds doğrulaması çalışıyor.
 
 P0-2 (command bus) **0.12.0** ile temel olarak geldi: transaction, diff,
 undo/redo, 56 araç. Komutların veri olarak saklanması sonraya kaldı.

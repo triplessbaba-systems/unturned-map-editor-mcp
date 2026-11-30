@@ -6,7 +6,7 @@
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
 ![MCP](https://img.shields.io/badge/MCP-56%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -156,14 +156,14 @@ save_map()
 | Along-road placement | 58 objects, ±6 m offset, yaw follows tangent |
 | Town plan | 18 buildings + 14 lamps + 48 trees, deterministic; applied and reopened |
 | Design brief | 2 towns, 5 roads, 10+ buildings; build + reopen + validate |
-| Prefab bounds | 1,111 assets; PEI 4,015 objects with real AABB; base snap verified |
+| Prefab bounds | 1,154 assets; PEI 4,319 of 4,329 objects with real AABB; seasonal fallback |
 | Edit history | grouped 2 moves → `obje ~2`; undo/redo round-trip; terrain cells restored |
 | Road graph | crossing roads → 1 junction, 1 component; 20 m gap → near miss |
 | Connectors | 2 towns → A* route, 5 roads, 1 component after build |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 46 passing (22 hermetic, 24 integration) |
+| Tests | 47 passing (23 hermetic, 24 integration) |
 
 ## Docs
 

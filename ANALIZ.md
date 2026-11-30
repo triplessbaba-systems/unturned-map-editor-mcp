@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 56 araçlı bir MCP sunucusu, 46 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 56 araçlı bir MCP sunucusu, 47 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -389,7 +389,7 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 56 araçlı bir MCP sunu
 
 **Tasarim gorusmesi:** `map_questions` ajanin kullaniciya sormasi gereken sorulari donduruyor: survival/roleplay/arena, tema, olcek, oyuncu sayisi, yerlesim sayisi, yogunluk, agac, kiyi/ic bolge, sablon. `map_design` brief'i cok kasabali plana ceviriyor; `map_build` temizleyip uyguluyor. MCP `design_map` prompt'u bu akisi hatirlatiyor. Yani ajan harita yapmadan once "ne tur bir harita istiyorsun" diye soruyor.
 
-**Prefab bounds:** `core.masterbundle` UnityPy ile okunuyor; 1.233 asset'in 1.111'i icin yerel AABB cikti. PEI'de 4.015 yerlesik objenin gercek siniri var. `object_place` artik medyan pivot yerine prefabin `min.y` degerini zemine oturtuyor; `validate` taban-zemin farkini gercek bounds ile raporluyor.
+**Prefab bounds:** `core.masterbundle` UnityPy ile okunuyor; 1.233 asset'in 1.154'ü icin yerel AABB cikti. PEI'de 4.329 objenin 4.319'unda gercek sinir var. `object_place` artik medyan pivot yerine prefabin `min.y` degerini zemine oturtuyor; `validate` taban-zemin farkini gercek bounds ile raporluyor.
 
 **Command bus:** her mutasyondan once hafiza durumu kopyalaniyor; commit obje/agac/spawn/yol/sinir/arazi farkini ozetliyor. `edit_undo` ve `edit_redo` tek adimda geri aliyor; yalnizca degisen koleksiyonlar kirli isaretleniyor. Boylece ajan "20 objeyi tasi, begenmezsem geri al" diyebiliyor.
 

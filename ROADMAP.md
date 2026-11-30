@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.13.0 — usable editor core, not a finished map maker.**
+Status: **v0.13.1 — usable editor core, not a finished map maker.**
 
 ## Done
 

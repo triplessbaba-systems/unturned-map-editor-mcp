@@ -4,8 +4,8 @@
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
 - Son commit: `87fdba4` (command bus)
-- Sürüm: `0.13.0`
-- MCP: **56 araç**, test: **46**, CI: **yeşil** (3.11 + 3.12)
+- Sürüm: `0.13.1`
+- MCP: **56 araç**, test: **47**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -19,9 +19,13 @@ top-down + 3D önizleme, `look_at_map` (MCP image content), `verify`, `doctor`.
 ## Prefab bounds (tamamlandı)
 
 - UnityPy lisansı MIT; kuruldu.
-- `Bundles/core.masterbundle` 112 MB; 1.233 asset'in **1.111**'i için AABB
-  çıkarıldı, 24,8 s.
-- PEI'de 4.015 yerleşik objenin gerçek sınırı var; örnek çit 4,2×2,31×0,2 m.
+- `Bundles/core.masterbundle` 112 MB; 1.233 asset'in **1.154**'ü için AABB
+  çıkarıldı, 26 s.
+- PEI'de 4.329 objenin **4.319**'unda gerçek sınır var; örnek çit 4,2×2,31×0,2 m.
+- Eksik mesh referansları (Unity varsayılan kaynakları) atlanıyor; yalnızca
+  collider'ı olan prefablar için Box/Sphere/Capsule/MeshCollider yedeği var.
+- Mevsim eki (`_XMAS`, `_HW`) ve varyant numarası eşleşmeyince taban prefab
+  deneniyor; eşleşme türü cache'te `match` alanında.
 - `object_place` / `place_along_road` / kasaba / tasarım artık `min.y` tabanını
   zemine oturtuyor; `validate` bounds-zen farkını raporluyor.
 - `prefabs.py`, `prefab_bounds_build`, `prefab_bounds(guid)`, `bounds`,
@@ -72,9 +76,8 @@ Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 4. **Komut günlüğü.** Diff özetlerini `.ume/history.jsonl` gibi bir dosyaya
    yaz; oturumlar arası denetim.
 
-Bilinen sınır: 122 asset için bounds yok (ornament, sokak lambası, icicle,
-traffic light). Klasör adı eşleşmesi tutmayanlar; isim/`Bundle_Override_Path`
-fallback'i ile kapatılabilir.
+Bilinen sınır: 79 asset için bounds yok; çoğu oyun dosyasında prefabı olmayan
+görev notu/kar varyantı. 10 PEI objesi bu yüzden pivot profiline düşüyor.
 
 ## Yarın ilk üç komut
 

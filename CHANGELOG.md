@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.1
+
+- Prefab bounds coverage 1,111 → 1,154 of 1,233 assets; PEI objects with a real
+  AABB 4,015 → 4,319 of 4,329.
+- Skip unreadable Unity default-resource meshes instead of discarding the whole
+  prefab; fall back to Box/Sphere/Capsule/MeshCollider bounds when no mesh is
+  readable.
+- Match seasonal (`_XMAS`, `_HW`) and numeric variants to the base prefab when
+  the exact folder is absent; cache records `match` (`exact`, `folder`,
+  `seasonal`, `prefix`).
+- 47 tests.
+
 ## 0.13.0
 
 - Road graph from Bezier splines: endpoints, intersections, snapped endpoints,

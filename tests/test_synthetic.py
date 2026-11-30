@@ -11,6 +11,7 @@ from unturned_mcp.design import build as design_build
 from unturned_mcp.design import normalize_brief
 from unturned_mcp.design import plan as design_plan
 from unturned_mcp.level import LevelMap, _write_objects
+from unturned_mcp.prefabs import _folder_candidates
 from unturned_mcp.roadgraph import build_graph, reach
 from unturned_mcp.splat import splat_coord
 from unturned_mcp.synthetic import build_map
@@ -340,6 +341,16 @@ def test_synthetic_design_connects_towns(tmp_path):
     graph = build_graph(m.roads)
     assert graph["stats"]["components"] == 1
     assert graph["stats"]["isolated_roads"] == 0
+
+
+def test_prefab_folder_candidates():
+    assert _folder_candidates("Fence_Wood_0") == ["fence_wood_0"]
+    xmas = _folder_candidates("Ornament_0_XMAS")
+    assert xmas[0] == "ornament_0_xmas"
+    assert "ornament_0" in xmas
+    variant = _folder_candidates("Snowman_Carrot_02")
+    assert variant[0] == "snowman_carrot_02"
+    assert "snowman_carrot_0" in variant
 
 
 def test_synthetic_place_along_road(tmp_path):
