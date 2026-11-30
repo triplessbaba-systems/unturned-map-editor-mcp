@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.10.0` · 46 MCP aracı · 37 test · CI yeşil.
+> Bugünkü sürüm: `0.11.0` · 48 MCP aracı · 39 test · CI yeşil.
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -72,7 +72,7 @@ dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 | Navmesh okuma/kapsama | ✅ | — |
 | Kasaba planı | ✅ | — |
 | Tasarım soruları | ✅ | — |
-| Prefab bounds / ayak izi | ❌ | P0 |
+| Prefab bounds / ayak izi | ✅ | — |
 | Obje çarpışma profili | ❌ | P0 |
 | Sahne grafiği + undo/diff | ❌ | P0 |
 | Terrain sentezi / erozyon | ❌ | P1 |
@@ -405,9 +405,17 @@ Toplam: **12 hafta**. Paralel çalışılırsa 8 hafta.
 
 ## 12. Bugünkü öncelik
 
-Sıradaki tek iş: **P0-1 prefab bounds**. Çünkü parsel, çit, sokak lambası,
-"havada mı" ve performans bütçesi; hepsi gerçek ayak izine bağlı. O gelmeden
-diğer paketler tahmin üstüne tahmin ekler.
+P0-1 (prefab bounds) **0.11.0** ile geldi: 1.111 asset, PEI'de 4.015 obje,
+taban oturtma ve bounds doğrulaması çalışıyor.
+
+Sıradaki iki iş:
+
+1. **P0-2 command bus** — transaction, diff, undo/redo.
+2. **P0-3 road graph** — düğüm/kenar, kavşak, köprü, bağlantı.
+
+Parsel ve çit yerleşimi artık gerçek ayak izine dayanabildiği için bu ikisi
+birbirini besler: yol grafiği parselleri, command bus değişiklikleri güvenli
+uygulamayı sağlar.
 
 ---
 
