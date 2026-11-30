@@ -14,6 +14,9 @@ from mcp.server.mcpserver import Image, MCPServer
 
 from . import __version__, paths
 from .assets import AssetIndex
+from .design import QUESTIONS
+from .design import build as build_design
+from .design import plan as plan_design
 from .level import LevelMap
 from .pivot import build_from_installed, default_cache, load_profile
 from .render import render_map
@@ -25,9 +28,11 @@ server = MCPServer(
     "unturned-map-editor",
     version=__version__,
     instructions=(
-        "Unturned harita dosyalarini okur ve yazar. Once open_map veya fork_map cagir. "
+        "Unturned harita dosyalarini okur ve yazar. Sifirdan harita istenirse once "
+        "map_questions cagir ve kullaniciya sorulari sor; cevaplari brief yap, "
+        "map_design ile plani goster, onay al, sonra map_build ile uygula. "
         "Obje koymadan once object_search ile GUID bul. Degisiklikten sonra validate ve "
-        "render_preview calistir, en son save_map. Harita acikken dosyalar kilitli olabilir."
+        "render_preview/look_at_map calistir, en son save_map. Harita acikken dosyalar kilitli olabilir."
     ),
 )
 
@@ -275,6 +280,43 @@ def town_plan(center: list[float], radius: float = 160.0, seed: int = 1,
 def town_apply(plan: dict) -> dict:
     """town_plan ciktisini uygular; plan duzenlenebilir."""
     return apply_town_plan(_map(), plan, _profile())
+
+
+@server.tool()
+def map_questions() -> dict:
+    """Harita tasarimi icin kullaniciya sorulacak sorular. Once bunlari sor."""
+    return {
+        "questions": QUESTIONS,
+        "flow": [
+            "1. Bu sorulari kullaniciya sor.",
+            "2. Cevaplari tek bir brief sozlugunde topla.",
+            "3. map_design(brief) ile plani goster, onay al.",
+            "4. map_build(brief, clean=true) ile uygula.",
+            "5. save_map, render_preview, look_at_map.",
+        ],
+    }
+
+
+@server.tool()
+def map_design(brief: dict) -> dict:
+    """Brief'i plana cevirir; haritayi degistirmez."""
+    return plan_design(_map(), brief, _assets())
+
+
+@server.tool()
+def map_build(brief: dict, clean: bool = True) -> dict:
+    """Brief'ten haritayi kurar: yerlesimler, yollar, agaclar, spawn, sinirlar."""
+    return build_design(_map(), brief, _assets(), _profile(), clean)
+
+
+@server.prompt()
+def design_map() -> str:
+    return (
+        "Harita yapmadan once kullaniciya map_questions ciktisindeki sorulari sor. "
+        "Cevaplari brief olarak topla, map_design ile plani goster, onay al, sonra "
+        "map_build ile uygula. Kaydettikten sonra render_preview ve look_at_map ile "
+        "sonucu goster."
+    )
 
 
 @server.tool()

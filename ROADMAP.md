@@ -21,8 +21,9 @@ Status: **v0.2.0 — usable editor core, not a finished map maker.**
 | Navmesh coverage | `Navigation_*.dat` parsed; spawn points checked against baked triangles |
 | Road-aware placement | objects follow a spline: tangent yaw, offset, scale jitter |
 | Town planner | JSON plan with roads, lots, buildings, lamps, trees, spawn, bound |
+| Design interview | `map_questions` → brief → multi-town plan → `map_build` |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 43 tools over stdio |
+| MCP server | 46 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |

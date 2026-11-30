@@ -5,8 +5,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-43%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-35%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-46%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -47,6 +47,7 @@ version-gated and tested against real maps.
 | Navmesh | `Navigation_*.dat` reader, 4 m XZ coverage grid, spawn validation |
 | Road-side placement | objects along a spline: tangent yaw, offset, scale jitter |
 | Town planner | JSON plan: roads, lots, buildings, lamps, trees, spawn, bound |
+| Design interview | `map_questions` → brief → `map_design` → `map_build` |
 | Assets | 1,233 object/tree assets indexed by name |
 | Placement | region bucketing, ground snapping, median pivot profile |
 | Validation | regions, duplicate IDs, missing assets, water spawns, pivot deviation |
@@ -110,6 +111,9 @@ Claude Desktop uses the `mcpServers` form. Full tool list and flows:
 Typical agent loop:
 
 ```
+map_questions()                  # ask the user first
+map_design(brief)                # show the plan
+map_build(brief, clean=true)     # roads, towns, trees, spawn, bounds
 fork_map("PEI", "C:/work/PEI_AI")
 object_search("Fence Wood")
 object_place(guid, [[-576,0,192], [-571,0,192]])
@@ -145,10 +149,11 @@ save_map()
 | Navmesh parse | 19 flags, 42,642 triangles; spawn coverage verified |
 | Along-road placement | 58 objects, ±6 m offset, yaw follows tangent |
 | Town plan | 18 buildings + 14 lamps + 48 trees, deterministic; applied and reopened |
+| Design brief | 2 towns, 5 roads, 10+ buildings; build + reopen + validate |
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 35 passing (12 hermetic, 23 integration) |
+| Tests | 37 passing (14 hermetic, 23 integration) |
 
 ## Docs
 

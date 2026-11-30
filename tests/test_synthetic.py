@@ -6,6 +6,9 @@ import os
 import pytest
 from PIL import Image
 
+from unturned_mcp.design import build as design_build
+from unturned_mcp.design import normalize_brief
+from unturned_mcp.design import plan as design_plan
 from unturned_mcp.level import LevelMap, _write_objects
 from unturned_mcp.splat import splat_coord
 from unturned_mcp.synthetic import build_map
@@ -114,6 +117,37 @@ def test_synthetic_roads(tmp_path):
     again.road_delete([0])
     again.save(backup=False)
     assert len(LevelMap.open(tmp_path / "SYN").roads) == 0
+
+
+def test_design_brief_defaults():
+    b = normalize_brief({"mode": "roleplay", "theme": "military", "size": "small", "density": "dense"})
+    assert b["towns"] == 3
+    assert b["towns"] > 0
+    assert b["theme"] == "military"
+    assert b["radius"] < 170.0
+    assert b["houses_per_town"] > 16
+
+
+def test_synthetic_design_build(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    brief = {"mode": "roleplay", "theme": "rural", "size": "small",
+             "towns": 2, "players": 8, "density": "normal"}
+    plan = design_plan(m, brief)
+    assert plan["stats"]["towns"] == 2
+    assert plan["stats"]["roads"] >= 5
+    assert plan["stats"]["objects"] > 10
+    assert design_plan(m, brief) == plan
+
+    res = design_build(m, brief, clean=True)
+    assert res["applied"]["roads"] >= 5
+    m.save(backup=False)
+
+    again = LevelMap.open(tmp_path / "SYN")
+    assert len(again.roads) >= 5
+    assert len(again.objects) > 10
+    assert len(again.spawns) == 1
+    assert again.validate()["ok"]
 
 
 def test_synthetic_town_plan(tmp_path):

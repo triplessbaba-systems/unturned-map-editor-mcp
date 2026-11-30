@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+- Design interview: `map_questions` returns the questions the agent should ask
+  (survival/roleplay/arena, theme, size, players, towns, density, trees, coast,
+  template, notes); MCP prompt `design_map` wires the flow.
+- `map_design` turns a brief into a multi-town plan with connector roads;
+  `map_build` clears the map and applies it.
+- Theme-aware building search (civilian/military/industrial/rural/mixed).
+- MCP surface grew to 46 tools; 37 tests.
+
 ## 0.9.0
 
 - Town planner: `town_plan` builds a road network, building lots, streetlights,

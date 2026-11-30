@@ -9,7 +9,7 @@ import math
 import random
 
 
-def _terrain_ok(level, x: float, z: float) -> bool:
+def terrain_ok(level, x: float, z: float) -> bool:
     t = level.terrain
     if t is None:
         return True
@@ -48,7 +48,8 @@ def _footprint(info) -> float:
 
 
 def plan_town(level, center, radius: float = 160.0, seed: int = 1,
-              assets=None, max_houses: int = 18) -> dict:
+              assets=None, max_houses: int = 18, tree_count: int = 48,
+              house_terms=None, shop_terms=None, lamp_terms=None) -> dict:
     """Yol, parsel ve bina yerlesimini planlar; haritayi degistirmez."""
     cx, cz = float(center[0]), float(center[1])
     rng = random.Random(seed)
@@ -59,9 +60,10 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
         "tree": "44" * 16,
         "fence": "55" * 16,
     }
-    house_guid = _pick(assets, ["House", "Cabin", "Home"], fallback["house"], seed)
-    shop_guid = _pick(assets, ["Store", "Shop", "Market", "Garage"], house_guid, seed + 1)
-    lamp_guid = _pick(assets, ["Streetlight", "Street Light", "Lamp", "Light"], house_guid, seed + 2)
+    house_guid = _pick(assets, house_terms or ["House", "Cabin", "Home"], fallback["house"], seed)
+    shop_guid = _pick(assets, shop_terms or ["Store", "Shop", "Market", "Garage"], house_guid, seed + 1)
+    lamp_guid = _pick(assets, lamp_terms or ["Streetlight", "Street Light", "Lamp", "Light"],
+                      house_guid, seed + 2)
     tree_guid = _pick(assets, ["Pine", "Birch", "Maple"], fallback["tree"], seed + 3, kind="Trees")
 
     roads = [
@@ -79,7 +81,7 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
         for ox, oz, orad in occupied:
             if math.hypot(x - ox, z - oz) < fp + orad + 3.0:
                 return
-        if math.hypot(x - cx, z - cz) > radius * 0.92 or not _terrain_ok(level, x, z):
+        if math.hypot(x - cx, z - cz) > radius * 0.92 or not terrain_ok(level, x, z):
             return
         guid = shop_guid if role == "shop" else house_guid
         objects.append({
@@ -132,7 +134,7 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
             nx, nz = -tz / tl, tx / tl
             side = 1 if t % 2 else -1
             lx, lz = x + nx * 9.0 * side, z + nz * 9.0 * side
-            if _terrain_ok(level, lx, lz):
+            if terrain_ok(level, lx, lz):
                 lamps.append({
                     "guid": lamp_guid, "pos": [round(lx, 2), 0.0, round(lz, 2)],
                     "rot": [0.0, round(math.degrees(math.atan2(nx * side, nz * side)), 1), 0.0],
@@ -141,11 +143,11 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
 
     # cevre agaclari
     trees = []
-    for _ in range(48):
+    for _ in range(tree_count):
         ang = rng.uniform(0, 2 * math.pi)
         dist = radius * rng.uniform(1.02, 1.32)
         x, z = cx + math.cos(ang) * dist, cz + math.sin(ang) * dist
-        if _terrain_ok(level, x, z):
+        if terrain_ok(level, x, z):
             s = rng.uniform(0.85, 1.15)
             trees.append({"guid": tree_guid, "pos": [round(x, 2), 0.0, round(z, 2)],
                           "scale": [round(s, 2)] * 3, "role": "tree"})

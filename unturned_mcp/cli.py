@@ -9,6 +9,9 @@ import shutil
 
 from . import paths
 from .assets import AssetIndex
+from .design import QUESTIONS
+from .design import build as build_design
+from .design import plan as plan_design
 from .level import LevelMap, _write_objects
 from .pivot import build_from_installed, default_cache, load_profile
 from .render import render_map
@@ -267,6 +270,31 @@ def cmd_town_apply(args) -> None:
 def cmd_save(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     _print(m.save(backup=not args.no_backup))
+
+
+def cmd_questions(args) -> None:
+    _print({"questions": QUESTIONS})
+
+
+def cmd_design(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    brief = {}
+    if args.brief:
+        with open(args.brief, encoding="utf-8") as fh:
+            brief = json.load(fh)
+    assets = _assets() if args.assets else None
+    if args.apply:
+        res = build_design(m, brief, assets, load_profile(default_cache()), clean=not args.keep)
+        saved = m.save(backup=True)
+        _print({"stats": res["plan"]["stats"], "applied": res["applied"], "save": saved})
+        return
+    p = plan_design(m, brief, assets)
+    if args.plan:
+        with open(args.plan, "w", encoding="utf-8") as fh:
+            json.dump(p, fh, indent=2)
+        _print({"plan": args.plan, "stats": p["stats"], "towns": p["towns"]})
+    else:
+        _print(p)
 
 
 def cmd_create(args) -> None:
@@ -571,6 +599,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _cmd(sub, "town-apply", cmd_town_apply, "map", "plan", dry_run={"action": "store_true"})
     _cmd(sub, "save", cmd_save, "map", no_backup={"action": "store_true"})
+    _cmd(sub, "questions", cmd_questions)
+    _cmd(
+        sub, "design", cmd_design, "map",
+        brief={"default": ""},
+        plan={"default": ""},
+        apply={"action": "store_true"},
+        keep={"action": "store_true"},
+        assets={"action": "store_true"},
+    )
     _cmd(
         sub, "create", cmd_create,
         template={"default": "PEI"},

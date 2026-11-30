@@ -39,6 +39,9 @@ async def main() -> int:
         tools = await session.list_tools()
         print("tools:", len(tools.tools), "->", ", ".join(t.name for t in tools.tools))
 
+        prompts = await session.list_prompts()
+        print("prompts:", ", ".join(p.name for p in prompts.prompts))
+
         forked = await call(session, "fork_map", {"source": "PEI", "dest": DEST})
         print("fork:", forked["objects"], "obje,", forked["size"])
 
@@ -92,6 +95,13 @@ async def main() -> int:
         })
         applied = await call(session, "town_apply", {"plan": town})
         print("town:", town["stats"], applied)
+
+        q = await call(session, "map_questions", {})
+        brief = {"mode": "roleplay", "theme": "civilian", "size": "small",
+                 "towns": 1, "players": 8}
+        design = await call(session, "map_design", {"brief": brief})
+        built = await call(session, "map_build", {"brief": brief, "clean": False})
+        print("design:", len(q["questions"]), design["stats"], built["applied"])
 
         sculpt = await call(session, "terrain_sculpt", {
             "mode": "raise", "points": [[-576.0, 192.0]], "radius": 40.0, "strength": 10.0,
