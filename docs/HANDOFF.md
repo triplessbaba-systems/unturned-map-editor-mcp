@@ -67,7 +67,7 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `ed1aa3b` + local `0.20.1` command log
+- Son commit: `c1b23d6` (terrain + foliage + command log)
 - Sürüm: `0.20.1`
 - MCP: **66 araç**, test: **107 geçti + 1 atlandı** (U3DS ile 108), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
