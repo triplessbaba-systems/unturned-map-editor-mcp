@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 56 araçlı bir MCP sunucusu, 47 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 61 araçlı bir MCP sunucusu, 94 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.1
+
+- Real U3DS acceptance passed: a generated map (`UME_AI`) loaded with 0 errors in
+  a disposable dedicated-server copy; 52.8 s including copy and shutdown.
+- Fix `Paths.dat` writing for roads without a road asset: write a 16-byte zero
+  GUID instead of an empty GUID. The game rejected the empty payload in
+  `River.readGUID` (`Source buffer is too small!`).
+- Regression test for empty road-asset GUID round-trip.
+- 94 tests passing, 1 skipped (real U3DS only when installed).
+
 ## 0.17.0
 
 - Add isolated U3DS discovery and headless map-load test with structured logs.

@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.17.0` · U3DS harita yükleme harness'i için [GAME_TEST.md](GAME_TEST.md).
+> Bugünkü sürüm: `0.17.1` · 61 MCP aracı. Gerçek U3DS yükleme testi geçti; ayrıntılar [GAME_TEST.md](GAME_TEST.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -84,8 +84,8 @@ dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 | Işık / sis / hava | ❌ | P1 |
 | Batching / culling | ❌ | P1 |
 | Harita boyutu / Level.dat | ❌ | P2 |
-| Dokulu render | ✅ (materyal/doku; mesh açık) | P0 |
-| Headless oyun testi | ❌ | P1 |
+| Dokulu render | ✅ (materyal, mesh, alpha) | P0 |
+| Headless oyun testi | ✅ (yükleme; bot açık) | P1 |
 | Workshop paketleme | ❌ | P2 |
 | Asset thumbnail | ❌ | P2 |
 | Performans bütçesi | ❌ | P1 |
@@ -296,9 +296,10 @@ materyal yanlışları (pembe doku) görünür.
 
 ### P1-6 — Headless oyun kabul testi
 
-0.17.0 provides a map-load harness and hermetic fixtures. U3DS was unavailable on
-the development machine, so the real game acceptance test is not yet verified.
-Bot traversal remains separate.
+0.17.1 provides a map-load harness and hermetic fixtures. Real U3DS 1110390 was
+installed on 2026-12-01; a generated `UME_AI` map loaded with 0 errors in 52.8 s.
+The first run exposed and fixed an empty road-GUID bug in `Paths.dat`. Bot
+traversal remains separate.
 
 **Neden.** Dosya doğrulaması oyunun kabulünü garanti etmiyor.
 
@@ -437,12 +438,16 @@ piksel örneklemesi, top materyal kapsaması ve MCP image döngüsü. Native 160
 tek render 8,77 s; eşzamanlı smoke yükünde 10,69 s.
 
 P0-5 **0.15.1** ile mesh, kutu ve ağaç proksilerini ortak z-buffer'da çizer;
-gerçek saydamlık ve foliage şekilleri henüz desteklenmez.
+**0.16.0** cutout ve sıralı saydamlığı ekler.
+
+P1-6 **0.17.1** ile gerçek U3DS yüklemesini doğruladı: `UME_AI` 0 hata, 52,8 s.
+İlk denemede boş yol GUID'i `Paths.dat`'i bozuyordu; 16 sıfır bayt yazılarak
+düzeltildi. Bot yolu açık.
 
 Sıradaki iş:
 
-1. **Mesh görselliği** — saydamlık ve foliage desteği.
-2. **Headless oyun testi** — U3DS ile yükleme + bot yolu.
+1. **Bot yolu testi** — U3DS bot ile spawn'dan kasabaya yürüme; stuck oranı.
+2. **Foliage.blob** — zemin bitki örtüsü okuma/dağıtım.
 3. **Kavşak görseli** — spline kesişmelerine intersection mesh/decal.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus

@@ -1,11 +1,17 @@
 # Handoff — 2026-12-01
 
+## 0.17.1 real U3DS acceptance
+
+U3DS 1110390 was installed to `C:\steamcmd\u3ds` (1.74 GB) with SteamCMD. A
+generated `UME_AI` map (32 roads) loaded in the disposable server copy with
+`success=true`, 0 errors, 108 warnings, 52.8 s and intentional shutdown. The first
+run exposed an empty road-GUID bug in `Paths.dat`; writing 16 zero bytes fixed it.
+See [GAME_TEST.md](GAME_TEST.md). Bot path testing remains separate.
+
 ## 0.17.0 headless load harness
 
 `game_check` and `game_load_test` discover a dedicated server and attempt map loading
-in a disposable copy. This machine has the game client but not U3DS; real game
-acceptance has not been performed. Bot path testing remains a separate task.
-See [GAME_TEST.md](GAME_TEST.md).
+in a disposable copy. The harness is now verified against real U3DS.
 
 ## 0.16.0 mesh alpha
 
@@ -34,9 +40,9 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `527d51e` (textured previews and coverage)
-- Sürüm: `0.14.0`
-- MCP: **59 araç**, test: **53**, CI: **yeşil** (3.11 + 3.12)
+- Son commit: `8cb39e9` + local `0.17.1` fix (real U3DS run)
+- Sürüm: `0.17.1`
+- MCP: **61 araç**, test: **94 geçti + 1 atlandı**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -99,10 +105,10 @@ sonrası otomatik junction prop'u.
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Mesh görselliği.** Saydamlık, foliage ve gerçek mesh sınırlarını iyileştir.
-2. **Kavşak görseli.** Spline kesişmelerine uygun intersection mesh/decal ve
+1. **Bot yolu testi.** U3DS bot ile spawn'dan kasabaya yürüme; stuck oranı.
+2. **Foliage.blob.** 43 MB zemin bitki örtüsü; okuma, yoğunluk maskesi, dağıtım.
+3. **Kavşak görseli.** Spline kesişmelerine uygun intersection mesh/decal ve
    gerekirse yol genişliği düzeltmesi.
-3. **Headless oyun testi.** U3DS ile yükleme + bot yolu.
 4. **Komut günlüğü.** Diff özetlerini `.ume/history.jsonl` gibi bir dosyaya
    yaz; oturumlar arası denetim.
 
@@ -113,8 +119,9 @@ görev notu/kar varyantı. 10 PEI objesi bu yüzden pivot profiline düşüyor.
 
 ```powershell
 cd "C:\Users\sekir\OneDrive\Masaüstü\ker\ume"
-python -m pip install UnityPy
+$env:UNTURNED_U3DS = "C:\steamcmd\u3ds"
 python -m pytest -q
+python -m unturned_mcp.cli game-load PEI
 ```
 
 Sonra yukarıdaki 2. adımdaki bundle listesiyle devam.
@@ -125,4 +132,4 @@ Sonra yukarıdaki 2. adımdaki bundle listesiyle devam.
   Yol boyu yerleşim davranışı bağımsız yazıldı.
 - Navmesh üretimi hâlâ editörün işi; biz yalnızca okuyup kapsama denetimi
   yapıyoruz.
-- Gerçek mesh/occlusion ve oyun içi kabul testi sırada; prefab bounds tamamlandı.
+- Gerçek mesh/occlusion ve U3DS yükleme tamamlandı; bot yolu sırada.

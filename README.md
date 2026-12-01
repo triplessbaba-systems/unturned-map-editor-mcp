@@ -1,7 +1,7 @@
 # Unturned Map Editor MCP
 
-Headless U3DS map-load checks: [docs/GAME_TEST.md](docs/GAME_TEST.md). If U3DS is
-not installed, game acceptance is not performed.
+Headless U3DS map-load checks: [docs/GAME_TEST.md](docs/GAME_TEST.md). A generated
+map loaded with 0 errors on 2026-12-01; bot traversal is still open.
 
 Material-colour previews and local cache setup are described in [docs/RENDER.md](docs/RENDER.md).
 Optional prefab mesh previews and their limits are described in [docs/MESH.md](docs/MESH.md).
@@ -14,8 +14,8 @@ Street and hill previews sample cached texture pixels; `native=True` requests fu
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-56%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-61%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-94%20passing%20%2B1%20skipped-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -172,7 +172,8 @@ save_map()
 | Region formula | 24,882 objects, all match |
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
-| Tests | 47 passing (23 hermetic, 24 integration) |
+| Headless U3DS | generated UME_AI map loaded, 0 errors, 52.8 s (first real run) |
+| Tests | 94 passing +1 skipped (70 hermetic, 24 integration) |
 
 ## Docs
 

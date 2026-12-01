@@ -126,7 +126,8 @@ def write_paths(version: int, roads: list[PlacedRoad]) -> bytes:
         w.u16(len(road.joints))
         w.u8(road.material)
         w.bool(road.is_loop)
-        raw = road.road_asset_raw or (guid_to_raw(road.road_asset) if road.road_asset else b"")
+        raw = road.road_asset_raw or (guid_to_raw(road.road_asset)
+                                      if road.road_asset else b"\x00" * 16)
         w.guid_raw(raw)
         for j in road.joints:
             w.vec3(j.vertex)

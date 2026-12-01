@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.13.1 — usable editor core, not a finished map maker.**
+Status: **v0.17.1 — usable editor core, real U3DS load verified.**
 
 ## Done
 
@@ -27,8 +27,11 @@ Status: **v0.13.1 — usable editor core, not a finished map maker.**
 | Prefab bounds | masterbundle AABB; base snapping and bounds validation |
 | Edit history | transaction, diff, undo/redo over objects, roads, nav and terrain |
 | Road graph | A* connectors, junctions, components, dead ends, near misses |
+| Textured render | material textures, splat coverage, native output |
+| Mesh render | prefab OBJ cache, shared depth buffer, cutout/transparency |
+| Headless U3DS | generated map loaded with 0 errors in 52.8 s |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 56 tools over stdio |
+| MCP server | 61 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -37,9 +40,9 @@ Status: **v0.13.1 — usable editor core, not a finished map maker.**
 
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
-1. **Real render** — textures, meshes and lighting.
-2. **Road junction art** — intersection meshes or decals where splines cross.
-3. **In-game acceptance test** — dedicated server headless load.
+1. **Bot path test** — U3DS bot walk from spawn to town; stuck rate.
+2. **Foliage.blob** — ground vegetation read/write and density.
+3. **Road junction art** — intersection meshes or decals where splines cross.
 4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later

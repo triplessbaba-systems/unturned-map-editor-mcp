@@ -13,6 +13,7 @@ from unturned_mcp.design import plan as design_plan
 from unturned_mcp.level import LevelMap, _write_objects
 from unturned_mcp.prefabs import _folder_candidates
 from unturned_mcp.roadgraph import build_graph, reach
+from unturned_mcp.roads import PlacedRoad, RoadJoint, read_paths, write_paths
 from unturned_mcp.splat import splat_coord
 from unturned_mcp.synthetic import build_map
 from unturned_mcp.terrain import load_terrain
@@ -351,6 +352,17 @@ def test_prefab_folder_candidates():
     variant = _folder_candidates("Snowman_Carrot_02")
     assert variant[0] == "snowman_carrot_02"
     assert "snowman_carrot_0" in variant
+
+
+def test_road_without_asset_writes_zero_guid(tmp_path):
+    road = PlacedRoad(0, False, [RoadJoint((0.0, 0.0, 0.0)),
+                                 RoadJoint((10.0, 0.0, 0.0))])
+    raw = write_paths(6, [road])
+    version, roads = read_paths(raw)
+    assert version == 6
+    assert len(roads) == 1
+    assert roads[0].road_asset_raw == b"\x00" * 16
+    assert write_paths(6, roads) == raw
 
 
 def test_synthetic_place_along_road(tmp_path):

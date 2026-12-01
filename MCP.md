@@ -1,7 +1,8 @@
 # Unturned Map Editor MCP
 
 `game_check()` discovers U3DS; `game_load_test(map, timeout=120)` tests a map
-in a disposable server copy and returns structured evidence. See [GAME_TEST.md](docs/GAME_TEST.md).
+in a disposable server copy and returns structured evidence. A generated map
+loaded with 0 errors on 2026-12-01. See [GAME_TEST.md](docs/GAME_TEST.md).
 
 `render_textured(camera="top", width=800, height=450)` writes a preview and reports
 cache coverage and native resolution. `look_textured` returns PNG image content;
@@ -17,7 +18,7 @@ Mesh statistics include RGBA textures, discarded cutout pixels and transparent t
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (56)
+## Araçlar (61)
 
 **Harita**
 
@@ -77,7 +78,12 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `pivot_profile_build` | Resmi haritalardan GUID başına pivot istatistiği |
 | `render_preview` | Top-down PNG |
 | `render_view` | Perspektif 3D PNG (heightmap + obje/agac proksileri) |
+| `render_textured` | Materyal/doku, mesh, alpha ve kamera presetleri |
+| `look_textured` | Dokulu render'i MCP image content olarak dondurur |
+| `compare_views` | Iki goruntuyu yan yana karsilastirir |
 | `look_at_map` | Ayni goruntuyu **image content** olarak dondurur; ajan pikseli gorur |
+| `game_check` | U3DS kurulumunu ve yollarini bulur |
+| `game_load_test` | Haritayi izole U3DS kopyasinda yukler; log/hata/exit code dondurur |
 | `snapshot` / `list_snapshots` / `restore_snapshot` | Dosya snapshot'ı (kalıcı) |
 | `edit_begin` / `edit_commit` / `edit_rollback` | Bellek içi transaction grubu |
 | `edit_undo` / `edit_redo` | Son commit'i geri al / yeniden uygula |
@@ -283,7 +289,7 @@ vanilla yolları da 20+ ayrı parçadır. Yeni haritada kasaba yolları birleşm
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 47 test (23 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 94 test (70 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -294,7 +300,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 56
+tools: 61
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1
