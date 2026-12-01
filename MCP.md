@@ -10,6 +10,7 @@ mesh cache; `max_distance` and `max_triangles` limit work. `look_textured` suppo
 the same mesh controls. See [mesh setup](docs/MESH.md).
 Mesh mode rasterizes fallback boxes and tree geometry into the same depth buffer;
 proxy, mesh and skipped-proxy triangle statistics are returned separately.
+Mesh statistics include RGBA textures, discarded cutout pixels and transparent triangles/pixels.
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 

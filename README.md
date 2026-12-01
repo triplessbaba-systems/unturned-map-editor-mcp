@@ -3,6 +3,7 @@
 Material-colour previews and local cache setup are described in [docs/RENDER.md](docs/RENDER.md).
 Optional prefab mesh previews and their limits are described in [docs/MESH.md](docs/MESH.md).
 Mesh-enabled previews use depth-buffered 3D box and tree fallbacks.
+Mesh textures support alpha cutout and sorted transparency; rebuild the local mesh cache for RGBA.
 Street and hill previews sample cached texture pixels; `native=True` requests full resolution.
 
 **Read, edit, validate and preview Unturned level files — through MCP or a CLI.**

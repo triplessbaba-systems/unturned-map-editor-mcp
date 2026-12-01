@@ -9,6 +9,17 @@ from pathlib import Path
 import numpy as np
 
 
+def material_alpha_settings(floats, name, texture):
+    """Return Unity blend mode and alpha cutoff, inferring cutout only if mode is absent."""
+    props = dict(floats.items() if hasattr(floats, "items") else (floats or []))
+    cutoff = float(props.get("_Cutoff", 0.5))
+    if "_Mode" in props:
+        return int(props["_Mode"]), cutoff
+    has_alpha = texture is not None and texture.ndim == 3 and texture.shape[2] == 4 and np.any(texture[:, :, 3] < 255)
+    foliage = any(term in name.lower() for term in ("foliage", "leaf", "tree", "grass"))
+    return (1 if has_alpha or foliage else 0), cutoff
+
+
 def build_mesh_cache(install, cache_dir="out/mesh_cache", limit=None):
     """Extract local prefab meshes to a non-distributed NPZ cache."""
     import UnityPy
@@ -53,22 +64,27 @@ def build_mesh_cache(install, cache_dir="out/mesh_cache", limit=None):
                     vertices[:, 0] *= -1
                     faces = faces[:, [0, 2, 1], :]
                     vertices = (np.c_[vertices, np.ones(len(vertices))] @ matrix.T)[:, :3].astype(np.float32)
-                    textures = []
+                    textures, modes, cutoffs = [], [], []
                     for mat_ptr in renderer.m_Materials if renderer is not None else []:
-                        texture = np.empty((0, 0, 3), np.uint8)
+                        texture = np.empty((0, 0, 4), np.uint8)
+                        mode, cutoff = 0, 0.5
                         try:
                             mat = mat_ptr.read()
                             props = mat.m_SavedProperties.m_TexEnvs
                             for name, value in (props.items() if isinstance(props, dict) else props):
                                 if name == "_MainTex":
                                     from PIL import Image
-                                    image = value.m_Texture.read().image.convert("RGB")
+                                    image = value.m_Texture.read().image.convert("RGBA")
                                     texture = np.asarray(image.resize((128, 128), Image.Resampling.BOX))
                                     break
+                            mode, cutoff = material_alpha_settings(getattr(mat.m_SavedProperties, "m_Floats", []),
+                                                                   getattr(mat, "m_Name", ""), texture)
                         except Exception:
                             pass
                         textures.append(texture)
-                    parts.append((vertices, uv, faces, groups, textures))
+                        modes.append(mode)
+                        cutoffs.append(cutoff)
+                    parts.append((vertices, uv, faces, groups, textures, modes, cutoffs))
             except Exception:
                 pass
         if transform is not None:
@@ -93,10 +109,12 @@ def build_mesh_cache(install, cache_dir="out/mesh_cache", limit=None):
             collect(root, _root_matrix(root_transform), parts)
             if parts:
                 arrays = {"count": np.array(len(parts), dtype=np.int32)}
-                for i, (v, uv, faces, groups, textures) in enumerate(parts):
+                for i, (v, uv, faces, groups, textures, modes, cutoffs) in enumerate(parts):
                     arrays.update({f"v{i}": v, f"uv{i}": uv, f"f{i}": faces, f"groups{i}": groups})
                     for j, texture in enumerate(textures):
                         arrays[f"tex{i}_{j}"] = texture
+                        arrays[f"mode{i}_{j}"] = np.array(modes[j], np.int32)
+                        arrays[f"cutoff{i}_{j}"] = np.array(cutoffs[j], np.float32)
                 np.savez_compressed(cache / f"{guid}.npz", **arrays)
                 index[guid] = {"parts": len(parts), "prefab": key}
         except Exception:
@@ -190,8 +208,10 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
     tri_count = 0
     proxy_triangles = proxy_pixels = proxy_objects = skipped_proxies = budget_used = 0
     pixel_count = 0
-    stats = {"occluded_pixels": 0}
+    stats = {"occluded_pixels": 0, "alpha_cutout_pixels": 0, "transparent_pixels": 0}
     mesh_textures = set()
+    rgba_textures = set()
+    transparent = []
     for obj in sorted(objects, key=lambda item: np.linalg.norm(np.asarray(item.pos) - cam)):
         if np.linalg.norm(np.asarray(obj.pos) - cam) > max_distance:
             continue
@@ -237,7 +257,9 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
                         or np.all(projected[:, 1] < 0) or np.all(projected[:, 1] >= height)):
                     continue
                 cross = np.cross(pts[1] - pts[0], pts[2] - pts[0])
-                if not proxy and float(np.dot(cross, pts[0])) >= 0:
+                mode = 0 if proxy else int(data.get(f"mode{part}_{group}", 0))
+                cutoff = 0.5 if proxy else float(data.get(f"cutoff{part}_{group}", 0.5))
+                if not proxy and mode != 1 and float(np.dot(cross, pts[0])) >= 0:
                     continue
                 length = np.linalg.norm(cross)
                 world_normal = right * cross[0] + up * cross[1] + forward * cross[2]
@@ -247,14 +269,21 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
                 tex = texture if texture.size else None
                 if tex is not None:
                     mesh_textures.add((obj.guid, part, int(group)))
+                    if tex.shape[2] == 4:
+                        rgba_textures.add((obj.guid, part, int(group)))
                 uv = np.zeros((3, 2), dtype=np.float32)
                 valid = face[:, 1] >= 0
                 if len(uvs):
                     uv[valid] = uvs[face[valid, 1]]
                 fallback = proxy_color or (object_colors or {}).get(obj.guid, {}).get(
                     "color", (40, 110, 55) if id(obj) in (tree_ids or set()) else (160, 160, 160))
+                if mode in (2, 3):
+                    transparent.append((float(pts[:, 2].mean()), projected, uv, tex, fallback,
+                                        light, cutoff, id(obj), obj.guid, mode))
+                    tri_count += 1
+                    continue
                 written = rasterize_triangle(image, depth, projected, uv, tex, fallback=fallback,
-                                                  light=light, stats=stats, fog=True)
+                                              light=light, stats=stats, fog=True, mode=mode, cutoff=cutoff)
                 obj_written += written
                 if proxy:
                     proxy_triangles += 1
@@ -268,17 +297,30 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
             else:
                 drawn_guids.add(obj.guid)
                 pixel_count += obj_written
+    sorting_started = time.perf_counter()
+    transparent.sort(key=lambda item: -item[0])
+    sort_seconds = time.perf_counter() - sorting_started
+    for _, projected, uv, tex, fallback, light, cutoff, obj_id, guid, mode in transparent:
+        written = rasterize_triangle(image, depth, projected, uv, tex, fallback=fallback, light=light,
+                                     stats=stats, fog=True, mode=mode, cutoff=cutoff)
+        if written:
+            drawn.add(obj_id)
+            drawn_guids.add(guid)
+            pixel_count += written
     return drawn, depth, {"mesh_objects": len(drawn) - proxy_objects, "triangles": tri_count + proxy_triangles,
                    "mesh_triangles": tri_count, "proxy_objects": proxy_objects,
                    "proxy_triangles": proxy_triangles, "proxy_pixels": proxy_pixels,
                    "skipped_proxies": skipped_proxies,
                    "mesh_pixels": pixel_count, "cached_meshes": len(loaded),
                    "mesh_textures_loaded": len(mesh_textures), "occluded_pixels": stats["occluded_pixels"],
-                   "triangle_budget": max_triangles, "mesh_guids": sorted(drawn_guids)}
+                   "triangle_budget": max_triangles, "mesh_guids": sorted(drawn_guids),
+                   "alpha_cutout_pixels": stats["alpha_cutout_pixels"],
+                   "transparent_triangles": len(transparent), "transparent_pixels": stats["transparent_pixels"],
+                   "textures_rgba_loaded": len(rgba_textures), "transparent_sort_seconds": sort_seconds}
 
 
 def rasterize_triangle(color, depth, vertices, uv, texture=None, fallback=(160, 160, 160), near=0.1, light=1.0,
-                       stats=None, fog=False):
+                       stats=None, fog=False, mode=0, cutoff=0.5):
     """Draw one camera-space triangle to RGB and forward-depth buffers.
 
     vertices are (screen x, screen y, forward depth); clips at near plane.
@@ -330,19 +372,39 @@ def rasterize_triangle(color, depth, vertices, uv, texture=None, fallback=(160, 
             continue
         if texture is None:
             values = np.asarray(fallback, dtype=np.uint8)
+            alpha_values = None
         else:
             uv_values = ((a[..., None] * texcoords[0] / pts[0, 2]
                           + b[..., None] * texcoords[1] / pts[1, 2]
                           + c[..., None] * texcoords[2] / pts[2, 2]) * z[..., None])
             uu = np.mod(uv_values[..., 0][mask], 1.0)
             vv = np.mod(uv_values[..., 1][mask], 1.0)
-            values = texture[((1 - vv) * (texture.shape[0] - 1)).astype(int),
-                             (uu * (texture.shape[1] - 1)).astype(int)]
+            sampled = texture[((1 - vv) * (texture.shape[0] - 1)).astype(int),
+                              (uu * (texture.shape[1] - 1)).astype(int)]
+            values = sampled[:, :3]
+            alpha_values = sampled[:, 3].astype(np.float32) / 255 if sampled.shape[1] == 4 else None
+            if mode in (1, 2, 3) and alpha_values is not None:
+                keep = alpha_values >= cutoff if mode == 1 else alpha_values > 0
+                if stats is not None and mode == 1:
+                    stats["alpha_cutout_pixels"] += int(np.count_nonzero(~keep))
+                indices = np.nonzero(mask)
+                mask[indices[0][~keep], indices[1][~keep]] = False
+                values = values[keep]
+                alpha_values = alpha_values[keep]
+                if not mask.any():
+                    continue
         values = np.clip(values * light, 0, 255)
         if fog:
             amount = np.minimum(0.62, 1 - np.exp(-z[mask] / 5600.0))[:, None]
             values = values * (1 - amount) + np.array([178.5, 209.1, 234.6]) * amount
-        color[y0:y1 + 1, x0:x1 + 1][mask] = values.astype(np.uint8)
-        region[mask] = z[mask]
+        canvas = color[y0:y1 + 1, x0:x1 + 1]
+        if mode in (2, 3):
+            alpha = alpha_values[:, None] if alpha_values is not None else 1.0
+            values = values * alpha + canvas[mask].astype(np.float32) * (1 - alpha)
+            if stats is not None:
+                stats["transparent_pixels"] += int(mask.sum())
+        else:
+            region[mask] = z[mask]
+        canvas[mask] = values.astype(np.uint8)
         written += int(mask.sum())
     return written

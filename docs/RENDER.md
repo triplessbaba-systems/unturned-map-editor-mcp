@@ -1,6 +1,7 @@
 # Material-colour preview
 
 For optional prefab mesh previews, cache setup and depth-buffer limits, see [MESH.md](MESH.md).
+Prefab RGBA cutout and transparent blending require rebuilding the local mesh cache.
 
 Install the optional `bounds` extra and build local caches once from the game installation:
 

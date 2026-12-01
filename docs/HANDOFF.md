@@ -1,5 +1,10 @@
 # Handoff — 2026-12-01
 
+## 0.16.0 mesh alpha
+
+Prefab RGBA cache, cutout and sorted transparency are available; rebuild local mesh
+caches after upgrading. Ground `Foliage.blob` remains out of scope. See [MESH.md](MESH.md).
+
 ## 0.15.1 shared depth buffer
 
 Mesh mode draws AABB and tree fallback geometry through the same depth buffer;

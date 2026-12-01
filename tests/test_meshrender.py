@@ -5,7 +5,14 @@ import pytest
 
 from unturned_mcp import paths
 from unturned_mcp.level import LevelMap
-from unturned_mcp.meshrender import parse_obj, proxy_box, rasterize_triangle, render_scene, transform_vertices
+from unturned_mcp.meshrender import (
+    material_alpha_settings,
+    parse_obj,
+    proxy_box,
+    rasterize_triangle,
+    render_scene,
+    transform_vertices,
+)
 from unturned_mcp.synthetic import build_map
 from unturned_mcp.textured import render_textured
 
@@ -178,3 +185,82 @@ def test_near_proxy_box_hides_far_box(tmp_path, angle):
                                               far.guid: {"color": [230, 0, 0]}})
     assert image[32, 32, 2] > image[32, 32, 0]
     assert stats["occluded_pixels"] > 0
+
+
+def test_cutout_holes_preserve_background_and_depth():
+    image = np.full((32, 32, 3), [0, 0, 200], dtype=np.uint8)
+    depth = np.full((32, 32), 10.0)
+    tri = np.array([[0, 0, 2], [32, 0, 2], [0, 32, 2]], float)
+    uv = np.array([[0, 0], [0.99, 0], [0, 0.99]])
+    texture = np.full((4, 4, 4), [200, 0, 0, 255], np.uint8)
+    texture[:, :2, 3] = 0
+    stats = {"occluded_pixels": 0, "alpha_cutout_pixels": 0}
+    rasterize_triangle(image, depth, tri, uv, texture, mode=1, cutoff=0.5, stats=stats)
+    assert stats["alpha_cutout_pixels"] > 0
+    assert np.any((image[:, :, 0] == 200) & (depth == 2))
+    assert np.any((image[:, :, 2] == 200) & (depth == 10))
+    behind = tri.copy()
+    behind[:, 2] = 5
+    rasterize_triangle(image, depth, behind, uv, fallback=(0, 200, 0))
+    assert np.any(image[:, :, 1] == 200)
+    assert np.any(image[:, :, 0] == 200)
+
+
+def test_inferred_cutout_and_material_float_forms():
+    texture = np.full((4, 4, 4), 255, np.uint8)
+    texture[0, 0, 3] = 0
+    assert material_alpha_settings([], "Fence", texture) == (1, 0.5)
+    assert material_alpha_settings({}, "Leaf", None) == (1, 0.5)
+    assert material_alpha_settings([("_Mode", 3), ("_Cutoff", 0.3)], "Leaf", texture) == (3, 0.3)
+    assert material_alpha_settings({"_Mode": 0}, "Leaf", texture) == (0, 0.5)
+
+
+def test_transparent_blend_does_not_write_depth():
+    image = np.full((32, 32, 3), [0, 0, 200], dtype=np.uint8)
+    depth = np.full((32, 32), 10.0)
+    tri = np.array([[0, 0, 2], [32, 0, 2], [0, 32, 2]], float)
+    uv = np.zeros((3, 2))
+    texture = np.full((4, 4, 4), [200, 0, 0, 128], np.uint8)
+    stats = {"occluded_pixels": 0, "transparent_pixels": 0}
+    rasterize_triangle(image, depth, tri, uv, texture, mode=2, stats=stats)
+    assert np.allclose(image[5, 5], [100, 0, 99], atol=1)
+    assert depth[5, 5] == 10 and stats["transparent_pixels"] > 0
+    rasterize_triangle(image, depth, tri, uv, mode=3, fallback=(90, 80, 70))
+    assert depth[5, 5] == 10
+
+
+def test_tree_cutout_mesh_reveals_background(tmp_path):
+    guid = "af" * 16
+    tex = np.full((4, 4, 4), [0, 200, 0, 255], np.uint8)
+    tex[:, :2, 3] = 0
+    np.savez(tmp_path / f"{guid}.npz", count=np.array(1),
+             v0=np.array([[-2, -2, 5], [2, -2, 5], [-2, 2, 5], [2, 2, 5]], np.float32),
+             uv0=np.array([[0, 0], [0.99, 0], [0, 0.99], [0.99, 0.99]], np.float32),
+             f0=np.array([[[0, 0], [1, 1], [2, 2]], [[1, 1], [3, 3], [2, 2]]], np.int32),
+             tex0_0=tex, mode0_0=np.array(1), cutoff0_0=np.array(0.5))
+    tree = SimpleNamespace(guid=guid, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1))
+    image = np.full((64, 64, 3), [0, 0, 200], np.uint8)
+    rays = np.tile([0, 0, 1], (64 * 64, 1))
+    _, depth, stats = render_scene(image, np.full((64, 64), np.inf), rays, np.zeros(3),
+                                   np.array([0, 0, 1]), np.array([1, 0, 0]), np.array([0, 1, 0]),
+                                   65, [tree], cache_dir=str(tmp_path), tree_ids={id(tree)})
+    assert stats["mesh_objects"] == 1 and stats["alpha_cutout_pixels"] > 0
+    assert np.any(image[:, :, 1] > 0) and np.any((image[:, :, 2] == 200) & np.isinf(depth))
+
+
+def test_transparent_triangles_sorted_after_opaque(tmp_path):
+    for guid, rgba in (("ab" * 16, [200, 0, 0, 128]), ("cd" * 16, [0, 200, 0, 128])):
+        np.savez(tmp_path / f"{guid}.npz", count=np.array(1),
+                 v0=np.array([[-2, -2, 0], [0, 2, 0], [2, -2, 0]], np.float32),
+                 uv0=np.zeros((3, 2), np.float32), f0=np.array([[[0, 0], [1, 1], [2, 2]]], np.int32),
+                 tex0_0=np.full((2, 2, 4), rgba, np.uint8), mode0_0=np.array(2))
+    near = SimpleNamespace(guid="ab" * 16, pos=(0, 0, 4), rot=(0, 0, 0), scale=(1, 1, 1))
+    far = SimpleNamespace(guid="cd" * 16, pos=(0, 0, 6), rot=(0, 0, 0), scale=(1, 1, 1))
+    image = np.full((32, 32, 3), [0, 0, 200], np.uint8)
+    rays = np.tile([0, 0, 1], (32 * 32, 1))
+    _, depth, stats = render_scene(image, np.full((32, 32), np.inf), rays, np.zeros(3),
+                                   np.array([0, 0, 1]), np.array([1, 0, 0]), np.array([0, 1, 0]),
+                                   65, [near, far], cache_dir=str(tmp_path))
+    assert stats["transparent_triangles"] == 2 and stats["transparent_pixels"] > 0
+    assert image[16, 16, 0] > image[16, 16, 1] > 0
+    assert np.isinf(depth[16, 16])

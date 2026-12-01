@@ -180,10 +180,13 @@ async def main() -> int:
         mesh_view = await call(session, "render_textured", {"camera": "street", "mesh": True,
                                                              "width": 320, "height": 180})
         assert mesh_view["mesh_objects"] > 0 and mesh_view["triangles"] > 0
+        assert all(k in mesh_view for k in ("alpha_cutout_pixels", "transparent_triangles",
+                                            "transparent_pixels", "textures_rgba_loaded"))
         mesh_image = await session.call_tool("look_textured", {"camera": "street", "mesh": True,
                                                                 "width": 320, "height": 180})
         assert not mesh_image.is_error and mesh_image.content[0].mime_type == "image/png"
         print("mesh:", mesh_view["mesh_objects"], mesh_view["triangles"], mesh_view["seconds"])
+        print("alpha:", mesh_view["alpha_cutout_pixels"], "rgba:", mesh_view["textures_rgba_loaded"])
     return 0
 
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0
+
+- Preserve RGBA prefab textures and material alpha mode/cutoff in mesh caches.
+- Add depth-safe cutout and sorted transparent mesh blending.
+
 ## 0.15.1
 
 - Render mesh and fallback object/tree geometry in the same per-pixel depth buffer.

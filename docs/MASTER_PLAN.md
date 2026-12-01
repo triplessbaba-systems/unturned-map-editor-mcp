@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.15.1` · 59 MCP aracı. Mesh/proxy ortak derinlik tamponu için [MESH.md](MESH.md).
+> Bugünkü sürüm: `0.16.0` · 59 MCP aracı. Mesh alpha ve derinlik tamponu için [MESH.md](MESH.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
