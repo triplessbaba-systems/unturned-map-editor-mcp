@@ -365,6 +365,23 @@ def test_road_without_asset_writes_zero_guid(tmp_path):
     assert write_paths(6, roads) == raw
 
 
+def test_synthetic_command_bus_persists(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    history = CommandHistory(m)
+    history.begin("persist")
+    m.place("ab" * 16, [[512, 0, 512]])
+    history.commit()
+    log = tmp_path / "SYN" / ".ume" / "history.jsonl"
+    assert log.is_file()
+    text = log.read_text(encoding="utf-8")
+    assert "commit" in text and "obje +1" in text
+    again = CommandHistory(m)
+    assert again.status()["log"][-1]["action"] == "commit"
+    history.undo()
+    assert "undo" in log.read_text(encoding="utf-8")
+
+
 def test_synthetic_place_along_road(tmp_path):
     build_map(str(tmp_path / "SYN"))
     m = LevelMap.open(tmp_path / "SYN")

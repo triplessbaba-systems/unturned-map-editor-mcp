@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1
+
+- Persist command-bus summaries to `<map>/.ume/history.jsonl`: commit,
+  rollback, undo and redo records with label, time, summary and counts.
+  New sessions load the last 50 records; undo state remains in memory.
+- 107 tests passing, 1 skipped without U3DS (108 with the server).
+
 ## 0.20.0
 
 - Seed-based terrain synthesis: `terrain_generate` with `island`, `hills`,

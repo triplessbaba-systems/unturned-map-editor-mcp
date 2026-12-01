@@ -1,5 +1,11 @@
 # Handoff — 2026-12-01
 
+## 0.20.1 command log
+
+`CommandHistory` appends commit/rollback/undo/redo summaries to
+`<map>/.ume/history.jsonl`; a new session loads the last 50 records. Undo state
+itself stays in memory. See `commands.py`.
+
 ## 0.20.0 terrain synthesis
 
 `terrain_generate` builds deterministic island/hills/mountains/flat heightmaps
@@ -61,9 +67,9 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `ed1aa3b` (terrain synthesis + U3DS check)
-- Sürüm: `0.20.0`
-- MCP: **66 araç**, test: **106 geçti + 1 atlandı** (U3DS ile 107), CI: **yeşil** (3.11 + 3.12)
+- Son commit: `ed1aa3b` + local `0.20.1` command log
+- Sürüm: `0.20.1`
+- MCP: **66 araç**, test: **107 geçti + 1 atlandı** (U3DS ile 108), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,

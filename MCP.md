@@ -94,7 +94,7 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `snapshot` / `list_snapshots` / `restore_snapshot` | Dosya snapshot'ı (kalıcı) |
 | `edit_begin` / `edit_commit` / `edit_rollback` | Bellek içi transaction grubu |
 | `edit_undo` / `edit_redo` | Son commit'i geri al / yeniden uygula |
-| `edit_history` | Aktif işlem, undo/redo derinliği, son diff özetleri |
+| `edit_history` | Aktif işlem, undo/redo derinliği, son diff özetleri; `.ume/history.jsonl` |
 
 ## Kurulum
 
@@ -296,7 +296,7 @@ vanilla yolları da 20+ ayrı parçadır. Yeni haritada kasaba yolları birleşm
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 106 test (82 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 107 test (83 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi

@@ -10,6 +10,8 @@ Kapsam: objeler, agaclar, spawn'lar, yollar, nav sinirlari ve arazi
 from __future__ import annotations
 
 import copy
+import json
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -234,7 +236,32 @@ class CommandHistory:
         self._started = 0.0
         self.undo_stack: list[dict] = []
         self.redo_stack: list[dict] = []
-        self.log: list[dict] = []
+        self.log: list[dict] = self._load_log()
+
+    def _log_path(self) -> str:
+        return os.path.join(self.level.path, ".ume", "history.jsonl")
+
+    def _load_log(self) -> list[dict]:
+        path = self._log_path()
+        try:
+            with open(path, encoding="utf-8") as fh:
+                rows = []
+                for line in fh:
+                    try:
+                        rows.append(json.loads(line))
+                    except ValueError:
+                        continue
+                return rows[-50:]
+        except OSError:
+            return []
+
+    def _append_log(self, record: dict) -> None:
+        try:
+            os.makedirs(os.path.dirname(self._log_path()), exist_ok=True)
+            with open(self._log_path(), "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
+        except OSError:
+            pass
 
     @property
     def active(self) -> bool:
@@ -292,6 +319,9 @@ class CommandHistory:
         self.log.append({k: entry[k] for k in
                          ("id", "label", "time", "seconds", "summary", "objects", "trees")})
         self.log = self.log[-50:]
+        self._append_log({"action": "commit", "id": entry["id"], "label": entry["label"],
+                          "time": entry["time"], "summary": entry["summary"],
+                          "objects": entry["objects"], "trees": entry["trees"]})
         return {"committed": True, "id": entry["id"], "label": entry["label"],
                 "summary": entry["summary"], "diff": diff,
                 "undo_depth": len(self.undo_stack)}
@@ -303,6 +333,8 @@ class CommandHistory:
         entry = self._entry(diff, self._before)
         restore(self.level, self._before, diff)
         self._reset()
+        self._append_log({"action": "rollback", "id": entry["id"], "label": entry["label"],
+                          "time": entry["time"], "summary": entry["summary"]})
         return {"rolled_back": True, "id": entry["id"], "label": entry["label"],
                 "summary": entry["summary"], "diff": diff}
 
@@ -319,6 +351,10 @@ class CommandHistory:
             "objects": len(current.objects), "trees": len(current.trees),
         })
         restore(self.level, entry["state"], entry["diff"])
+        record = {"action": "undo", "id": entry["id"], "label": entry["label"],
+                  "time": entry["time"], "summary": entry["summary"]}
+        self.log.append(record)
+        self._append_log(record)
         return {"undone": True, "id": entry["id"], "label": entry["label"],
                 "summary": entry["summary"], "objects": len(self.level.objects),
                 "trees": len(self.level.trees), "undo_depth": len(self.undo_stack),
@@ -337,6 +373,10 @@ class CommandHistory:
             "objects": len(current.objects), "trees": len(current.trees),
         })
         restore(self.level, entry["state"], entry["diff"])
+        record = {"action": "redo", "id": entry["id"], "label": entry["label"],
+                  "time": entry["time"], "summary": entry["summary"]}
+        self.log.append(record)
+        self._append_log(record)
         return {"redone": True, "id": entry["id"], "label": entry["label"],
                 "summary": entry["summary"], "objects": len(self.level.objects),
                 "trees": len(self.level.trees), "undo_depth": len(self.undo_stack),
