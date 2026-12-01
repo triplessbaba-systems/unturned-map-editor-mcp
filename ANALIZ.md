@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 65 araçlı bir MCP sunucusu, 103 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 66 araçlı bir MCP sunucusu, 106 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -396,6 +396,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 65 araçlı bir MCP sunu
 **Yol grafigi:** Bezier spline'lari 24 adimda orneklenip kesisme, uc birlesmesi ve 6 m yakinliktan dugum/kenar grafigi cikariliyor. `road_graph` bilesen, kavsak, olu uc ve yakin kacirma raporluyor; `validate` ayni sayilari warning olarak tasiyor. `road_connect` kasaba merkezlerini A* ile birlestiriyor: su ve dik yamac maliyetli, güzergah Douglas-Peucker ile 3-14 noktaya iniyor. Tasarim plani artik zincir yerine bu arazi-maliyetli baglayiciyi kullaniyor.
 
 **Foliage:** `Foliage.blob` V1/V2 okunuyor ve V2 yaziliyor; 64 m karo, asset tablosu, 16 float transform ve clear-when-baked bayragi. PEI'de 4.096 karo, 667.254 instance, 7 asset; yaz/oku sayilari korunuyor. `foliage_info`, `foliage_scatter`, `foliage_clear` var. Render ve biyom/mesafe maskesi sonraki is.
+
+**Terrain sentezi:** `terrain_generate` island/hills/mountains/flat modlari; bes oktavli value/ridged noise, kiyi maskesi ve grass/dirt/rock/sand splatmap'i. Ayni seed ayni arazi. PEI kopyasinda island seed 123, 16 karo, yukseklik -10,39..112,74 m; kaydedilen harita gercek U3DS'de 0 hata ile yuklendi.
 
 Yol haritası durumu: Faz 0 tamam; Faz 1 tamam; Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); dokulu/mesh render, U3DS yükleme ve Foliage okuma/yazma çalışıyor. Kalan: gerçek bot, terrain sentezi, Foliage render. Detaylar `MCP.md` içinde.
 

@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.19.0 — usable editor core, real U3DS load verified, foliage editable.**
+Status: **v0.20.0 — usable editor core, U3DS verified, terrain + foliage editable.**
 
 ## Done
 
@@ -31,8 +31,9 @@ Status: **v0.19.0 — usable editor core, real U3DS load verified, foliage edita
 | Mesh render | prefab OBJ cache, shared depth buffer, cutout/transparency |
 | Headless U3DS | generated map loaded with 0 errors in 52.8 s |
 | Foliage | V1/V2 read/write, scatter/clear, PEI 667k instances |
+| Terrain synthesis | island/hills/mountains/flat + biome splat, U3DS loaded |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 65 tools over stdio |
+| MCP server | 66 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -42,7 +43,7 @@ Status: **v0.19.0 — usable editor core, real U3DS load verified, foliage edita
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
 1. **Foliage render** — draw ground vegetation in previews.
-2. **Terrain synthesis** — seeded island/mountain/river and biome splat.
+2. **Zoning** — residential/commercial/industrial parcels.
 3. **Real bot path test** — U3DS plugin/client walk.
 4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 

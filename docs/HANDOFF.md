@@ -1,5 +1,12 @@
 # Handoff — 2026-12-01
 
+## 0.20.0 terrain synthesis
+
+`terrain_generate` builds deterministic island/hills/mountains/flat heightmaps
+and a four-layer grass/dirt/rock/sand splatmap. PEI copy, island seed 123
+amplitude 100: 16 tiles, heights -10.39..112.74 m; saved map loaded in real
+U3DS with 0 errors in 95.8 s. See [TERRAIN.md](TERRAIN.md).
+
 ## 0.19.0 foliage read/write
 
 `Foliage.blob` V2 is parsed and written with 64 m tiles, asset table, 16-float
@@ -54,9 +61,9 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `fc66842` (Foliage.blob read/write + U3DS check)
-- Sürüm: `0.19.0`
-- MCP: **65 araç**, test: **103 geçti + 1 atlandı** (U3DS ile 104), CI: **yeşil** (3.11 + 3.12)
+- Son commit: `fc66842` + local `0.20.0` terrain
+- Sürüm: `0.20.0`
+- MCP: **66 araç**, test: **106 geçti + 1 atlandı** (U3DS ile 107), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -120,7 +127,7 @@ sonrası otomatik junction prop'u.
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
 1. **Foliage render.** Zemin bitki örtüsünü önizlemeye çiz; şu an veri var, görsel yok.
-2. **Terrain sentezi.** Seed'li ada/dağ/nehir ve biyom splatmap'i.
+2. **Bölgeleme/yerleşim grameri.** Konut/ticaret/sanayi parselleri.
 3. **Gerçek bot yolu testi.** Simülasyondan ayrı olarak U3DS plugin/client ile yürüme.
 4. **Komut günlüğü.** Diff özetlerini `.ume/history.jsonl` gibi bir dosyaya
    yaz; oturumlar arası denetim.

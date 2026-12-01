@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0
+
+- Seed-based terrain synthesis: `terrain_generate` with `island`, `hills`,
+  `mountains` and `flat` modes; deterministic fractal/ridged heightmaps.
+- Four-layer biome splatmap (grass, dirt, rock, sand), normalized per texel.
+- Heights quantized into raw 257×257 tiles; PEI island seed 123 amplitude 100
+  saved and loaded in real U3DS with 0 errors (95.8 s).
+- 106 tests passing, 1 skipped without U3DS (107 with the server).
+
 ## 0.19.0
 
 - Read, write and edit `Foliage.blob` V1/V2: 64 m tiles, asset table, 16-float

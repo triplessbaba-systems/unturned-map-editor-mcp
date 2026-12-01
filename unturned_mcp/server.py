@@ -33,6 +33,7 @@ from .render import render_map
 from .roadgraph import build_graph as build_road_graph
 from .roadgraph import plan_connectors
 from .roadgraph import reach as road_reach
+from .terrain_gen import generate as generate_terrain
 from .textured import compare_views as compare_textured_views
 from .textured import render_textured as render_textured_image
 from .town import apply_town as apply_town_plan
@@ -436,6 +437,14 @@ def terrain_sculpt(mode: str, points: list[list[float]], radius: float = 32.0,
                    strength: float = 5.0, target: float | None = None) -> dict:
     """Arazi fircasi. mode: raise|lower|smooth|flatten|set. points: [[x,z], ...]."""
     return _map().sculpt(mode, points, radius, strength, target)
+
+
+@server.tool()
+@_txn("terrain_generate")
+def terrain_generate(mode: str = "island", seed: int = 1, amplitude: float = 80.0,
+                     biome: bool = True) -> dict:
+    """Seed'li arazi uretir: island|hills|mountains|flat + biyom splatmap'i."""
+    return generate_terrain(_map(), mode, seed, amplitude, biome)
 
 
 @server.tool()

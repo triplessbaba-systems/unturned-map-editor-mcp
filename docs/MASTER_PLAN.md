@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.19.0` · 65 MCP aracı. Foliage okuma/yazma için [FOLIAGE.md](FOLIAGE.md).
+> Bugünkü sürüm: `0.20.0` · 66 MCP aracı. Terrain sentezi için [TERRAIN.md](TERRAIN.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -51,7 +51,7 @@ bütçesi içinde, insan sadece "bu hoşuma gitmedi" diyor.
 - Sentetik harita, `verify`, `doctor`, top-down ve 3D önizleme, `look_at_map`.
 - Tasarım görüşmesi, kasaba planlayıcı, çok kasabalı `map_build`.
 
-Eksikler kısa liste: terrain sentezi, bölgeleme,
+Eksikler kısa liste: bölgeleme,
 POI/loot, foliage, hacimler, ışık/hava, batching/culling, harita boyutu,
 dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 
@@ -75,7 +75,7 @@ dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 | Prefab bounds / ayak izi | ✅ | — |
 | Obje çarpışma profili | ❌ | P0 |
 | Sahne grafiği + undo/diff | ❌ | P0 |
-| Terrain sentezi / erozyon | ❌ | P1 |
+| Terrain sentezi / erozyon | ✅ (sentez; erozyon açık) | P1 |
 | Yol grafiği / kavşak | ✅ (analiz + A*) | kavşak görseli P1 |
 | Bölgeleme + parsel grameri | 🟡 | P1 |
 | POI / loot / spawn tabloları | ❌ | P1 |
@@ -173,6 +173,11 @@ suda 20 m'den uzun desteksiz yol yok.
 ---
 
 ### P1-1 — Terrain sentezi, biyomlar, erozyon
+
+**Durum (0.20.0).** `terrain_generate` island/hills/mountains/flat üretiyor;
+beş oktavlı value/ridged noise, kıyı maskesi ve dört katmanlı biyom splatmap'i.
+PEI kopyasında island seed 123, 16 karo, U3DS yükleme 0 hata. Erozyon, nehir ve
+`terrain_flatten` henüz yok.
 
 **Neden.** Şu an arazi şablon haritadan geliyor; "sıfırdan dağlık ada" üretmek
 için heightmap'i dışarıda hazırlamak gerekiyor.
@@ -454,7 +459,7 @@ düzeltildi. Bot yolu açık.
 Sıradaki iş:
 
 1. **Foliage render** — zemin bitki örtüsünü önizlemeye çiz.
-2. **Terrain sentezi** — seed'li ada/dağ/nehir ve biyom splatmap'i.
+2. **Bölgeleme** — konut/ticaret/sanayi parselleri.
 3. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus

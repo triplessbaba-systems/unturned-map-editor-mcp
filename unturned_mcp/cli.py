@@ -20,6 +20,7 @@ from .prefabs import bounds_for, load_bounds
 from .prefabs import build_bounds as build_prefab_bounds
 from .render import render_map
 from .synthetic import build_map
+from .terrain_gen import generate as generate_terrain
 from .town import apply_town, plan_town
 from .view3d import render_view as render_3d
 
@@ -353,6 +354,13 @@ def cmd_terrain_import(args) -> None:
     _print(m.terrain.import_png(args.png))
 
 
+def cmd_terrain_generate(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    res = generate_terrain(m, args.mode, args.seed, args.amplitude, not args.no_biome)
+    saved = m.save(backup=not args.no_backup)
+    _print({"generate": res, "saved": saved})
+
+
 def cmd_materials(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     x, z = args.at
@@ -663,6 +671,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _cmd(sub, "terrain-export", cmd_terrain_export, "map", "out")
     _cmd(sub, "terrain-import", cmd_terrain_import, "map", "png")
+    _cmd(sub, "terrain-generate", cmd_terrain_generate, "map",
+         mode={"choices": ["island", "hills", "mountains", "flat"], "default": "island"},
+         seed={"type": int, "default": 1},
+         amplitude={"type": float, "default": 80.0},
+         no_biome={"action": "store_true"},
+         no_backup={"action": "store_true"})
     _cmd(sub, "materials", cmd_materials, "map", at={"nargs": 2, "type": float, "required": True})
     _cmd(
         sub, "paint", cmd_paint, "map",
