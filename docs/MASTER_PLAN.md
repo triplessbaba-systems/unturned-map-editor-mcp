@@ -84,7 +84,7 @@ dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 | Işık / sis / hava | ❌ | P1 |
 | Batching / culling | ❌ | P1 |
 | Harita boyutu / Level.dat | ❌ | P2 |
-| Dokulu render | ❌ | P0 |
+| Dokulu render | ✅ (materyal/doku; mesh açık) | P0 |
 | Headless oyun testi | ❌ | P1 |
 | Workshop paketleme | ❌ | P2 |
 | Asset thumbnail | ❌ | P2 |
@@ -428,11 +428,15 @@ undo/redo, 56 araç. Komutların veri olarak saklanması sonraya kaldı.
 P0-3 (road graph) **0.13.0** ile temel olarak geldi: bileşen/kavşak/ölü uç
 analizi ve A* bağlayıcı. Kavşak görseli ve köprü kuralları sonraya kaldı.
 
+P0-4 (dokulu render) **0.14.0** ile geldi: gerçek materyal dokuları, street/hill
+piksel örneklemesi, top materyal kapsaması ve MCP image döngüsü. Native 1600×900
+tek render 8,77 s; eşzamanlı smoke yükünde 10,69 s. Gerçek mesh ve occlusion açık.
+
 Sıradaki iş:
 
-1. **Dokulu render** — gerçek materyal ve mesh ile sabit kameralar.
-2. **Kavşak görseli** — spline kesişmelerine intersection mesh/decal.
-3. **Headless oyun testi** — U3DS ile yükleme + bot yolu.
+1. **P0-5 gerçek mesh + occlusion** — prefab mesh rasterizer, UV, z-buffer.
+2. **Headless oyun testi** — U3DS ile yükleme + bot yolu.
+3. **Kavşak görseli** — spline kesişmelerine intersection mesh/decal.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus
 artık bu değişiklikleri güvenle denemeyi sağlıyor.

@@ -1,4 +1,4 @@
-# Handoff — 2026-11-30
+# Handoff — 2026-12-01
 
 ## 0.14.0 material-colour preview
 
@@ -6,14 +6,15 @@
 previews. It provides three MCP tools and fallback and upscaling counts.
 Street/hill now sample locally cached texture pixels; top reports per-material hit coverage
 and native 1600×900 measured 8.773 s on PEI in the profiled local run.
+CI run `46669782777` is green on 3.11 and 3.12.
 See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `87fdba4` (command bus)
+- Son commit: `527d51e` (textured previews and coverage)
 - Sürüm: `0.14.0`
-- MCP: **59 araç**, test: **53** yerel; yeni sürüm CI sonucu henüz doğrulanmadı.
+- MCP: **59 araç**, test: **53**, CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -72,12 +73,13 @@ JSON komut listesi yok); undo yığını süreçle sınırlı.
 Eksik: kavşak görseli (intersection mesh/decal), köprü kuralları, `road_connect`
 sonrası otomatik junction prop'u.
 
-## Sıradaki iş: dokulu render
+## Sıradaki iş: gerçek mesh + occlusion
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Dokulu render.** Godot portu veya Unity headless; materyal, mesh ve ışıkla
-   sabit üç kamera. Şu anki yazılım render'ı terrain + proksi gösteriyor.
+1. **Prefab mesh rasterizer.** Street görünümünde 250 m içindeki objeler için gerçek
+   mesh, UV ve z-buffer; okunamayan mesh'te proksiye düş. Terrain doku örneklemesi
+   zaten street/hill'de çalışıyor.
 2. **Kavşak görseli.** Spline kesişmelerine uygun intersection mesh/decal ve
    gerekirse yol genişliği düzeltmesi.
 3. **Headless oyun testi.** U3DS ile yükleme + bot yolu.
@@ -103,4 +105,4 @@ Sonra yukarıdaki 2. adımdaki bundle listesiyle devam.
   Yol boyu yerleşim davranışı bağımsız yazıldı.
 - Navmesh üretimi hâlâ editörün işi; biz yalnızca okuyup kapsama denetimi
   yapıyoruz.
-- Dokulu render ve oyun içi kabul testi de sırada; prefab bounds'tan sonra.
+- Gerçek mesh/occlusion ve oyun içi kabul testi sırada; prefab bounds tamamlandı.
