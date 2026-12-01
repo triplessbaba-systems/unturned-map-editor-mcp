@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0
+
+- Add isolated U3DS discovery and headless map-load test with structured logs.
+- Report missing dedicated server honestly; real-game acceptance remains environment-dependent.
+
 ## 0.16.0
 
 - Preserve RGBA prefab textures and material alpha mode/cutoff in mesh caches.

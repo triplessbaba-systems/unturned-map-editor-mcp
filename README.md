@@ -1,5 +1,8 @@
 # Unturned Map Editor MCP
 
+Headless U3DS map-load checks: [docs/GAME_TEST.md](docs/GAME_TEST.md). If U3DS is
+not installed, game acceptance is not performed.
+
 Material-colour previews and local cache setup are described in [docs/RENDER.md](docs/RENDER.md).
 Optional prefab mesh previews and their limits are described in [docs/MESH.md](docs/MESH.md).
 Mesh-enabled previews use depth-buffered 3D box and tree fallbacks.

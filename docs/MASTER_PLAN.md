@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.16.0` · 59 MCP aracı. Mesh alpha ve derinlik tamponu için [MESH.md](MESH.md).
+> Bugünkü sürüm: `0.17.0` · U3DS harita yükleme harness'i için [GAME_TEST.md](GAME_TEST.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -295,6 +295,10 @@ materyal yanlışları (pembe doku) görünür.
 ---
 
 ### P1-6 — Headless oyun kabul testi
+
+0.17.0 provides a map-load harness and hermetic fixtures. U3DS was unavailable on
+the development machine, so the real game acceptance test is not yet verified.
+Bot traversal remains separate.
 
 **Neden.** Dosya doğrulaması oyunun kabulünü garanti etmiyor.
 

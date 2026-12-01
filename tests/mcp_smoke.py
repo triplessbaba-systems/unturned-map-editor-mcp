@@ -41,6 +41,12 @@ async def main() -> int:
 
         tools = await session.list_tools()
         print("tools:", len(tools.tools), "->", ", ".join(t.name for t in tools.tools))
+        game_status = await call(session, "game_check", {})
+        assert isinstance(game_status["installed"], bool)
+        if not game_status["installed"]:
+            missing_game = await call(session, "game_load_test", {"map": "PEI"})
+            assert not missing_game["attempted"] and missing_game["reason"] == "not_installed"
+        print("game check:", game_status["installed"])
 
         prompts = await session.list_prompts()
         print("prompts:", ", ".join(p.name for p in prompts.prompts))

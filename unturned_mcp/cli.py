@@ -12,6 +12,7 @@ from .assets import AssetIndex
 from .design import QUESTIONS
 from .design import build as build_design
 from .design import plan as plan_design
+from .game import game_check, game_load_test
 from .level import LevelMap, _write_objects
 from .pivot import build_from_installed, default_cache, load_profile
 from .prefabs import bounds_for, load_bounds
@@ -24,6 +25,14 @@ from .view3d import render_view as render_3d
 
 def _print(obj) -> None:
     print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def cmd_game_check(args) -> None:
+    _print(game_check())
+
+
+def cmd_game_load(args) -> None:
+    _print(game_load_test(args.map, args.timeout))
 
 
 def _assets(install=None) -> AssetIndex:
@@ -530,6 +539,9 @@ def _cmd(sub, name: str, func, *positional, **options):
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="unturned-map-editor", description="Unturned level tools")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    _cmd(sub, "game-check", cmd_game_check)
+    _cmd(sub, "game-load", cmd_game_load, "map", timeout={"type": float, "default": 120.0})
 
     _cmd(sub, "summary", cmd_summary, "map", assets={"action": "store_true"})
     _cmd(sub, "roundtrip", cmd_roundtrip, "map")

@@ -19,6 +19,8 @@ from .commands import CommandHistory
 from .design import QUESTIONS
 from .design import build as build_design
 from .design import plan as plan_design
+from .game import game_check as check_game_install
+from .game import game_load_test as run_game_load_test
 from .level import LevelMap
 from .pivot import build_from_installed, default_cache, load_profile
 from .prefabs import bounds_for, load_bounds
@@ -631,6 +633,18 @@ def edit_redo() -> dict:
 def edit_history() -> dict:
     """Transaction durumu, undo/redo derinligi ve son islem ozetleri."""
     return _history().status()
+
+
+@server.tool()
+def game_check() -> dict:
+    """U3DS kurulumunu kontrol eder; oyunun istemcisini U3DS saymaz."""
+    return check_game_install()
+
+
+@server.tool()
+def game_load_test(map: str, timeout: float = 120.0) -> dict:
+    """Haritayi izole U3DS kopyasinda yuklemeyi dener."""
+    return run_game_load_test(map, timeout)
 
 
 @server.tool()

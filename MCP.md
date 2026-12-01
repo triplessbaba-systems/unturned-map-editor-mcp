@@ -1,5 +1,8 @@
 # Unturned Map Editor MCP
 
+`game_check()` discovers U3DS; `game_load_test(map, timeout=120)` tests a map
+in a disposable server copy and returns structured evidence. See [GAME_TEST.md](docs/GAME_TEST.md).
+
 `render_textured(camera="top", width=800, height=450)` writes a preview and reports
 cache coverage and native resolution. `look_textured` returns PNG image content;
 `compare_views(a_path, b_path)` writes a side-by-side comparison. See [render setup](docs/RENDER.md).

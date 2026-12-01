@@ -1,5 +1,12 @@
 # Handoff — 2026-12-01
 
+## 0.17.0 headless load harness
+
+`game_check` and `game_load_test` discover a dedicated server and attempt map loading
+in a disposable copy. This machine has the game client but not U3DS; real game
+acceptance has not been performed. Bot path testing remains a separate task.
+See [GAME_TEST.md](GAME_TEST.md).
+
 ## 0.16.0 mesh alpha
 
 Prefab RGBA cache, cutout and sorted transparency are available; rebuild local mesh
