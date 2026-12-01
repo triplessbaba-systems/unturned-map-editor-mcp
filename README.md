@@ -1,5 +1,8 @@
 # Unturned Map Editor MCP
 
+Material-colour previews and local cache setup are described in [docs/RENDER.md](docs/RENDER.md).
+Street and hill previews sample cached texture pixels; `native=True` requests full resolution.
+
 **Read, edit, validate and preview Unturned level files — through MCP or a CLI.**
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)

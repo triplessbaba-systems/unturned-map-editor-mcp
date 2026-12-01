@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.13.1` · 56 MCP aracı · 47 test · CI yeşil.
+> Bugünkü sürüm: `0.14.0` · 59 MCP aracı · 53 test (yerel).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -273,6 +273,9 @@ spawn etmiyor; gece görünürlüğü testte makul.
 ---
 
 ### P0-4 — Dokulu görsel döngü
+
+0.14.0 adds a material preview, street/hill texture sampling, visible terrain
+coverage and an MCP image loop. Real mesh rendering remains open. See [RENDER.md](RENDER.md).
 
 **Neden.** Yazılım önizlemesi yerleşimi gösteriyor, materyali göstermiyor.
 AI "güzel mi" sorusunu ancak gerçek render ile cevaplar.

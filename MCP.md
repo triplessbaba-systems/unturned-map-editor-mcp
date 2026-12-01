@@ -1,5 +1,11 @@
 # Unturned Map Editor MCP
 
+`render_textured(camera="top", width=800, height=450)` writes a preview and reports
+cache coverage and native resolution. `look_textured` returns PNG image content;
+`compare_views(a_path, b_path)` writes a side-by-side comparison. See [render setup](docs/RENDER.md).
+Pass `native=True` to `render_textured` to render at the requested dimensions; its
+result includes texture mode, terrain scale, fallback counts and material coverage.
+
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
 ## Araçlar (56)

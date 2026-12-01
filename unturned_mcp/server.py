@@ -27,6 +27,8 @@ from .render import render_map
 from .roadgraph import build_graph as build_road_graph
 from .roadgraph import plan_connectors
 from .roadgraph import reach as road_reach
+from .textured import compare_views as compare_textured_views
+from .textured import render_textured as render_textured_image
 from .town import apply_town as apply_town_plan
 from .town import plan_town as make_town_plan
 from .view3d import render_view as render_3d
@@ -521,6 +523,28 @@ def object_snap_ground(ids: list[int] | None = None, only_floating: bool = True)
     """Objeleri zemine oturtur. only_floating=True ise sadece profilden sapanlari duzeltir."""
     return _map().snap_to_ground(ids, _profile(), only_floating=only_floating,
                                  bounds=_bounds())
+
+
+@server.tool()
+def render_textured(camera: str = "top", width: int = 800, height: int = 450,
+                    out_path: str = "", native: bool = False) -> dict:
+    """Splat agirlikli perspektif onizleme uretir."""
+    m = _map()
+    out = out_path or os.path.join(os.getcwd(), "out", f"textured_{m.name}_{camera}.png")
+    return render_textured_image(m, out, camera, width, height, _assets(), _bounds(), native=native)
+
+
+@server.tool()
+def look_textured(camera: str = "top", width: int = 800, height: int = 450) -> Image:
+    """Splat agirlikli onizlemeyi PNG olarak dondurur."""
+    result = render_textured(camera, width, height)
+    return Image(path=result["path"])
+
+
+@server.tool()
+def compare_views(a_path: str, b_path: str) -> dict:
+    """Iki ayni boyutlu goruntuyu karsilastirir."""
+    return compare_textured_views(a_path, b_path, os.path.join(os.getcwd(), "out", "comparison.png"))
 
 
 @server.tool()

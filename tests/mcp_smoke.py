@@ -2,14 +2,15 @@
 import asyncio
 import json
 import os
-import shutil
 import sys
+import tempfile
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEST = os.path.join(ROOT, "out", "mcp_smoke", "PEI_AI")
+DEST = os.path.join(tempfile.mkdtemp(prefix="ume-mcp-smoke-"), "PEI_AI")
 
 
 def payload(res) -> dict:
@@ -24,8 +25,6 @@ async def call(session: ClientSession, name: str, args: dict) -> dict:
 
 
 async def main() -> int:
-    if os.path.exists(DEST):
-        shutil.rmtree(DEST)
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "unturned_mcp.server"],
@@ -161,6 +160,19 @@ async def main() -> int:
         res = await session.call_tool("look_at_map", {"width": 320, "height": 180})
         block = res.content[0]
         print("look:", block.type, block.mime_type, len(block.data), "base64 chars")
+        res = await session.call_tool("look_textured", {"width": 320, "height": 180})
+        block = res.content[0]
+        assert not res.is_error and block.type == "image" and block.mime_type == "image/png" and block.data
+        textured = await call(session, "render_textured", {"width": 320, "height": 180})
+        native_view = await call(session, "render_textured", {"width": 1600, "height": 900, "native": True,
+                                                              "out_path": os.path.join(ROOT, "out", "smoke_native.png")})
+        assert not native_view["upscaled"] and native_view["native_width"] == 1600
+        with Image.open(native_view["path"]) as png:
+            assert png.size == (1600, 900)
+        print("native:", native_view["seconds"], native_view["native_width"], native_view["native_height"])
+        compared = await call(session, "compare_views", {"a_path": textured["path"], "b_path": view["path"]})
+        assert os.path.isfile(compared["path"])
+        print("look_textured:", block.mime_type, len(block.data), "compare:", compared["path"])
     return 0
 
 

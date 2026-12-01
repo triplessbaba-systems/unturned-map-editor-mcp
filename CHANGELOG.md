@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0
+
+- Add splat-weighted material-colour previews, camera presets and MCP image comparison.
+- Index local landscape texture and prefab material averages with optional UnityPy.
+- Report fallback counts and native resolution when output is upscaled.
+- Sample local landscape textures in street/hill views and report dominant-material coverage.
+- Support native-resolution rendering with an optimized top-camera ray step.
+
 ## 0.13.1
 
 - Prefab bounds coverage 1,111 → 1,154 of 1,233 assets; PEI objects with a real

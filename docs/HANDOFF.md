@@ -1,11 +1,19 @@
 # Handoff — 2026-11-30
 
+## 0.14.0 material-colour preview
+
+`textured.py` indexes local UnityPy texture averages and supplies them to splat-weighted
+previews. It provides three MCP tools and fallback and upscaling counts.
+Street/hill now sample locally cached texture pixels; top reports per-material hit coverage
+and native 1600×900 measured 8.773 s on PEI in the profiled local run.
+See [RENDER.md](RENDER.md) for setup, measurements and limitations.
+
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
 - Son commit: `87fdba4` (command bus)
-- Sürüm: `0.13.1`
-- MCP: **56 araç**, test: **47**, CI: **yeşil** (3.11 + 3.12)
+- Sürüm: `0.14.0`
+- MCP: **59 araç**, test: **53** yerel; yeni sürüm CI sonucu henüz doğrulanmadı.
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,

@@ -99,7 +99,8 @@ def _default_camera(level) -> tuple[np.ndarray, np.ndarray]:
 
 def render_view(level, out_path: str, camera=None, target=None,
                 width: int = 640, height: int = 360, fov: float = 65.0,
-                assets=None, step: float = 24.0, max_dist: float = 3600.0) -> dict:
+                assets=None, step: float = 24.0, max_dist: float = 3600.0,
+                material_sampler=None, bounds=None, object_colors=None, coverage_callback=None) -> dict:
     terrain = level.terrain
     if terrain is None:
         raise ValueError("Bu haritada Landscape heightmap yok; 3D view uretilemiyor.")
@@ -179,6 +180,8 @@ def render_view(level, out_path: str, camera=None, target=None,
     color = grass[None, :] * (1 - hnorm) + high[None, :] * hnorm
     color = np.where((slope > 0.55)[:, None], rock[None, :], color)
     color = np.where((h_hit < sea + 2.0)[:, None], sand[None, :], color)
+    if material_sampler is not None:
+        color = material_sampler(terrain, p[:, 0], p[:, 2])
     shade = (0.30 + 0.95 * ndl)[:, None]
     rgb = np.clip(color * shade, 0, 1)
 
@@ -186,6 +189,9 @@ def render_view(level, out_path: str, camera=None, target=None,
     with np.errstate(divide="ignore", invalid="ignore"):
         tw = (sea - cam[1]) / dflat[:, 1]
     water = (dflat[:, 1] < -1e-4) & (tw > 0) & (tw < dist)
+    if coverage_callback is not None:
+        visible_terrain = np.isfinite(dist) & ~water
+        coverage_callback(terrain, p[visible_terrain, 0], p[visible_terrain, 2])
     if water.any():
         grazing = np.clip(-dflat[water, 1], 0.0, 1.0)
         base = np.array([0.14, 0.34, 0.48], np.float32)
@@ -232,14 +238,25 @@ def render_view(level, out_path: str, camera=None, target=None,
         info = assets.get(o.guid) if assets is not None else None
         typ = info.get("type") if info else None
         w_world, h_world = TYPE_SIZE.get(typ or "", (5.0, 6.0))
-        items.append((o.pos[1], o.pos, w_world, h_world, TYPE_COLOR.get(typ or "", (190, 190, 180, 210))))
+        entry = (bounds or {}).get("assets", {}).get(o.guid)
+        if entry:
+            size = entry["size"]
+            w_world = max(abs(size[0] * o.scale[0]), abs(size[2] * o.scale[2]))
+            h_world = abs(size[1] * o.scale[1])
+        color_obj = TYPE_COLOR.get(typ or "", (190, 190, 180, 210))
+        if material_sampler is not None:
+            from .textured import fallback_color
+            color_obj = (*(object_colors or {}).get(o.guid, {}).get("color", fallback_color(o.guid)), 235)
+        items.append((o.pos[1], o.pos, w_world, h_world, color_obj, None))
     for t_ in level.trees:
-        items.append((t_.pos[1], t_.pos, 4.0, 8.0, TREE_COLOR))
+        tree_color = (*(object_colors or {}).get(t_.guid, {}).get("color", (34, 104, 52)), 225)
+        items.append((t_.pos[1], t_.pos, 4.0 * max(abs(t_.scale[0]), abs(t_.scale[2])),
+                      8.0 * abs(t_.scale[1]), tree_color, t_.rot))
     items.sort(key=lambda it: -float(
         (it[1][0] - cam[0]) ** 2 + (it[1][1] - cam[1]) ** 2 + (it[1][2] - cam[2]) ** 2))
 
     visible = 0
-    for _, pos, w_world, h_world, color in items:
+    for _, pos, w_world, h_world, color, tree_rot in items:
         pr = project(pos)
         if pr is None:
             continue
@@ -252,7 +269,18 @@ def render_view(level, out_path: str, camera=None, target=None,
             continue
         half = max(1.0, (w_world / depth) * focal * 0.5)
         top = max(1.0, (h_world / depth) * focal)
-        draw.rectangle([sx - half, sy - top, sx + half, sy], fill=color)
+        if tree_rot is not None and material_sampler is not None:
+            rx, ry, rz = (math.radians(v) for v in tree_rot)
+            axis = np.array([math.sin(ry) * math.sin(rx) - math.cos(ry) * math.sin(rz) * math.cos(rx),
+                             math.cos(rz) * math.cos(rx),
+                             math.cos(ry) * math.sin(rx) + math.sin(ry) * math.sin(rz) * math.cos(rx)])
+            projected = project(np.asarray(pos) + axis * h_world)
+            tx, ty = (projected[0], projected[1]) if projected else (sx, sy - top)
+            bx, by = sx + (tx - sx) * 0.3, sy + (ty - sy) * 0.3
+            draw.line([(sx, sy), (tx, ty)], fill=(99, 73, 48, 255), width=max(1, int(half * 0.3)))
+            draw.polygon([(tx, ty), (bx - half, by), (bx + half, by)], fill=color)
+        else:
+            draw.rectangle([sx - half, sy - top, sx + half, sy], fill=color)
         visible += 1
 
     for s in level.spawns:
