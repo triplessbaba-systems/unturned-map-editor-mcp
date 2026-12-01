@@ -9,6 +9,7 @@ Material-colour previews and local cache setup are described in [docs/RENDER.md]
 Optional prefab mesh previews and their limits are described in [docs/MESH.md](docs/MESH.md).
 Mesh-enabled previews use depth-buffered 3D box and tree fallbacks.
 Mesh textures support alpha cutout and sorted transparency; rebuild the local mesh cache for RGBA.
+Foliage read/write is described in [docs/FOLIAGE.md](docs/FOLIAGE.md).
 Street and hill previews sample cached texture pixels; `native=True` requests full resolution.
 
 **Read, edit, validate and preview Unturned level files — through MCP or a CLI.**
@@ -16,8 +17,8 @@ Street and hill previews sample cached texture pixels; `native=True` requests fu
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-61%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-65%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-103%20passing%20%2B1%20skipped-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -175,7 +176,8 @@ save_map()
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
 | Headless U3DS | generated UME_AI map loaded, 0 errors, 52.8 s (first real run) |
-| Tests | 95 passing (71 hermetic, 24 integration; real U3DS test needs a server) |
+| Foliage | PEI 4,096 tiles, 667,254 instances, 7 assets; modified map loaded in U3DS |
+| Tests | 103 passing +1 skipped (79 hermetic, 24 integration) |
 
 ## Docs
 

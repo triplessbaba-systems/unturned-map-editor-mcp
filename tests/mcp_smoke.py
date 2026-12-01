@@ -158,6 +158,9 @@ async def main() -> int:
         validation = await call(session, "validate_map", {})
         print("validate:", validation["ok"], validation["stats"])
 
+        foliage = await call(session, "foliage_info", {})
+        print("foliage:", foliage["instances"], "instances,", len(foliage["assets"]), "assets")
+
         saved = await call(session, "save_map", {})
         print("saved:", saved["saved"], saved["files"]["objects"]["bytes"], "bayt")
 

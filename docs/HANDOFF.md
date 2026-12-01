@@ -1,5 +1,13 @@
 # Handoff — 2026-12-01
 
+## 0.19.0 foliage read/write
+
+`Foliage.blob` V2 is parsed and written with 64 m tiles, asset table, 16-float
+matrices and clear-when-baked flags. PEI round-trip preserves 4,096 tiles,
+667,254 instances and seven assets; a modified PEI with 30 scattered grass
+instances loaded in real U3DS with 0 errors. `foliage_info`, `foliage_scatter`
+and `foliage_clear` are available. See [FOLIAGE.md](FOLIAGE.md).
+
 ## 0.18.0 simulated navigation
 
 `game_path_test` and CLI `path-test` search the baked triangle graph. A PEI spawn
@@ -46,9 +54,9 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `f15c944` (real U3DS load + short sandbox path)
-- Sürüm: `0.18.0`
-- MCP: **61 araç**, test: **95** (U3DS kurulu; CI'da 94 + 1 skip), CI: **yeşil** (3.11 + 3.12)
+- Son commit: `a9dcca4` + local `0.19.0` foliage
+- Sürüm: `0.19.0`
+- MCP: **65 araç**, test: **103 geçti + 1 atlandı** (U3DS ile 104), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -111,10 +119,9 @@ sonrası otomatik junction prop'u.
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Gerçek bot yolu testi.** Simülasyondan ayrı olarak U3DS plugin/client ile yürüme.
-2. **Foliage.blob.** 43 MB zemin bitki örtüsü; okuma, yoğunluk maskesi, dağıtım.
-3. **Kavşak görseli.** Spline kesişmelerine uygun intersection mesh/decal ve
-   gerekirse yol genişliği düzeltmesi.
+1. **Foliage render.** Zemin bitki örtüsünü önizlemeye çiz; şu an veri var, görsel yok.
+2. **Terrain sentezi.** Seed'li ada/dağ/nehir ve biyom splatmap'i.
+3. **Gerçek bot yolu testi.** Simülasyondan ayrı olarak U3DS plugin/client ile yürüme.
 4. **Komut günlüğü.** Diff özetlerini `.ume/history.jsonl` gibi bir dosyaya
    yaz; oturumlar arası denetim.
 

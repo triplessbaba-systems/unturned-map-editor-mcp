@@ -205,6 +205,7 @@ class LevelMap:
     def is_dirty(self) -> bool:
         return bool(self.dirty or self.trees_dirty or self.spawns_dirty
                     or self.paths_dirty or self.roads_dirty or self.nav_dirty
+                    or getattr(self, "_foliage_dirty", False)
                     or (self.terrain is not None
                         and (self.terrain.dirty or self.terrain.splat_dirty
                              or self.terrain.holes_dirty)))
@@ -897,6 +898,11 @@ class LevelMap:
         if self.terrain is not None and (self.terrain.dirty or self.terrain.splat_dirty
                                          or self.terrain.holes_dirty):
             files["terrain"] = self.terrain.save(self.path)
+        if getattr(self, "_foliage_dirty", False):
+            from .foliage import save_foliage
+            result = save_foliage(self)
+            if result:
+                files["foliage"] = result
         return {"saved": True, "path": self.path, "files": files}
 
     # ------------------------------------------------------------------ create / fork / snapshot

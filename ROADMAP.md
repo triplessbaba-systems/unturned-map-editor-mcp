@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.17.1 — usable editor core, real U3DS load verified.**
+Status: **v0.19.0 — usable editor core, real U3DS load verified, foliage editable.**
 
 ## Done
 
@@ -30,8 +30,9 @@ Status: **v0.17.1 — usable editor core, real U3DS load verified.**
 | Textured render | material textures, splat coverage, native output |
 | Mesh render | prefab OBJ cache, shared depth buffer, cutout/transparency |
 | Headless U3DS | generated map loaded with 0 errors in 52.8 s |
+| Foliage | V1/V2 read/write, scatter/clear, PEI 667k instances |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
-| MCP server | 61 tools over stdio |
+| MCP server | 65 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
 | 3D preview | heightfield raycast, water, fog, object/tree proxies |
 | One-command verify | build → edit → save → reopen → validate → render |
@@ -40,9 +41,9 @@ Status: **v0.17.1 — usable editor core, real U3DS load verified.**
 
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
-1. **Bot path test** — U3DS bot walk from spawn to town; stuck rate.
-2. **Foliage.blob** — ground vegetation read/write and density.
-3. **Road junction art** — intersection meshes or decals where splines cross.
+1. **Foliage render** — draw ground vegetation in previews.
+2. **Terrain synthesis** — seeded island/mountain/river and biome splat.
+3. **Real bot path test** — U3DS plugin/client walk.
 4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later

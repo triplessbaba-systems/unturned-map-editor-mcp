@@ -19,6 +19,9 @@ from .commands import CommandHistory
 from .design import QUESTIONS
 from .design import build as build_design
 from .design import plan as plan_design
+from .foliage import clear as clear_foliage
+from .foliage import info as foliage_stats
+from .foliage import scatter as scatter_foliage
 from .game import game_check as check_game_install
 from .game import game_load_test as run_game_load_test
 from .level import LevelMap
@@ -487,6 +490,34 @@ def terrain_height(x: float, z: float) -> dict:
         "sea_level_m": m.terrain.sea_level,
         "is_water": None if h is None or m.terrain.sea_level is None else h <= m.terrain.sea_level,
     }
+
+
+@server.tool()
+def foliage_info() -> dict:
+    """Foliage.blob: surum, karo/instance sayisi ve kullanilan assetler."""
+    return foliage_stats(_map(), paths.find_unturned())
+
+
+@server.tool()
+def foliage_scatter(asset_guid: str, rect: list[float] | None = None,
+                    density: float = 4.0, seed: int = 1,
+                    scale_min: float = 0.75, scale_max: float = 1.25,
+                    max_instances: int = 20000) -> dict:
+    """Rect icinde (100 m2 basina density) foliage instance'lari ekler.
+
+    rect: [x0,z0,x1,z1]; verilmezse arazi sinirlari. Kaydetmek icin save_map.
+    Command bus kapsamaz; Foliage.blob ayri buyuk bir dosyadir.
+    """
+    if scale_min <= 0 or scale_max < scale_min:
+        raise ValueError("scale_min/scale_max gecersiz")
+    return scatter_foliage(_map(), asset_guid, rect, density, seed,
+                           (scale_min, scale_max), max_instances)
+
+
+@server.tool()
+def foliage_clear(rect: list[float] | None = None, asset_guid: str = "") -> dict:
+    """Foliage instance'larini rect ve/veya asset GUID ile siler."""
+    return clear_foliage(_map(), rect, asset_guid or None)
 
 
 @server.tool()

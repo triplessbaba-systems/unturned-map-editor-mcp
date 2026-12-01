@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.19.0
+
+- Read, write and edit `Foliage.blob` V1/V2: 64 m tiles, asset table, 16-float
+  transforms and clear-when-baked flags.
+- `foliage_info`, `foliage_scatter`, `foliage_clear`; scatter uses terrain
+  validity, deterministic seed, scale/yaw and instance cap.
+- PEI round-trip: 4,096 tiles, 667,254 instances, seven assets; re-serialized
+  size 43,521,858 bytes. A modified PEI with 30 scattered grass instances loaded
+  in real U3DS with 0 errors.
+- 103 tests passing, 1 skipped without U3DS (104 with the server).
+
 ## 0.18.0
 
 - Add simulated triangle-graph A* path checks over baked navmesh, with coverage and gap metrics.
