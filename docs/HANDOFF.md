@@ -1,5 +1,11 @@
 # Handoff — 2026-12-01
 
+## 0.18.0 simulated navigation
+
+`game_path_test` and CLI `path-test` search the baked triangle graph. A PEI spawn
+to the Charlottetown marker succeeds; this is simulation, not an in-game bot.
+See [PATH_TEST.md](PATH_TEST.md). A real client/plugin bot remains separate.
+
 ## 0.17.1 real U3DS acceptance
 
 U3DS 1110390 was installed to `C:\steamcmd\u3ds` (1.74 GB) with SteamCMD. A
@@ -41,7 +47,7 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
 - Son commit: `f15c944` (real U3DS load + short sandbox path)
-- Sürüm: `0.17.1`
+- Sürüm: `0.18.0`
 - MCP: **61 araç**, test: **95** (U3DS kurulu; CI'da 94 + 1 skip), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
@@ -105,7 +111,7 @@ sonrası otomatik junction prop'u.
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Bot yolu testi.** U3DS bot ile spawn'dan kasabaya yürüme; stuck oranı.
+1. **Gerçek bot yolu testi.** Simülasyondan ayrı olarak U3DS plugin/client ile yürüme.
 2. **Foliage.blob.** 43 MB zemin bitki örtüsü; okuma, yoğunluk maskesi, dağıtım.
 3. **Kavşak görseli.** Spline kesişmelerine uygun intersection mesh/decal ve
    gerekirse yol genişliği düzeltmesi.

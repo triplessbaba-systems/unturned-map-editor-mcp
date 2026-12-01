@@ -1,5 +1,7 @@
 # Unturned Map Editor MCP
 
+Simulated navmesh walking checks and limitations: [docs/PATH_TEST.md](docs/PATH_TEST.md).
+
 Headless U3DS map-load checks: [docs/GAME_TEST.md](docs/GAME_TEST.md). A generated
 map loaded with 0 errors on 2026-12-01; bot traversal is still open.
 

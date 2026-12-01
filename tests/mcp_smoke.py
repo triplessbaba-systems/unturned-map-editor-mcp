@@ -53,6 +53,10 @@ async def main() -> int:
 
         forked = await call(session, "fork_map", {"source": "PEI", "dest": DEST})
         print("fork:", forked["objects"], "obje,", forked["size"])
+        walking = await call(session, "game_path_test", {"start": [143.7755, -505.9446],
+                                                          "end": [23.9906, -560.9542]})
+        assert walking["simulated"] and walking["found"]
+        print("simulated path:", round(walking["length_m"], 2), walking["coverage_pct"])
 
         hits = await call(session, "object_search", {"query": "Fence Wood", "limit": 2})
         fence = hits["results"][0]

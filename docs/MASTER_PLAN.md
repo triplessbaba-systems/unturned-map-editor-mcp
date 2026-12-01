@@ -296,6 +296,9 @@ materyal yanlışları (pembe doku) görünür.
 
 ### P1-6 — Headless oyun kabul testi
 
+0.18.0 adds simulated baked-navmesh A* and a PEI spawn-to-Charlottetown test.
+This does not execute an in-game bot; see [PATH_TEST.md](PATH_TEST.md).
+
 0.17.1 provides a map-load harness and hermetic fixtures. Real U3DS 1110390 was
 installed on 2026-12-01; a generated `UME_AI` map loaded with 0 errors in 52.8 s.
 The first run exposed and fixed an empty road-GUID bug in `Paths.dat`. Bot
@@ -446,7 +449,7 @@ düzeltildi. Bot yolu açık.
 
 Sıradaki iş:
 
-1. **Bot yolu testi** — U3DS bot ile spawn'dan kasabaya yürüme; stuck oranı.
+1. **Gerçek bot yolu testi** — simülasyondan ayrı olarak U3DS plugin/client ile yürüyüş.
 2. **Foliage.blob** — zemin bitki örtüsü okuma/dağıtım.
 3. **Kavşak görseli** — spline kesişmelerine intersection mesh/decal.
 

@@ -1,5 +1,8 @@
 # Unturned Map Editor MCP
 
+`game_path_test(start=[x,z], end=[x,z])` runs simulated A* on baked navmesh,
+not an in-game bot. See [PATH_TEST.md](docs/PATH_TEST.md) for metrics and limits.
+
 `game_check()` discovers U3DS; `game_load_test(map, timeout=120)` tests a map
 in a disposable server copy and returns structured evidence. A generated map
 loaded with 0 errors on 2026-12-01. See [GAME_TEST.md](docs/GAME_TEST.md).

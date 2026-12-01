@@ -22,6 +22,7 @@ from .design import plan as plan_design
 from .game import game_check as check_game_install
 from .game import game_load_test as run_game_load_test
 from .level import LevelMap
+from .path import path_test
 from .pivot import build_from_installed, default_cache, load_profile
 from .prefabs import bounds_for, load_bounds
 from .prefabs import build_bounds as build_prefab_bounds
@@ -633,6 +634,12 @@ def edit_redo() -> dict:
 def edit_history() -> dict:
     """Transaction durumu, undo/redo derinligi ve son islem ozetleri."""
     return _history().status()
+
+
+@server.tool()
+def game_path_test(start: list[float], end: list[float]) -> dict:
+    """Pismis navmesh uzerinde A* yuruyecek yolu simule eder; oyun botu degildir."""
+    return path_test(_map(), start, end)
 
 
 @server.tool()

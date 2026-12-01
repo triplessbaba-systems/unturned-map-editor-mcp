@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0
+
+- Add simulated triangle-graph A* path checks over baked navmesh, with coverage and gap metrics.
+- Expose `game_path_test` and the `path-test` command; no in-game bot is launched.
+
 ## 0.17.1
 
 - Real U3DS acceptance passed: a generated map (`UME_AI`) loaded with 0 errors in

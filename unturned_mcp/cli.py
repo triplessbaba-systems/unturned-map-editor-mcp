@@ -14,6 +14,7 @@ from .design import build as build_design
 from .design import plan as plan_design
 from .game import game_check, game_load_test
 from .level import LevelMap, _write_objects
+from .path import path_test
 from .pivot import build_from_installed, default_cache, load_profile
 from .prefabs import bounds_for, load_bounds
 from .prefabs import build_bounds as build_prefab_bounds
@@ -33,6 +34,11 @@ def cmd_game_check(args) -> None:
 
 def cmd_game_load(args) -> None:
     _print(game_load_test(args.map, args.timeout))
+
+
+def cmd_path_test(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(path_test(m, [args.x0, args.z0], [args.x1, args.z1]))
 
 
 def _assets(install=None) -> AssetIndex:
@@ -542,6 +548,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     _cmd(sub, "game-check", cmd_game_check)
     _cmd(sub, "game-load", cmd_game_load, "map", timeout={"type": float, "default": 120.0})
+    sp = sub.add_parser("path-test")
+    sp.add_argument("map")
+    for name in ("x0", "z0", "x1", "z1"):
+        sp.add_argument(name, type=float)
+    sp.set_defaults(func=cmd_path_test)
 
     _cmd(sub, "summary", cmd_summary, "map", assets={"action": "store_true"})
     _cmd(sub, "roundtrip", cmd_roundtrip, "map")
