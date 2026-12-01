@@ -150,8 +150,33 @@ def transform_vertices(vertices, position, rotation, scale):
     return (vertices * np.asarray(scale)) @ (ry @ rx @ rz).T + np.asarray(position)
 
 
+def proxy_box(minimum, maximum):
+    """Build an eight-vertex AABB and its twelve two-sided triangles."""
+    x0, y0, z0 = minimum
+    x1, y1, z1 = maximum
+    vertices = np.array([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+                         [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], np.float32)
+    triangles = np.array([[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7],
+                          [0, 1, 5], [0, 5, 4], [3, 7, 6], [3, 6, 2],
+                          [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5]], np.int32)
+    faces = np.stack([triangles, np.full_like(triangles, -1)], axis=2)
+    return vertices, faces
+
+
+def proxy_geometry(is_tree, entry=None):
+    if not is_tree:
+        v, f = proxy_box(entry["min"], entry["max"]) if entry else proxy_box((-2.5, 0, -2.5), (2.5, 6, 2.5))
+        return [(v, f, None)]
+    trunk, trunk_faces = proxy_box((-0.35, 0, -0.35), (0.35, 4.5, 0.35))
+    crown = np.array([[-2, 3, -2], [2, 3, -2], [2, 3, 2], [-2, 3, 2], [0, 8, 0]], np.float32)
+    indices = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [0, 2, 1], [0, 3, 2]], np.int32)
+    faces = np.stack([indices, np.full_like(indices, -1)], axis=2)
+    return [(trunk, trunk_faces, (99, 73, 48)), (crown, faces, None)]
+
+
 def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objects,
-                 max_distance=250.0, max_triangles=500000, cache_dir="out/mesh_cache", object_colors=None):
+                 max_distance=250.0, max_triangles=500000, cache_dir="out/mesh_cache", object_colors=None,
+                 bounds=None, tree_ids=None):
     """Composite available nearby cached meshes into a terrain depth buffer."""
     from .view3d import SUN
 
@@ -163,6 +188,7 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
     drawn = set()
     drawn_guids = set()
     tri_count = 0
+    proxy_triangles = proxy_pixels = proxy_objects = skipped_proxies = budget_used = 0
     pixel_count = 0
     stats = {"occluded_pixels": 0}
     mesh_textures = set()
@@ -170,29 +196,34 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
         if np.linalg.norm(np.asarray(obj.pos) - cam) > max_distance:
             continue
         path = cache / f"{obj.guid}.npz"
-        if not path.is_file():
-            continue
-        if obj.guid not in loaded:
+        if path.is_file() and obj.guid not in loaded:
             try:
                 with np.load(path, allow_pickle=False) as archive:
                     loaded[obj.guid] = {key: archive[key] for key in archive.files}
             except (ValueError, OSError):
+                loaded[obj.guid] = None
+        data = loaded.get(obj.guid)
+        face_count = sum(len(data[f"f{i}"]) for i in range(int(data["count"]))) if data else 0
+        proxy = not face_count or budget_used + face_count > max_triangles
+        if proxy:
+            entry = (bounds or {}).get("assets", {}).get(obj.guid)
+            parts = proxy_geometry(id(obj) in (tree_ids or set()), entry)
+            face_count = sum(len(faces) for _, faces, _ in parts)
+            if budget_used + face_count > max_triangles:
+                skipped_proxies += 1
                 continue
-        data = loaded[obj.guid]
-        face_count = sum(len(data[f"f{i}"]) for i in range(int(data["count"])))
-        if tri_count + face_count > max_triangles:
-            continue
+        else:
+            parts = [(data[f"v{i}"], data[f"f{i}"], None) for i in range(int(data["count"]))]
+        budget_used += face_count
         obj_written = 0
-        for part in range(int(data["count"])):
-            vertices = transform_vertices(data[f"v{part}"], obj.pos, obj.rot, obj.scale)
+        for part, (part_vertices, faces, proxy_color) in enumerate(parts):
+            vertices = transform_vertices(part_vertices, obj.pos, obj.rot, obj.scale)
             rel = vertices - cam
             coords = np.stack([rel @ right, rel @ up, rel @ forward], axis=1)
-            faces = data[f"f{part}"]
-            uvs = data[f"uv{part}"]
-            groups = data.get(f"groups{part}", np.zeros(len(faces), dtype=np.int32))
+            uvs = np.empty((0, 2), np.float32) if proxy else data[f"uv{part}"]
+            groups = np.zeros(len(faces), dtype=np.int32) if proxy else data.get(
+                f"groups{part}", np.zeros(len(faces), dtype=np.int32))
             for face, group in zip(faces, groups, strict=True):
-                if tri_count >= max_triangles:
-                    break
                 pts = coords[face[:, 0]]
                 if np.all(pts[:, 2] < 0.1):
                     continue
@@ -206,12 +237,13 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
                         or np.all(projected[:, 1] < 0) or np.all(projected[:, 1] >= height)):
                     continue
                 cross = np.cross(pts[1] - pts[0], pts[2] - pts[0])
-                if float(np.dot(cross, pts[0])) >= 0:
+                if not proxy and float(np.dot(cross, pts[0])) >= 0:
                     continue
                 length = np.linalg.norm(cross)
                 world_normal = right * cross[0] + up * cross[1] + forward * cross[2]
                 light = 0.5 if length == 0 else 0.35 + 0.65 * max(0.0, float(np.dot(world_normal / length, SUN)))
-                texture = data.get(f"tex{part}_{group}", data.get(f"tex{part}", np.empty((0, 0, 3), np.uint8)))
+                texture = np.empty((0, 0, 3), np.uint8) if proxy else data.get(
+                    f"tex{part}_{group}", data.get(f"tex{part}", np.empty((0, 0, 3), np.uint8)))
                 tex = texture if texture.size else None
                 if tex is not None:
                     mesh_textures.add((obj.guid, part, int(group)))
@@ -219,16 +251,27 @@ def render_scene(image, terrain_depth, rays, cam, forward, right, up, fov, objec
                 valid = face[:, 1] >= 0
                 if len(uvs):
                     uv[valid] = uvs[face[valid, 1]]
-                obj_written += rasterize_triangle(image, depth, projected, uv, tex,
-                                                  fallback=(object_colors or {}).get(obj.guid, {}).get(
-                                                      "color", (160, 160, 160)),
+                fallback = proxy_color or (object_colors or {}).get(obj.guid, {}).get(
+                    "color", (40, 110, 55) if id(obj) in (tree_ids or set()) else (160, 160, 160))
+                written = rasterize_triangle(image, depth, projected, uv, tex, fallback=fallback,
                                                   light=light, stats=stats, fog=True)
-                tri_count += 1
+                obj_written += written
+                if proxy:
+                    proxy_triangles += 1
+                    proxy_pixels += written
+                else:
+                    tri_count += 1
         if obj_written:
             drawn.add(id(obj))
-            drawn_guids.add(obj.guid)
-            pixel_count += obj_written
-    return drawn, depth, {"mesh_objects": len(drawn), "triangles": tri_count,
+            if proxy:
+                proxy_objects += 1
+            else:
+                drawn_guids.add(obj.guid)
+                pixel_count += obj_written
+    return drawn, depth, {"mesh_objects": len(drawn) - proxy_objects, "triangles": tri_count + proxy_triangles,
+                   "mesh_triangles": tri_count, "proxy_objects": proxy_objects,
+                   "proxy_triangles": proxy_triangles, "proxy_pixels": proxy_pixels,
+                   "skipped_proxies": skipped_proxies,
                    "mesh_pixels": pixel_count, "cached_meshes": len(loaded),
                    "mesh_textures_loaded": len(mesh_textures), "occluded_pixels": stats["occluded_pixels"],
                    "triangle_budget": max_triangles, "mesh_guids": sorted(drawn_guids)}

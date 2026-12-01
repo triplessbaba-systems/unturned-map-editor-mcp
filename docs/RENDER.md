@@ -23,6 +23,7 @@ applied. Objects use prefab-bound-sized screen proxies; trees use trunk and crow
 proxies. Presets are `top`, `street` (road origin, 1.7 m above ground), and `hill`
 (120 m above ground). The default uses proxies; `mesh=True` enables cached prefab
 meshes. Proxies do not reproduce full geometry or exact occlusion.
+In mesh mode their AABB/tree geometry uses the same per-pixel depth buffer as meshes.
 
 `native=True` renders at the requested dimensions; otherwise output above 800×450
 is upscaled. Results report `native_width`, `native_height`, `upscaled`, and

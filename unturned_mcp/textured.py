@@ -209,7 +209,7 @@ def render_textured(level, out_path, camera="top", width=800, height=450, assets
                              t, x, z, material_colors, material_textures if camera != "top" else None),
                          bounds=bounds, object_colors=object_colors, coverage_callback=collect,
                          mesh_options={"max_distance": max_distance, "max_triangles": max_triangles}
-                         if mesh and camera != "top" else None,
+                         if mesh else None,
                          step=36.0 if camera == "top" else 24.0,
                          max_dist=3000.0 if camera == "top" else 3600.0)
     if (rw, rh) != (width, height):

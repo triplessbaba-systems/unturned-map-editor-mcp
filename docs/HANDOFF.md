@@ -1,5 +1,10 @@
 # Handoff — 2026-12-01
 
+## 0.15.1 shared depth buffer
+
+Mesh mode draws AABB and tree fallback geometry through the same depth buffer;
+triangle and distance limits apply to both. See [MESH.md](MESH.md).
+
 ## 0.15.0 mesh preview
 
 Opt-in street/hill mesh previews use local OBJ caches and a terrain-aware depth
@@ -78,13 +83,11 @@ JSON komut listesi yok); undo yığını süreçle sınırlı.
 Eksik: kavşak görseli (intersection mesh/decal), köprü kuralları, `road_connect`
 sonrası otomatik junction prop'u.
 
-## Sıradaki iş: gerçek mesh + occlusion
+## Sıradaki işler
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Prefab mesh rasterizer.** Street görünümünde 250 m içindeki objeler için gerçek
-   mesh, UV ve z-buffer; okunamayan mesh'te proksiye düş. Terrain doku örneklemesi
-   zaten street/hill'de çalışıyor.
+1. **Mesh görselliği.** Saydamlık, foliage ve gerçek mesh sınırlarını iyileştir.
 2. **Kavşak görseli.** Spline kesişmelerine uygun intersection mesh/decal ve
    gerekirse yol genişliği düzeltmesi.
 3. **Headless oyun testi.** U3DS ile yükleme + bot yolu.

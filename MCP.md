@@ -8,6 +8,8 @@ result includes texture mode, terrain scale, fallback counts and material covera
 Pass `mesh=True` with `camera="street"` or `camera="hill"` after building the local
 mesh cache; `max_distance` and `max_triangles` limit work. `look_textured` supports
 the same mesh controls. See [mesh setup](docs/MESH.md).
+Mesh mode rasterizes fallback boxes and tree geometry into the same depth buffer;
+proxy, mesh and skipped-proxy triangle statistics are returned separately.
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 

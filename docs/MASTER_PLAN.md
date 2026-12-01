@@ -3,8 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.14.0` · 59 MCP aracı · 53 test (yerel).
-> 0.15.0 adds opt-in prefab meshes and approximate proxy occlusion; see [MESH.md](MESH.md).
+> Bugünkü sürüm: `0.15.1` · 59 MCP aracı. Mesh/proxy ortak derinlik tamponu için [MESH.md](MESH.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -431,11 +430,14 @@ analizi ve A* bağlayıcı. Kavşak görseli ve köprü kuralları sonraya kald�
 
 P0-4 (dokulu render) **0.14.0** ile geldi: gerçek materyal dokuları, street/hill
 piksel örneklemesi, top materyal kapsaması ve MCP image döngüsü. Native 1600×900
-tek render 8,77 s; eşzamanlı smoke yükünde 10,69 s. Gerçek mesh ve occlusion açık.
+tek render 8,77 s; eşzamanlı smoke yükünde 10,69 s.
+
+P0-5 **0.15.1** ile mesh, kutu ve ağaç proksilerini ortak z-buffer'da çizer;
+gerçek saydamlık ve foliage şekilleri henüz desteklenmez.
 
 Sıradaki iş:
 
-1. **P0-5 gerçek mesh + occlusion** — prefab mesh rasterizer, UV, z-buffer.
+1. **Mesh görselliği** — saydamlık ve foliage desteği.
 2. **Headless oyun testi** — U3DS ile yükleme + bot yolu.
 3. **Kavşak görseli** — spline kesişmelerine intersection mesh/decal.
 

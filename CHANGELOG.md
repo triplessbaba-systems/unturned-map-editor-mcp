@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1
+
+- Render mesh and fallback object/tree geometry in the same per-pixel depth buffer.
+- Apply the distance and triangle budgets to proxies and report skipped proxies.
+
 ## 0.15.0
 
 - Add opt-in prefab mesh previews with UV sampling and a terrain-aware depth buffer.

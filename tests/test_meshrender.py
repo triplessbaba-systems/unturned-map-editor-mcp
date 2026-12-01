@@ -5,7 +5,7 @@ import pytest
 
 from unturned_mcp import paths
 from unturned_mcp.level import LevelMap
-from unturned_mcp.meshrender import parse_obj, rasterize_triangle, render_scene, transform_vertices
+from unturned_mcp.meshrender import parse_obj, proxy_box, rasterize_triangle, render_scene, transform_vertices
 from unturned_mcp.synthetic import build_map
 from unturned_mcp.textured import render_textured
 
@@ -73,6 +73,7 @@ def test_synthetic_mesh_render(tmp_path, monkeypatch):
     x, z = x + 15, z + 10
     y = level.terrain.sample(x, z)
     level.place("ab" * 16, [[x, y + 4, z]], snap=False)
+    level.place("cd" * 16, [[x + 8, y + 1, z - 8]], snap=False)
     cache = tmp_path / "out" / "mesh_cache"
     cache.mkdir(parents=True)
     np.savez(cache / ("ab" * 16 + ".npz"), count=np.array(1),
@@ -84,6 +85,10 @@ def test_synthetic_mesh_render(tmp_path, monkeypatch):
     result = render_textured(level, str(tmp_path / "mesh.png"), camera="street", width=320, height=180,
                              mesh=True, material_colors={}, object_colors={}, material_textures={})
     assert result["mesh_objects"] > 0 and result["triangles"] > 0
+    assert result["proxy_objects"] > 0 and result["proxy_triangles"] > 0
+    from PIL import Image
+    image = np.asarray(Image.open(tmp_path / "mesh.png").convert("RGB"))
+    assert not np.any(np.all(image == [255, 0, 255], axis=2))
 
 
 @pytest.mark.integration
@@ -96,3 +101,80 @@ def test_pei_mesh_has_fence_and_occlusion(tmp_path):
                              mesh=True)
     assert "b2ff709de7a54b09a11a1b3b344e88e5" in result["mesh_guids"]
     assert result["occluded_pixels"] > 0
+
+
+@pytest.mark.parametrize("angle", [0, 45, -45])
+@pytest.mark.parametrize("front", [True, False])
+def test_mesh_proxy_occlusion_three_angles(tmp_path, angle, front):
+    guid = "ab" * 16
+    vertices, faces = proxy_box((-1, -1, -1), (1, 1, 1))
+    np.savez(tmp_path / f"{guid}.npz", count=np.array(1), v0=vertices,
+             uv0=np.empty((0, 2), np.float32), f0=faces,
+             tex0=np.full((2, 2, 3), [230, 0, 0], np.uint8))
+    theta = np.radians(angle)
+    cam = np.array([10 * np.sin(theta), 0, 10 * np.cos(theta)])
+    forward = -cam / np.linalg.norm(cam)
+    right = np.cross(forward, [0, 1, 0])
+    up = np.cross(right, forward)
+    mesh = SimpleNamespace(guid=guid, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1))
+    proxy = SimpleNamespace(guid="cd" * 16, pos=tuple(cam * (0.35 if front else -0.35)),
+                            rot=(0, 0, 0), scale=(1, 1, 1))
+    image = np.zeros((64, 64, 3), np.uint8)
+    rays = np.tile(forward, (64 * 64, 1))
+    _, _, stats = render_scene(image, np.full((64, 64), np.inf), rays, cam, forward, right, up, 65,
+                               [mesh, proxy], cache_dir=str(tmp_path),
+                               bounds={"assets": {proxy.guid: {"min": [-1, -1, -1], "max": [1, 1, 1]}}},
+                               object_colors={proxy.guid: {"color": [0, 0, 230]}})
+    center = image[32, 32]
+    assert (center[2] > center[0]) if front else (center[0] > center[2])
+    assert stats["occluded_pixels"] > 0
+
+
+def test_tree_proxy_uses_depth_buffer(tmp_path):
+    tree = SimpleNamespace(guid="ef" * 16, pos=(0, -3, 8), rot=(0, 30, 0), scale=(1, 1, 1))
+    image = np.zeros((96, 96, 3), np.uint8)
+    rays = np.tile([0, 0, 1], (96 * 96, 1))
+    _, depth, stats = render_scene(image, np.full((96, 96), np.inf), rays, np.zeros(3),
+                                   np.array([0, 0, 1]), np.array([1, 0, 0]), np.array([0, 1, 0]),
+                                   65, [tree], cache_dir=str(tmp_path), tree_ids={id(tree)})
+    assert stats["proxy_objects"] == 1 and stats["proxy_triangles"] > 0
+    assert np.any(image[:, :, 1] > image[:, :, 0])  # crown
+    assert np.any(image[:, :, 0] > image[:, :, 1])  # trunk
+    assert np.isfinite(depth).any()
+    blocked = np.zeros((96, 96, 3), np.uint8)
+    _, _, hidden = render_scene(blocked, np.full((96, 96), 2.0), rays, np.zeros(3),
+                                np.array([0, 0, 1]), np.array([1, 0, 0]), np.array([0, 1, 0]),
+                                65, [tree], cache_dir=str(tmp_path), tree_ids={id(tree)})
+    assert hidden["proxy_pixels"] == 0 and not blocked.any()
+
+
+def test_proxy_triangle_budget_skips_farthest(tmp_path):
+    near = SimpleNamespace(guid="11" * 16, pos=(0, 0, 5), rot=(0, 0, 0), scale=(1, 1, 1))
+    far = SimpleNamespace(guid="22" * 16, pos=(0, 0, 10), rot=(0, 0, 0), scale=(1, 1, 1))
+    image = np.zeros((32, 32, 3), np.uint8)
+    rays = np.tile([0, 0, 1], (32 * 32, 1))
+    _, _, stats = render_scene(image, np.full((32, 32), np.inf), rays, np.zeros(3),
+                               np.array([0, 0, 1]), np.array([1, 0, 0]), np.array([0, 1, 0]),
+                               65, [far, near], cache_dir=str(tmp_path), max_triangles=12)
+    assert stats["proxy_objects"] == 1 and stats["skipped_proxies"] == 1
+    assert stats["triangles"] <= 12
+
+
+@pytest.mark.parametrize("angle", [0, 45, -45])
+def test_near_proxy_box_hides_far_box(tmp_path, angle):
+    theta = np.radians(angle)
+    cam = np.array([10 * np.sin(theta), 0, 10 * np.cos(theta)])
+    forward = -cam / np.linalg.norm(cam)
+    right = np.cross(forward, [0, 1, 0])
+    up = np.cross(right, forward)
+    near = SimpleNamespace(guid="11" * 16, pos=tuple(cam * 0.3), rot=(0, 0, 0), scale=(1, 1, 1))
+    far = SimpleNamespace(guid="22" * 16, pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1))
+    image = np.zeros((64, 64, 3), np.uint8)
+    _, _, stats = render_scene(image, np.full((64, 64), np.inf), np.tile(forward, (4096, 1)),
+                               cam, forward, right, up, 65, [far, near], cache_dir=str(tmp_path),
+                               bounds={"assets": {g: {"min": [-1, -1, -1], "max": [1, 1, 1]}
+                                                  for g in (near.guid, far.guid)}},
+                               object_colors={near.guid: {"color": [0, 0, 230]},
+                                              far.guid: {"color": [230, 0, 0]}})
+    assert image[32, 32, 2] > image[32, 32, 0]
+    assert stats["occluded_pixels"] > 0
