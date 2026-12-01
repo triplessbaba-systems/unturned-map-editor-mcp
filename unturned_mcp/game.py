@@ -213,7 +213,9 @@ def game_load_test(map_name, timeout=120.0):
         return "\n".join(sections)
 
     started = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix="server_", dir=run) as stage:
+    # Keep the server copy in the short system temp path; pytest temp folders plus
+    # U3DS's deep Bundles tree exceed Windows MAX_PATH on some machines.
+    with tempfile.TemporaryDirectory(prefix="ume_", dir=tempfile.gettempdir()) as stage:
         stage_path = Path(stage)
         install = Path(info["executable"]).parent
         sandbox = stage_path / "u3ds"

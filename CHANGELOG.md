@@ -8,7 +8,7 @@
   GUID instead of an empty GUID. The game rejected the empty payload in
   `River.readGUID` (`Source buffer is too small!`).
 - Regression test for empty road-asset GUID round-trip.
-- 94 tests passing, 1 skipped (real U3DS only when installed).
+- 95 tests passing locally with U3DS; CI runs 94 and skips the real-server case.
 
 ## 0.17.0
 

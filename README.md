@@ -15,7 +15,7 @@ Street and hill previews sample cached texture pixels; `native=True` requests fu
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
 ![MCP](https://img.shields.io/badge/MCP-61%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-94%20passing%20%2B1%20skipped-brightgreen)
+![Tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -173,7 +173,7 @@ save_map()
 | Pivot profile | 575 assets; +30 m displaced object detected and fixed |
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
 | Headless U3DS | generated UME_AI map loaded, 0 errors, 52.8 s (first real run) |
-| Tests | 94 passing +1 skipped (70 hermetic, 24 integration) |
+| Tests | 95 passing (71 hermetic, 24 integration; real U3DS test needs a server) |
 
 ## Docs
 

@@ -289,7 +289,7 @@ vanilla yolları da 20+ ayrı parçadır. Yeni haritada kasaba yolları birleşm
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 94 test (70 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 95 test (71 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi

@@ -42,7 +42,7 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
 - Son commit: `865b10c` (real U3DS load + road GUID fix)
 - Sürüm: `0.17.1`
-- MCP: **61 araç**, test: **94 geçti + 1 atlandı**, CI: **yeşil** (3.11 + 3.12)
+- MCP: **61 araç**, test: **95** (U3DS kurulu; CI'da 94 + 1 skip), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,

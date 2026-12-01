@@ -24,10 +24,12 @@ generated map with 0 errors; see below.
 
 Each run creates `out/game_test/<map>_<timestamp>_<id>/`, copies the dedicated
 installation into a disposable subdirectory, and copies the selected map to
-`Maps/UME_Acceptance`. It writes `Servers/ume_acceptance/Server/Commands.dat` with
-that map and one player. Installed files are not edited. The disposable server copy
-and map are removed afterward; logs remain in the run directory. Setup copy time
-is included in `seconds`; the timeout begins after process start.
+`Maps/UME_Acceptance`. The server copy is staged in the short system temp directory
+rather than under the run folder; pytest/deep U3DS bundle paths otherwise exceed
+Windows `MAX_PATH`. It writes `Servers/ume_acceptance/Server/Commands.dat` with
+the selected map and one player. Installed files are not edited. The disposable
+server copy and map are removed afterward; logs remain in the run directory.
+Setup copy time is included in `seconds`; the timeout begins after process start.
 
 The command is an argument list, not a shell command:
 
