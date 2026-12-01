@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "unturned-map-editor-mcp"
-version = "0.14.0"
+version = "0.15.0"
 description = "Read, edit, validate and preview Unturned level files through MCP."
 readme = "README.md"
 license = "MIT"

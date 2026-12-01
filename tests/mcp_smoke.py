@@ -25,6 +25,10 @@ async def call(session: ClientSession, name: str, args: dict) -> dict:
 
 
 async def main() -> int:
+    if not os.path.isfile(os.path.join(ROOT, "out", "mesh_cache", "index.json")):
+        from unturned_mcp.meshrender import build_mesh_cache
+        from unturned_mcp.paths import require_unturned
+        print("building mesh cache:", build_mesh_cache(require_unturned(), os.path.join(ROOT, "out", "mesh_cache")))
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "unturned_mcp.server"],
@@ -173,6 +177,13 @@ async def main() -> int:
         compared = await call(session, "compare_views", {"a_path": textured["path"], "b_path": view["path"]})
         assert os.path.isfile(compared["path"])
         print("look_textured:", block.mime_type, len(block.data), "compare:", compared["path"])
+        mesh_view = await call(session, "render_textured", {"camera": "street", "mesh": True,
+                                                             "width": 320, "height": 180})
+        assert mesh_view["mesh_objects"] > 0 and mesh_view["triangles"] > 0
+        mesh_image = await session.call_tool("look_textured", {"camera": "street", "mesh": True,
+                                                                "width": 320, "height": 180})
+        assert not mesh_image.is_error and mesh_image.content[0].mime_type == "image/png"
+        print("mesh:", mesh_view["mesh_objects"], mesh_view["triangles"], mesh_view["seconds"])
     return 0
 
 

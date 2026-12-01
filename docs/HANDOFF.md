@@ -1,5 +1,10 @@
 # Handoff — 2026-12-01
 
+## 0.15.0 mesh preview
+
+Opt-in street/hill mesh previews use local OBJ caches and a terrain-aware depth
+buffer. See [MESH.md](MESH.md) for setup, measurements and proxy limitations.
+
 ## 0.14.0 material-colour preview
 
 `textured.py` indexes local UnityPy texture averages and supplies them to splat-weighted

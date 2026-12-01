@@ -5,6 +5,9 @@ cache coverage and native resolution. `look_textured` returns PNG image content;
 `compare_views(a_path, b_path)` writes a side-by-side comparison. See [render setup](docs/RENDER.md).
 Pass `native=True` to `render_textured` to render at the requested dimensions; its
 result includes texture mode, terrain scale, fallback counts and material coverage.
+Pass `mesh=True` with `camera="street"` or `camera="hill"` after building the local
+mesh cache; `max_distance` and `max_triangles` limit work. `look_textured` supports
+the same mesh controls. See [mesh setup](docs/MESH.md).
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 

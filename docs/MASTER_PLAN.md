@@ -4,6 +4,7 @@
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
 > Bugünkü sürüm: `0.14.0` · 59 MCP aracı · 53 test (yerel).
+> 0.15.0 adds opt-in prefab meshes and approximate proxy occlusion; see [MESH.md](MESH.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.

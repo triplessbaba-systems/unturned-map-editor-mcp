@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+
+- Add opt-in prefab mesh previews with UV sampling and a terrain-aware depth buffer.
+- Cache local UnityPy OBJ exports and preserve submesh material slots.
+
 ## 0.14.0
 
 - Add splat-weighted material-colour previews, camera presets and MCP image comparison.

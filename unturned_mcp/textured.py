@@ -168,7 +168,8 @@ def material_coverage(terrain, x, z, material_colors=None):
 
 
 def render_textured(level, out_path, camera="top", width=800, height=450, assets=None, bounds=None,
-                    material_colors=None, object_colors=None, native=False, material_textures=None):
+                    material_colors=None, object_colors=None, native=False, material_textures=None,
+                    mesh=False, max_distance=250.0, max_triangles=500000):
     if camera not in ("top", "street", "hill"):
         raise ValueError("camera must be top, street or hill")
     started = time.perf_counter()
@@ -207,6 +208,8 @@ def render_textured(level, out_path, camera="top", width=800, height=450, assets
                          assets=assets, material_sampler=lambda t, x, z: sample_materials(
                              t, x, z, material_colors, material_textures if camera != "top" else None),
                          bounds=bounds, object_colors=object_colors, coverage_callback=collect,
+                         mesh_options={"max_distance": max_distance, "max_triangles": max_triangles}
+                         if mesh and camera != "top" else None,
                          step=36.0 if camera == "top" else 24.0,
                          max_dist=3000.0 if camera == "top" else 3600.0)
     if (rw, rh) != (width, height):
@@ -219,7 +222,8 @@ def render_textured(level, out_path, camera="top", width=800, height=450, assets
                   material_count=len(materials), textures_loaded=len(materials & material_colors.keys()),
                   textures_missing=len(materials - material_colors.keys()),
                   object_colors_loaded=len(object_guids & object_colors.keys()),
-                  object_colors_missing=len(object_guids - object_colors.keys()), meshes_loaded=0, preset=camera,
+                  object_colors_missing=len(object_guids - object_colors.keys()),
+                  meshes_loaded=result.get("cached_meshes", 0), preset=camera,
                   terrain_scale=1.0, texture_mode="average" if camera == "top" else "sample",
                   texture_fallbacks=len(materials - (material_textures or {}).keys()) if camera != "top" else 0,
                   material_coverage=coverage)

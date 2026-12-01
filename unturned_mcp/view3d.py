@@ -100,7 +100,8 @@ def _default_camera(level) -> tuple[np.ndarray, np.ndarray]:
 def render_view(level, out_path: str, camera=None, target=None,
                 width: int = 640, height: int = 360, fov: float = 65.0,
                 assets=None, step: float = 24.0, max_dist: float = 3600.0,
-                material_sampler=None, bounds=None, object_colors=None, coverage_callback=None) -> dict:
+                material_sampler=None, bounds=None, object_colors=None, coverage_callback=None,
+                mesh_options=None) -> dict:
     terrain = level.terrain
     if terrain is None:
         raise ValueError("Bu haritada Landscape heightmap yok; 3D view uretilemiyor.")
@@ -220,7 +221,16 @@ def render_view(level, out_path: str, camera=None, target=None,
     horizon_col = np.array([0.70, 0.82, 0.92], np.float32)[None, :]
     rgb = rgb * (1 - fog) + horizon_col * fog
 
-    img = Image.fromarray((np.clip(rgb, 0, 1).reshape(height, width, 3) * 255).astype(np.uint8), "RGB")
+    canvas = (np.clip(rgb, 0, 1).reshape(height, width, 3) * 255).astype(np.uint8)
+    mesh_ids = set()
+    mesh_stats = {}
+    mesh_depth = None
+    if mesh_options is not None:
+        from .meshrender import render_scene
+        mesh_ids, mesh_depth, mesh_stats = render_scene(canvas, dist_img, dflat, cam, f, r, u, fov,
+                                                         level.objects + level.trees, object_colors=object_colors,
+                                                         **mesh_options)
+    img = Image.fromarray(canvas, "RGB")
     draw = ImageDraw.Draw(img, "RGBA")
     focal = (height / 2.0) / tanf
 
@@ -235,6 +245,8 @@ def render_view(level, out_path: str, camera=None, target=None,
 
     items = []
     for o in level.objects:
+        if id(o) in mesh_ids:
+            continue
         info = assets.get(o.guid) if assets is not None else None
         typ = info.get("type") if info else None
         w_world, h_world = TYPE_SIZE.get(typ or "", (5.0, 6.0))
@@ -249,6 +261,8 @@ def render_view(level, out_path: str, camera=None, target=None,
             color_obj = (*(object_colors or {}).get(o.guid, {}).get("color", fallback_color(o.guid)), 235)
         items.append((o.pos[1], o.pos, w_world, h_world, color_obj, None))
     for t_ in level.trees:
+        if id(t_) in mesh_ids:
+            continue
         tree_color = (*(object_colors or {}).get(t_.guid, {}).get("color", (34, 104, 52)), 225)
         items.append((t_.pos[1], t_.pos, 4.0 * max(abs(t_.scale[0]), abs(t_.scale[2])),
                       8.0 * abs(t_.scale[1]), tree_color, t_.rot))
@@ -269,6 +283,8 @@ def render_view(level, out_path: str, camera=None, target=None,
             continue
         half = max(1.0, (w_world / depth) * focal * 0.5)
         top = max(1.0, (h_world / depth) * focal)
+        # Restore pixels hidden by terrain or a nearer mesh after drawing the proxy.
+        before_proxy = img.copy() if mesh_depth is not None else None
         if tree_rot is not None and material_sampler is not None:
             rx, ry, rz = (math.radians(v) for v in tree_rot)
             axis = np.array([math.sin(ry) * math.sin(rx) - math.cos(ry) * math.sin(rz) * math.cos(rx),
@@ -281,6 +297,15 @@ def render_view(level, out_path: str, camera=None, target=None,
             draw.polygon([(tx, ty), (bx - half, by), (bx + half, by)], fill=color)
         else:
             draw.rectangle([sx - half, sy - top, sx + half, sy], fill=color)
+        if mesh_depth is not None:
+            after = np.asarray(img).copy()
+            before = np.asarray(before_proxy)
+            changed = np.any(after != before, axis=2)
+            hidden = changed & (mesh_depth <= depth)
+            after[hidden] = before[hidden]
+            mesh_depth[changed & ~hidden] = depth
+            img = Image.fromarray(after, "RGB")
+            draw = ImageDraw.Draw(img, "RGBA")
         visible += 1
 
     for s in level.spawns:
@@ -303,6 +328,8 @@ def render_view(level, out_path: str, camera=None, target=None,
 
     os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
     img.save(out_path, quality=92)
+    if mesh_options is not None:
+        mesh_stats["proxy_objects"] = visible
     return {"path": os.path.abspath(out_path), "width": width, "height": height,
             "camera": [round(float(v), 1) for v in cam], "target": [round(float(v), 1) for v in tgt],
-            "visible_objects": visible, "objects": len(level.objects), "trees": len(level.trees)}
+            "visible_objects": visible, "objects": len(level.objects), "trees": len(level.trees), **mesh_stats}

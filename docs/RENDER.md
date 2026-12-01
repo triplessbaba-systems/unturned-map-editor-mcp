@@ -1,5 +1,7 @@
 # Material-colour preview
 
+For optional prefab mesh previews, cache setup and depth-buffer limits, see [MESH.md](MESH.md).
+
 Install the optional `bounds` extra and build local caches once from the game installation:
 
 ```bash
@@ -19,8 +21,8 @@ Splat weights blend material averages for `top` (`texture_mode=average`), while
 `texture_fallbacks` counts affected GUIDs. Terrain shading, water, sky and fog are
 applied. Objects use prefab-bound-sized screen proxies; trees use trunk and crown
 proxies. Presets are `top`, `street` (road origin, 1.7 m above ground), and `hill`
-(120 m above ground). This is not the game renderer: true mesh,
-object rotation and full occlusion are not represented; tree rotation affects crown orientation.
+(120 m above ground). The default uses proxies; `mesh=True` enables cached prefab
+meshes. Proxies do not reproduce full geometry or exact occlusion.
 
 `native=True` renders at the requested dimensions; otherwise output above 800×450
 is upscaled. Results report `native_width`, `native_height`, `upscaled`, and
