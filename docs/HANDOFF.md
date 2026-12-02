@@ -80,7 +80,7 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `ea3756b` + local `0.22.0` zoning
+- Son commit: `a156572` (zoning commit)
 - Sürüm: `0.22.0`
 - MCP: **66 araç**, test: **109 geçti + 1 atlandı** (U3DS ile 110), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
