@@ -21,6 +21,7 @@ from .prefabs import build_bounds as build_prefab_bounds
 from .render import render_map
 from .synthetic import build_map
 from .terrain_gen import generate as generate_terrain
+from .thumbnails import make_thumbnail
 from .town import apply_town, plan_town
 from .view3d import render_view as render_3d
 from .workshop import package_map
@@ -79,6 +80,14 @@ def cmd_roundtrip(args) -> None:
 
 def cmd_search(args) -> None:
     _print({"results": _assets().search(args.query, limit=args.limit)})
+
+
+def cmd_thumbnail(args) -> None:
+    idx = _assets()
+    info = idx.get(args.guid)
+    path = make_thumbnail(args.guid, args.size, (info or {}).get("name"),
+                          paths.find_unturned())
+    _print({"guid": args.guid, "name": (info or {}).get("name"), "path": path})
 
 
 def cmd_fork(args) -> None:
@@ -575,6 +584,7 @@ def build_parser() -> argparse.ArgumentParser:
          overwrite={"action": "store_true"})
     _cmd(sub, "roundtrip", cmd_roundtrip, "map")
     _cmd(sub, "search", cmd_search, "query", limit={"type": int, "default": 10})
+    _cmd(sub, "thumbnail", cmd_thumbnail, "guid", size={"type": int, "default": 128})
     _cmd(sub, "fork", cmd_fork, "source", "dest")
     _cmd(
         sub, "place", cmd_place, "map",

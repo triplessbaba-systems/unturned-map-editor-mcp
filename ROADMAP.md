@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.23.0 — usable editor core, U3DS verified, terrain/foliage/zoning/workshop.**
+Status: **v0.24.0 — usable editor core, U3DS verified, terrain/foliage/zoning/workshop/thumbnails.**
 
 ## Done
 
@@ -35,6 +35,7 @@ Status: **v0.23.0 — usable editor core, U3DS verified, terrain/foliage/zoning/
 | Terrain synthesis | island/hills/mountains/flat + biome splat, U3DS loaded |
 | Zoning | commercial core, residential ring, industrial/military outer |
 | Workshop package | copy, Preview.png, package.json, asset dependencies |
+| Asset thumbnail | first material texture via UnityPy, cached, fallback tile |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
 | MCP server | 66 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
@@ -45,9 +46,9 @@ Status: **v0.23.0 — usable editor core, U3DS verified, terrain/foliage/zoning/
 
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
-1. **Asset thumbnails** — choose GUIDs by image.
+1. **Volumes/lighting/weather** — safezone, arena, water, fog, day cycle.
 2. **Real bot path test** — U3DS plugin/client walk.
-3. **Volumes/lighting/weather** — safezone, arena, water, fog, day cycle.
+3. **Map size conversion** — Small/Medium/Large.
 4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later

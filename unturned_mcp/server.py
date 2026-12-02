@@ -36,6 +36,7 @@ from .roadgraph import reach as road_reach
 from .terrain_gen import generate as generate_terrain
 from .textured import compare_views as compare_textured_views
 from .textured import render_textured as render_textured_image
+from .thumbnails import make_thumbnail
 from .town import apply_town as apply_town_plan
 from .town import plan_town as make_town_plan
 from .view3d import render_view as render_3d
@@ -208,6 +209,14 @@ def object_search(query: str, limit: int = 10, category: str = "") -> dict:
         idx.build()
     hits = idx.search(query, limit=limit, category=category or None)
     return {"query": query, "count": len(hits), "results": hits}
+
+
+@server.tool()
+def asset_thumbnail(guid: str, size: int = 128) -> Image:
+    """GUID icin materyal dokusundan thumbnail uretir; yoksa renkli fallback."""
+    info = _assets().get(guid)
+    path = make_thumbnail(guid, size, (info or {}).get("name"), paths.find_unturned())
+    return Image(path=path)
 
 
 @server.tool()

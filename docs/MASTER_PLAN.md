@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.23.0` · 67 MCP aracı. Workshop paketi için [WORKSHOP.md](WORKSHOP.md).
+> Bugünkü sürüm: `0.24.0` · 68 MCP aracı. Thumbnail için [THUMBNAILS.md](THUMBNAILS.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -86,7 +86,7 @@ harita boyutu, workshop paketleme, gerçek bot, asset thumbnail.
 | Dokulu render | ✅ (materyal, mesh, alpha) | P0 |
 | Headless oyun testi | ✅ (yükleme; bot açık) | P1 |
 | Workshop paketleme | ✅ (klasör + preview + deps) | P2 |
-| Asset thumbnail | ❌ | P2 |
+| Asset thumbnail | ✅ (materyal dokusu + fallback) | P2 |
 | Performans bütçesi | ❌ | P1 |
 | Görsel eleştiri / rubric | ❌ | P1 |
 
@@ -466,9 +466,9 @@ düzeltildi. Bot yolu açık.
 
 Sıradaki iş:
 
-1. **Asset thumbnail** — GUID'i görüntüyle seçme.
+1. **Hacimler/ışık/hava** — SafeZone, arena, su, sis, gün döngüsü.
 2. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
-3. **Hacimler/ışık/hava** — SafeZone, arena, su, sis, gün döngüsü.
+3. **Harita boyutu** — Small/Medium/Large dönüşümü.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus
 artık bu değişiklikleri güvenle denemeyi sağlıyor.

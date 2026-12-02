@@ -21,7 +21,7 @@ Mesh statistics include RGBA textures, discarded cutout pixels and transparent t
 
 Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model ham bayt görmez; araçlar semantik çalışır.
 
-## Araçlar (67)
+## Araçlar (68)
 
 **Harita**
 
@@ -39,6 +39,7 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | Araç | İş |
 |---|---|
 | `object_search` | İsimle asset arar ("fence", "house", "bridge") |
+| `asset_thumbnail` | GUID materyal dokusundan thumbnail; MCP image content |
 | `object_place` | GUID + noktalarla yerleştirir, zemine oturtur |
 | `object_move` / `object_delete` / `object_query` | Taşı / sil / sorgula |
 | `object_snap_ground` | Pivot profiline göre zemine oturtur |
@@ -297,7 +298,7 @@ vanilla yolları da 20+ ayrı parçadır. Yeni haritada kasaba yolları birleşm
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 111 test (87 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 112 test (88 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
@@ -308,7 +309,7 @@ python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi
 Son çalıştırma:
 
 ```
-tools: 67
+tools: 68
 fork: 4329 obje, Medium
 placed: [4777, 4778, 4779, 4780, 4781]
 trees: 3 -> 1697 Pine #1

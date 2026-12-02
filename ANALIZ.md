@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 67 araçlı bir MCP sunucusu, 111 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 68 araçlı bir MCP sunucusu, 112 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -402,6 +402,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 67 araçlı bir MCP sunu
 **Bölgeleme:** `town_plan(zoning=True)` merkezde ticari, halkada konut, dişta sanayi/askeri bina secer; `map_design` varsayilan acik. Plan `stats.zones` ve obje `zone` alani tasiyor.
 
 **Workshop paketi:** `package_map` haritayi klasore kopyaliyor, 512x512 Preview.png, package.json ve obje/agac bagimlilik raporu uretiyor. Varsayilan hedef out/workshop/<name>; Steam upload kapsam disi.
+
+**Asset thumbnail:** `asset_thumbnail(guid)` ilk MeshRenderer materyalinin `_MainTex` dokusunu UnityPy ile cikarip MCP image olarak donduruyor; bulunamazsa deterministik renkli karo. Sonuclar out/thumbnails altinda cache'leniyor.
 
 Yol haritası durumu: Faz 0 tamam; Faz 1 tamam; Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); dokulu/mesh render, U3DS yükleme ve Foliage okuma/yazma çalışıyor. Kalan: gerçek bot, terrain sentezi, Foliage render. Detaylar `MCP.md` içinde.
 

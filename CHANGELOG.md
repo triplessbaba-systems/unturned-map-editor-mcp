@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0
+
+- `asset_thumbnail(guid, size=128)` extracts the first prefab material texture
+  through UnityPy, caches it under `out/thumbnails/`, and falls back to a
+  deterministic tile when the asset is unavailable.
+- MCP image-content tool and CLI `thumbnail`.
+- 112 tests passing, 1 skipped without U3DS (113 with the server).
+
 ## 0.23.0
 
 - `package_map` copies a map into a workshop-ready folder, writes

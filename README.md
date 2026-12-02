@@ -14,6 +14,7 @@ Foliage read/write is described in [docs/FOLIAGE.md](docs/FOLIAGE.md); pass
 Seeded terrain synthesis is described in [docs/TERRAIN.md](docs/TERRAIN.md).
 Town zoning (commercial/residential/industrial) is in [docs/ZONING.md](docs/ZONING.md).
 Workshop packaging is in [docs/WORKSHOP.md](docs/WORKSHOP.md).
+Asset thumbnails are in [docs/THUMBNAILS.md](docs/THUMBNAILS.md).
 Street and hill previews sample cached texture pixels; `native=True` requests full resolution.
 
 **Read, edit, validate and preview Unturned level files — through MCP or a CLI.**
@@ -21,8 +22,8 @@ Street and hill previews sample cached texture pixels; `native=True` requests fu
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
-![MCP](https://img.shields.io/badge/MCP-67%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-111%20passing%20%2B1%20skipped-brightgreen)
+![MCP](https://img.shields.io/badge/MCP-68%20tools-6f42c1)
+![Tests](https://img.shields.io/badge/tests-112%20passing%20%2B1%20skipped-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -185,7 +186,8 @@ save_map()
 | Terrain synthesis | island seed 123, 16 tiles, U3DS load 0 errors, 95.8 s |
 | Zoning | commercial/residential/industrial plan, distinct GUIDs |
 | Workshop package | copy + 512×512 Preview.png + package.json + deps |
-| Tests | 111 passing +1 skipped (87 hermetic, 24 integration) |
+| Asset thumbnail | material texture or fallback tile, cached, MCP image |
+| Tests | 112 passing +1 skipped (88 hermetic, 24 integration) |
 
 ## Docs
 
