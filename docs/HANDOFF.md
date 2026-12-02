@@ -1,5 +1,11 @@
 # Handoff — 2026-12-02
 
+## 0.23.0 workshop package
+
+`package_map` copies a map, writes a 512×512 `Preview.png`, `package.json` and
+an object/tree dependency report. MCP `package_map` and CLI `package` target
+`out/workshop/<name>` by default. See [WORKSHOP.md](WORKSHOP.md).
+
 ## 0.22.0 town zoning
 
 Town plans assign commercial core, residential ring and industrial/military
@@ -80,9 +86,9 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `a156572` (zoning commit)
-- Sürüm: `0.22.0`
-- MCP: **66 araç**, test: **109 geçti + 1 atlandı** (U3DS ile 110), CI: **yeşil** (3.11 + 3.12)
+- Son commit: `a156572` + local `0.23.0` workshop
+- Sürüm: `0.23.0`
+- MCP: **67 araç**, test: **111 geçti + 1 atlandı** (U3DS ile 112), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -145,9 +151,10 @@ sonrası otomatik junction prop'u.
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Workshop paketleme.** Bağımlılık ve preview ile paket.
-2. **Asset thumbnail.** GUID'i görüntüyle seçme.
-3. **Gerçek bot yolu testi.** U3DS plugin/client ile yürüme.
+1. **Asset thumbnail.** GUID'i görüntüyle seçme.
+2. **Gerçek bot yolu testi.** U3DS plugin/client ile yürüme.
+3. **Kavşak görseli.** Spline kesişmelerine intersection mesh/decal.
+4. **Hacimler/ışık/hava.** SafeZone, arena, su, sis, gün döngüsü.
 4. **Kavşak görseli.** Spline kesişmelerine intersection mesh/decal.
 
 Bilinen sınır: 79 asset için bounds yok; çoğu oyun dosyasında prefabı olmayan

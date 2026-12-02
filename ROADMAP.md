@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.22.0 — usable editor core, U3DS verified, terrain/foliage/zoning.**
+Status: **v0.23.0 — usable editor core, U3DS verified, terrain/foliage/zoning/workshop.**
 
 ## Done
 
@@ -34,6 +34,7 @@ Status: **v0.22.0 — usable editor core, U3DS verified, terrain/foliage/zoning.
 | Foliage preview | depth-culled billboard tufts in street/hill renders |
 | Terrain synthesis | island/hills/mountains/flat + biome splat, U3DS loaded |
 | Zoning | commercial core, residential ring, industrial/military outer |
+| Workshop package | copy, Preview.png, package.json, asset dependencies |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
 | MCP server | 66 tools over stdio |
 | Synthetic maps | generated without the game, used by CI |
@@ -44,9 +45,9 @@ Status: **v0.22.0 — usable editor core, U3DS verified, terrain/foliage/zoning.
 
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
-1. **Workshop packaging** — dependency and preview package.
-2. **Asset thumbnails** — choose GUIDs by image.
-3. **Real bot path test** — U3DS plugin/client walk.
+1. **Asset thumbnails** — choose GUIDs by image.
+2. **Real bot path test** — U3DS plugin/client walk.
+3. **Volumes/lighting/weather** — safezone, arena, water, fog, day cycle.
 4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later

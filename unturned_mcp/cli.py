@@ -23,6 +23,7 @@ from .synthetic import build_map
 from .terrain_gen import generate as generate_terrain
 from .town import apply_town, plan_town
 from .view3d import render_view as render_3d
+from .workshop import package_map
 
 
 def _print(obj) -> None:
@@ -55,6 +56,12 @@ def _bounds() -> dict:
 def cmd_summary(args) -> None:
     m = LevelMap.open(paths.resolve_map(args.map))
     _print(m.summary(_assets() if args.assets else None))
+
+
+def cmd_package(args) -> None:
+    m = LevelMap.open(paths.resolve_map(args.map))
+    _print(package_map(m, args.name, args.dest or None, assets=_assets(),
+                       preview=not args.no_preview, overwrite=args.overwrite))
 
 
 def cmd_roundtrip(args) -> None:
@@ -563,6 +570,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_path_test)
 
     _cmd(sub, "summary", cmd_summary, "map", assets={"action": "store_true"})
+    _cmd(sub, "package", cmd_package, "map", "name",
+         dest={"default": ""}, no_preview={"action": "store_true"},
+         overwrite={"action": "store_true"})
     _cmd(sub, "roundtrip", cmd_roundtrip, "map")
     _cmd(sub, "search", cmd_search, "query", limit={"type": int, "default": 10})
     _cmd(sub, "fork", cmd_fork, "source", "dest")

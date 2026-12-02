@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0
+
+- `package_map` copies a map into a workshop-ready folder, writes
+  `Preview.png` and `package.json`, and reports object/tree asset dependencies.
+- MCP `package_map` and CLI `package`; destination defaults to
+  `out/workshop/<name>`, explicit destination allowed.
+- 111 tests passing, 1 skipped without U3DS (112 with the server).
+
 ## 0.22.0
 
 - Town zoning: commercial core, residential ring, industrial or military outer

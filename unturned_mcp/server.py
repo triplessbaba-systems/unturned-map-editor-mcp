@@ -39,6 +39,7 @@ from .textured import render_textured as render_textured_image
 from .town import apply_town as apply_town_plan
 from .town import plan_town as make_town_plan
 from .view3d import render_view as render_3d
+from .workshop import package_map as package_map_folder
 
 server = MCPServer(
     "unturned-map-editor",
@@ -190,6 +191,13 @@ def map_create(template: str, dest: str, spawn: list[float] | None = None,
 def map_summary() -> dict:
     """Acik haritanin ozeti: boyut, obje sayisi, sinirlar, deniz seviyesi, en sik objeler."""
     return _map().summary(_assets())
+
+
+@server.tool()
+def package_map(name: str, dest: str = "", preview: bool = True,
+                overwrite: bool = False) -> dict:
+    """Haritayi workshop klasorune kopyalar; Preview.png ve package.json uretir."""
+    return package_map_folder(_map(), name, dest or None, _assets(), preview, overwrite)
 
 
 @server.tool()

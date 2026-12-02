@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.22.0` · 66 MCP aracı. Bölgeleme için [ZONING.md](ZONING.md).
+> Bugünkü sürüm: `0.23.0` · 67 MCP aracı. Workshop paketi için [WORKSHOP.md](WORKSHOP.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -85,7 +85,7 @@ harita boyutu, workshop paketleme, gerçek bot, asset thumbnail.
 | Harita boyutu / Level.dat | ❌ | P2 |
 | Dokulu render | ✅ (materyal, mesh, alpha) | P0 |
 | Headless oyun testi | ✅ (yükleme; bot açık) | P1 |
-| Workshop paketleme | ❌ | P2 |
+| Workshop paketleme | ✅ (klasör + preview + deps) | P2 |
 | Asset thumbnail | ❌ | P2 |
 | Performans bütçesi | ❌ | P1 |
 | Görsel eleştiri / rubric | ❌ | P1 |
@@ -332,7 +332,11 @@ varıyor; navmesh'siz alanda "stuck" raporu.
 
 ---
 
-### P2-1 — Yayın paketi
+### P2-1 - Yayın paketi
+
+**Durum (0.23.0).** `package_map` klasörü kopyalıyor, 512×512 `Preview.png`,
+`package.json` ve obje/ağaç bağımlılık raporu yazıyor. Steam upload, VDF ve
+preview formatı henüz yok.
 
 **Neden.** Harita bitince Workshop'a yüklemek ayrı bir iş.
 
@@ -462,9 +466,9 @@ düzeltildi. Bot yolu açık.
 
 Sıradaki iş:
 
-1. **Workshop paketleme** — bağımlılık ve preview ile paket.
-2. **Asset thumbnail** — GUID'i görüntüyle seçme.
-3. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
+1. **Asset thumbnail** — GUID'i görüntüyle seçme.
+2. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
+3. **Hacimler/ışık/hava** — SafeZone, arena, su, sis, gün döngüsü.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus
 artık bu değişiklikleri güvenle denemeyi sağlıyor.
