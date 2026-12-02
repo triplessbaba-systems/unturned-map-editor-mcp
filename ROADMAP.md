@@ -2,7 +2,7 @@
 
 Full capability plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
 
-Status: **v0.20.0 — usable editor core, U3DS verified, terrain + foliage editable.**
+Status: **v0.21.0 — usable editor core, U3DS verified, terrain + foliage + previews.**
 
 ## Done
 
@@ -31,6 +31,7 @@ Status: **v0.20.0 — usable editor core, U3DS verified, terrain + foliage edita
 | Mesh render | prefab OBJ cache, shared depth buffer, cutout/transparency |
 | Headless U3DS | generated map loaded with 0 errors in 52.8 s |
 | Foliage | V1/V2 read/write, scatter/clear, PEI 667k instances |
+| Foliage preview | depth-culled billboard tufts in street/hill renders |
 | Terrain synthesis | island/hills/mountains/flat + biome splat, U3DS loaded |
 | Validation | region, duplicate IDs, missing assets, spawns, pivot deviation |
 | MCP server | 66 tools over stdio |
@@ -42,9 +43,9 @@ Status: **v0.20.0 — usable editor core, U3DS verified, terrain + foliage edita
 
 Detailed continuation notes: [docs/HANDOFF.md](docs/HANDOFF.md).
 
-1. **Foliage render** — draw ground vegetation in previews.
-2. **Zoning** — residential/commercial/industrial parcels.
-3. **Real bot path test** — U3DS plugin/client walk.
+1. **Zoning** — residential/commercial/industrial parcels.
+2. **Real bot path test** — U3DS plugin/client walk.
+3. **Road junction art** — intersection meshes or decals where splines cross.
 4. **Docs site** — publish `docs/FORMAT.md` with per-version byte tables.
 
 ## Later

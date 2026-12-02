@@ -101,7 +101,7 @@ def render_view(level, out_path: str, camera=None, target=None,
                 width: int = 640, height: int = 360, fov: float = 65.0,
                 assets=None, step: float = 24.0, max_dist: float = 3600.0,
                 material_sampler=None, bounds=None, object_colors=None, coverage_callback=None,
-                mesh_options=None) -> dict:
+                mesh_options=None, foliage_options=None) -> dict:
     terrain = level.terrain
     if terrain is None:
         raise ValueError("Bu haritada Landscape heightmap yok; 3D view uretilemiyor.")
@@ -222,6 +222,11 @@ def render_view(level, out_path: str, camera=None, target=None,
     rgb = rgb * (1 - fog) + horizon_col * fog
 
     canvas = (np.clip(rgb, 0, 1).reshape(height, width, 3) * 255).astype(np.uint8)
+    foliage_stats = {}
+    if foliage_options is not None:
+        from .foliage_render import draw_foliage
+        foliage_stats = draw_foliage(canvas, dist_img, dflat, cam, f, r, u, fov,
+                                     level, **foliage_options)
     mesh_stats = {}
     if mesh_options is not None:
         from .meshrender import render_scene
@@ -316,4 +321,5 @@ def render_view(level, out_path: str, camera=None, target=None,
         visible = mesh_stats["mesh_objects"] + mesh_stats["proxy_objects"]
     return {"path": os.path.abspath(out_path), "width": width, "height": height,
             "camera": [round(float(v), 1) for v in cam], "target": [round(float(v), 1) for v in tgt],
-            "visible_objects": visible, "objects": len(level.objects), "trees": len(level.trees), **mesh_stats}
+            "visible_objects": visible, "objects": len(level.objects), "trees": len(level.trees),
+            **foliage_stats, **mesh_stats}

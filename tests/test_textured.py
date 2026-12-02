@@ -5,9 +5,25 @@ import pytest
 from PIL import Image
 
 from unturned_mcp import paths
+from unturned_mcp.foliage import scatter as scatter_foliage
 from unturned_mcp.level import LevelMap
 from unturned_mcp.synthetic import build_map
 from unturned_mcp.textured import fallback_color, material_coverage, render_textured, sample_materials
+
+
+def test_synthetic_foliage_overlay(tmp_path):
+    build_map(str(tmp_path / "map"))
+    level = LevelMap.open(tmp_path / "map")
+    scatter_foliage(level, "ab" * 16, rect=[1050, 1050, 1300, 1300],
+                    density=20, seed=3, max_instances=200)
+    with_foliage = tmp_path / "foliage.png"
+    without = tmp_path / "plain.png"
+    result = render_textured(level, str(with_foliage), "street", 160, 120,
+                             foliage=True, foliage_distance=300)
+    render_textured(level, str(without), "street", 160, 120, foliage=False)
+    assert result["foliage_requested"]
+    assert result["foliage_instances"] > 0
+    assert with_foliage.read_bytes() != without.read_bytes()
 
 
 def test_textured_cameras_and_paint(tmp_path):

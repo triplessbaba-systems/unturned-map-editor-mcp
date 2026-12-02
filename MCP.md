@@ -85,7 +85,7 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `pivot_profile_build` | Resmi haritalardan GUID başına pivot istatistiği |
 | `render_preview` | Top-down PNG |
 | `render_view` | Perspektif 3D PNG (heightmap + obje/agac proksileri) |
-| `render_textured` | Materyal/doku, mesh, alpha ve kamera presetleri |
+| `render_textured` | Materyal/doku, mesh, alpha, foliage ve kamera presetleri |
 | `look_textured` | Dokulu render'i MCP image content olarak dondurur |
 | `compare_views` | Iki goruntuyu yan yana karsilastirir |
 | `look_at_map` | Ayni goruntuyu **image content** olarak dondurur; ajan pikseli gorur |
@@ -296,7 +296,7 @@ vanilla yolları da 20+ ayrı parçadır. Yeni haritada kasaba yolları birleşm
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 107 test (83 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 108 test (84 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi

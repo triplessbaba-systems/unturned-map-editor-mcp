@@ -9,7 +9,8 @@ Material-colour previews and local cache setup are described in [docs/RENDER.md]
 Optional prefab mesh previews and their limits are described in [docs/MESH.md](docs/MESH.md).
 Mesh-enabled previews use depth-buffered 3D box and tree fallbacks.
 Mesh textures support alpha cutout and sorted transparency; rebuild the local mesh cache for RGBA.
-Foliage read/write is described in [docs/FOLIAGE.md](docs/FOLIAGE.md).
+Foliage read/write is described in [docs/FOLIAGE.md](docs/FOLIAGE.md); pass
+`foliage=True` to `render_textured` for a billboard preview.
 Seeded terrain synthesis is described in [docs/TERRAIN.md](docs/TERRAIN.md).
 Street and hill previews sample cached texture pixels; `native=True` requests full resolution.
 
@@ -19,7 +20,7 @@ Street and hill previews sample cached texture pixels; `native=True` requests fu
 [![CI](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/triplessbaba-systems/unturned-map-editor-mcp/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
 ![MCP](https://img.shields.io/badge/MCP-66%20tools-6f42c1)
-![Tests](https://img.shields.io/badge/tests-107%20passing%20%2B1%20skipped-brightgreen)
+![Tests](https://img.shields.io/badge/tests-108%20passing%20%2B1%20skipped-brightgreen)
 
 ![A procedurally generated island rendered from its heightmap](docs/images/synthetic.png)
 
@@ -178,8 +179,9 @@ save_map()
 | 3D preview | synthetic render, 320×180 test, 20+ colours |
 | Headless U3DS | generated UME_AI map loaded, 0 errors, 52.8 s (first real run) |
 | Foliage | PEI 4,096 tiles, 667,254 instances, 7 assets; modified map loaded in U3DS |
+| Foliage preview | street 400×225, 3,062 tufts, depth-culled |
 | Terrain synthesis | island seed 123, 16 tiles, U3DS load 0 errors, 95.8 s |
-| Tests | 107 passing +1 skipped (83 hermetic, 24 integration) |
+| Tests | 108 passing +1 skipped (84 hermetic, 24 integration) |
 
 ## Docs
 

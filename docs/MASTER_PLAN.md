@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.20.0` · 66 MCP aracı. Terrain sentezi için [TERRAIN.md](TERRAIN.md).
+> Bugünkü sürüm: `0.21.0` · 66 MCP aracı. Foliage önizlemesi için [FOLIAGE.md](FOLIAGE.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -79,7 +79,7 @@ dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 | Yol grafiği / kavşak | ✅ (analiz + A*) | kavşak görseli P1 |
 | Bölgeleme + parsel grameri | 🟡 | P1 |
 | POI / loot / spawn tabloları | ❌ | P1 |
-| Foliage okuma/yazma | ✅ (info/scatter/clear) | P1 |
+| Foliage okuma/yazma | ✅ (info/scatter/clear/preview) | P1 |
 | Hacimler (safezone, arena, su) | ❌ | P1 |
 | Işık / sis / hava | ❌ | P1 |
 | Batching / culling | ❌ | P1 |
@@ -241,9 +241,10 @@ hizalanır.
 
 ### P1-4 — Foliage
 
-**Durum (0.19.0).** V1/V2 okuma/yazma, 64 m karo, asset tablosu, transform ve
-flag'ler; `foliage_info`, `foliage_scatter`, `foliage_clear`. PEI: 4.096 karo,
-667.254 instance, 7 asset. Henüz render, biyom/mesafe maskesi ve LOD yok.
+**Durum (0.21.0).** V1/V2 okuma/yazma, 32 m karo, asset tablosu, interleaved
+transform+flag; `foliage_info`, `foliage_scatter`, `foliage_clear` ve
+`render_textured(foliage=True)` billboard önizlemesi. PEI: 4.096 karo, 667.254
+instance, 7 asset. Henüz biyom/mesafe maskesi ve tam mesh/LOD yok.
 
 **Neden.** 43 MB `Foliage.blob` haritanın görsel yoğunluğunun yarısı. Şu an
 sadece dosya olarak duruyor.
@@ -458,9 +459,9 @@ düzeltildi. Bot yolu açık.
 
 Sıradaki iş:
 
-1. **Foliage render** — zemin bitki örtüsünü önizlemeye çiz.
-2. **Bölgeleme** — konut/ticaret/sanayi parselleri.
-3. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
+1. **Bölgeleme** — konut/ticaret/sanayi parselleri.
+2. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
+3. **Kavşak görseli** — intersection mesh/decal.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus
 artık bu değişiklikleri güvenle denemeyi sağlıyor.

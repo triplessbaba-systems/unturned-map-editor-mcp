@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0
+
+- Foliage preview overlay: `render_textured(..., foliage=True)` draws nearby
+  instances as depth-culled billboard tufts before meshes.
+- Correct Foliage format edge cases: 32 m tiles and 65-byte interleaved
+  matrix+flag records. PEI round-trip and a modified 30-instance map load in
+  real U3DS with 0 errors.
+- 108 tests passing, 1 skipped without U3DS (109 with the server).
+
 ## 0.20.1
 
 - Persist command-bus summaries to `<map>/.ume/history.jsonl`: commit,

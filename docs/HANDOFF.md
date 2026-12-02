@@ -1,4 +1,11 @@
-# Handoff — 2026-12-01
+# Handoff — 2026-12-02
+
+## 0.21.0 foliage preview
+
+`render_textured(..., foliage=True)` draws nearby foliage as depth-culled
+billboards before meshes. Foliage format fixes: 32 m tiles and interleaved
+65-byte matrix+flag records. PEI round-trip and a modified 30-instance map
+loaded in real U3DS with 0 errors. See [FOLIAGE.md](FOLIAGE.md).
 
 ## 0.20.1 command log
 
@@ -67,9 +74,9 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `c1b23d6` (terrain + foliage + command log)
-- Sürüm: `0.20.1`
-- MCP: **66 araç**, test: **107 geçti + 1 atlandı** (U3DS ile 108), CI: **yeşil** (3.11 + 3.12)
+- Son commit: `c1b23d6` + local `0.21.0` foliage preview
+- Sürüm: `0.21.0`
+- MCP: **66 araç**, test: **108 geçti + 1 atlandı** (U3DS ile 109), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -132,11 +139,10 @@ sonrası otomatik junction prop'u.
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Foliage render.** Zemin bitki örtüsünü önizlemeye çiz; şu an veri var, görsel yok.
-2. **Bölgeleme/yerleşim grameri.** Konut/ticaret/sanayi parselleri.
-3. **Gerçek bot yolu testi.** Simülasyondan ayrı olarak U3DS plugin/client ile yürüme.
-4. **Komut günlüğü.** Diff özetlerini `.ume/history.jsonl` gibi bir dosyaya
-   yaz; oturumlar arası denetim.
+1. **Bölgeleme/yerleşim grameri.** Konut/ticaret/sanayi parselleri.
+2. **Gerçek bot yolu testi.** Simülasyondan ayrı olarak U3DS plugin/client ile yürüme.
+3. **Kavşak görseli.** Spline kesişmelerine intersection mesh/decal.
+4. **Workshop paketleme.** Bağımlılık ve preview ile paket.
 
 Bilinen sınır: 79 asset için bounds yok; çoğu oyun dosyasında prefabı olmayan
 görev notu/kar varyantı. 10 PEI objesi bu yüzden pivot profiline düşüyor.

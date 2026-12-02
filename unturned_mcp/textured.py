@@ -169,7 +169,8 @@ def material_coverage(terrain, x, z, material_colors=None):
 
 def render_textured(level, out_path, camera="top", width=800, height=450, assets=None, bounds=None,
                     material_colors=None, object_colors=None, native=False, material_textures=None,
-                    mesh=False, max_distance=250.0, max_triangles=500000):
+                    mesh=False, max_distance=250.0, max_triangles=500000,
+                    foliage=False, foliage_distance=140.0, foliage_max=30000):
     if camera not in ("top", "street", "hill"):
         raise ValueError("camera must be top, street or hill")
     started = time.perf_counter()
@@ -204,12 +205,18 @@ def render_textured(level, out_path, camera="top", width=800, height=450, assets
     coverage = []
     def collect(t, x, z):
         coverage.extend(material_coverage(t, x, z, material_colors))
+    foliage_options = None
+    if foliage and camera != "top":
+        from .foliage import load_foliage
+        foliage_options = {"data": load_foliage(level), "max_distance": foliage_distance,
+                           "max_instances": foliage_max}
     result = render_view(level, out_path, cam.tolist(), target.tolist(), rw, rh,
                          assets=assets, material_sampler=lambda t, x, z: sample_materials(
                              t, x, z, material_colors, material_textures if camera != "top" else None),
                          bounds=bounds, object_colors=object_colors, coverage_callback=collect,
                          mesh_options={"max_distance": max_distance, "max_triangles": max_triangles}
                          if mesh else None,
+                         foliage_options=foliage_options,
                          step=36.0 if camera == "top" else 24.0,
                          max_dist=3000.0 if camera == "top" else 3600.0)
     if (rw, rh) != (width, height):
@@ -224,6 +231,7 @@ def render_textured(level, out_path, camera="top", width=800, height=450, assets
                   object_colors_loaded=len(object_guids & object_colors.keys()),
                   object_colors_missing=len(object_guids - object_colors.keys()),
                   meshes_loaded=result.get("cached_meshes", 0), preset=camera,
+                  foliage_requested=foliage, foliage_distance=foliage_distance,
                   terrain_scale=1.0, texture_mode="average" if camera == "top" else "sample",
                   texture_fallbacks=len(materials - (material_textures or {}).keys()) if camera != "top" else 0,
                   material_coverage=coverage)

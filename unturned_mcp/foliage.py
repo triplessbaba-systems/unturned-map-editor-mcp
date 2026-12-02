@@ -18,7 +18,7 @@ import numpy as np
 
 from .guids import guid_from_raw, guid_to_raw
 
-TILE_M = 64.0
+TILE_M = 32.0
 VERSION = 2
 HEADER = struct.Struct("<ii")
 TILE_HEADER = struct.Struct("<iiq")
@@ -124,12 +124,11 @@ def read_foliage(raw: bytes) -> FoliageMap:
             matrix_count, p = _read_i32(raw, p)
             _check_count(matrix_count, len(raw) - p, 65, "matrix")
             if matrix_count:
-                matrices = np.frombuffer(raw, dtype="<f4", count=matrix_count * 16,
-                                         offset=p).reshape(matrix_count, 16).copy()
-                p += matrix_count * 64
-                flags = np.frombuffer(raw, dtype=np.uint8, count=matrix_count,
-                                       offset=p).copy()
-                p += matrix_count
+                block = np.frombuffer(raw, dtype=np.uint8, count=matrix_count * 65,
+                                      offset=p).reshape(matrix_count, 65)
+                matrices = block[:, :64].copy().view("<f4").reshape(matrix_count, 16)
+                flags = block[:, 64].copy()
+                p += matrix_count * 65
             else:
                 matrices = np.empty((0, 16), np.float32)
                 flags = np.empty((0,), np.uint8)
@@ -155,8 +154,11 @@ def write_foliage(data: FoliageMap) -> bytes:
         for group in tile.groups:
             body += struct.pack("<ii", index.get(group.guid, 0), group.count)
             if group.count:
-                body += np.asarray(group.matrices, dtype="<f4").tobytes()
-                body += np.asarray(group.flags, dtype=np.uint8).tobytes()
+                block = np.empty((group.count, 65), np.uint8)
+                block[:, :64] = np.asarray(group.matrices, dtype="<f4").view(np.uint8).reshape(
+                    group.count, 64)
+                block[:, 64] = np.asarray(group.flags, dtype=np.uint8).reshape(group.count)
+                body += block.tobytes()
     out = bytearray()
     out += struct.pack("<ii", VERSION, len(tiles))
     for tile, offset in zip(tiles, offsets, strict=True):

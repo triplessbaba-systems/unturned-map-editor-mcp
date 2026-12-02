@@ -18,7 +18,7 @@ Little-endian V2:
 | per group | i32 asset_index, i32 matrix_count |
 | per instance | 16 × f32 column-major matrix, u8 clear_when_baked |
 
-Tiles are 64 m; PEI coordinates span -2048..2048, so tile indices run -32..31.
+Tiles are 32 m; PEI coordinates span about -1024..1024, so tile indices run -32..31.
 V1 stored a 16-byte GUID per group instead of an asset index; reads support it,
 writes convert to V2. Matrices are Unity column-major; translation is at
 indices 12, 13, 14.
@@ -47,8 +47,15 @@ counts; re-serialized size is 43,521,858 bytes. The write path is not
 byte-identical because tiles are emitted in coordinate order.
 
 A real U3DS run loaded a copy of PEI with 30 scattered `PEI_Grass_00_Foliage`
-instances in 12 tiles: `success=true`, 0 errors, 156.7 s including the 1.7 GB
+instances in 23 tiles: `success=true`, 0 errors, 165.6 s including the 1.7 GB
 server copy and shutdown.
+
+## Preview overlay
+
+`render_textured(..., foliage=True, foliage_distance=140, foliage_max=30000)`
+draws nearby foliage as small billboard tufts after terrain and before meshes.
+Instances are culled by tile center and distance; terrain depth skips tufts
+behind hills. This is a preview aid, not a full instanced-mesh renderer.
 
 ## Limits
 

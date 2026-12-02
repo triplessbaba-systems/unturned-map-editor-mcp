@@ -571,19 +571,27 @@ def object_snap_ground(ids: list[int] | None = None, only_floating: bool = True)
 @server.tool()
 def render_textured(camera: str = "top", width: int = 800, height: int = 450,
                     out_path: str = "", native: bool = False, mesh: bool = False,
-                    max_distance: float = 250.0, max_triangles: int = 500000) -> dict:
+                    max_distance: float = 250.0, max_triangles: int = 500000,
+                    foliage: bool = False, foliage_distance: float = 140.0,
+                    foliage_max: int = 30000) -> dict:
     """Splat agirlikli perspektif onizleme uretir."""
     m = _map()
     out = out_path or os.path.join(os.getcwd(), "out", f"textured_{m.name}_{camera}.png")
     return render_textured_image(m, out, camera, width, height, _assets(), _bounds(), native=native,
-                                 mesh=mesh, max_distance=max_distance, max_triangles=max_triangles)
+                                 mesh=mesh, max_distance=max_distance, max_triangles=max_triangles,
+                                 foliage=foliage, foliage_distance=foliage_distance,
+                                 foliage_max=foliage_max)
 
 
 @server.tool()
 def look_textured(camera: str = "top", width: int = 800, height: int = 450, mesh: bool = False,
-                  max_distance: float = 250.0, max_triangles: int = 500000) -> Image:
+                  max_distance: float = 250.0, max_triangles: int = 500000,
+                  foliage: bool = False, foliage_distance: float = 140.0,
+                  foliage_max: int = 30000) -> Image:
     """Splat agirlikli onizlemeyi PNG olarak dondurur."""
-    result = render_textured(camera, width, height, mesh=mesh, max_distance=max_distance, max_triangles=max_triangles)
+    result = render_textured(camera, width, height, mesh=mesh, max_distance=max_distance,
+                             max_triangles=max_triangles, foliage=foliage,
+                             foliage_distance=foliage_distance, foliage_max=foliage_max)
     return Image(path=result["path"])
 
 
