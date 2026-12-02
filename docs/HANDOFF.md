@@ -1,5 +1,11 @@
 # Handoff — 2026-12-02
 
+## 0.22.0 town zoning
+
+Town plans assign commercial core, residential ring and industrial/military
+outer-ring buildings with distinct asset terms. `town_plan(..., zoning=True)`
+opts in and `map_design` enables it by default. See [ZONING.md](ZONING.md).
+
 ## 0.21.0 foliage preview
 
 `render_textured(..., foliage=True)` draws nearby foliage as depth-culled
@@ -74,9 +80,9 @@ See [RENDER.md](RENDER.md) for setup, measurements and limitations.
 ## Durum
 
 - Repo: `triplessbaba-systems/unturned-map-editor-mcp`
-- Son commit: `c1b23d6` + local `0.21.0` foliage preview
-- Sürüm: `0.21.0`
-- MCP: **66 araç**, test: **108 geçti + 1 atlandı** (U3DS ile 109), CI: **yeşil** (3.11 + 3.12)
+- Son commit: `ea3756b` + local `0.22.0` zoning
+- Sürüm: `0.22.0`
+- MCP: **66 araç**, test: **109 geçti + 1 atlandı** (U3DS ile 110), CI: **yeşil** (3.11 + 3.12)
 - `out/` ve oyun assetleri repoda yok.
 
 Çalışanlar: `Objects.dat` v9/v11/v12, `Trees.dat` v8, `Players.dat` v4,
@@ -139,10 +145,10 @@ sonrası otomatik junction prop'u.
 
 Tam plan: [docs/MASTER_PLAN.md](MASTER_PLAN.md).
 
-1. **Bölgeleme/yerleşim grameri.** Konut/ticaret/sanayi parselleri.
-2. **Gerçek bot yolu testi.** Simülasyondan ayrı olarak U3DS plugin/client ile yürüme.
-3. **Kavşak görseli.** Spline kesişmelerine intersection mesh/decal.
-4. **Workshop paketleme.** Bağımlılık ve preview ile paket.
+1. **Workshop paketleme.** Bağımlılık ve preview ile paket.
+2. **Asset thumbnail.** GUID'i görüntüyle seçme.
+3. **Gerçek bot yolu testi.** U3DS plugin/client ile yürüme.
+4. **Kavşak görseli.** Spline kesişmelerine intersection mesh/decal.
 
 Bilinen sınır: 79 asset için bounds yok; çoğu oyun dosyasında prefabı olmayan
 görev notu/kar varyantı. 10 PEI objesi bu yüzden pivot profiline düşüyor.

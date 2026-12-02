@@ -37,26 +37,36 @@ THEMES = {
     "civilian": {
         "house": ["House", "Cabin", "Home"],
         "shop": ["Store", "Shop", "Market", "Garage"],
+        "industry": ["Warehouse", "Factory", "Shed", "Garage"],
+        "military": ["Bunker", "Tower", "Barracks", "Military"],
         "lamp": ["Streetlight", "Street Light", "Lamp", "Light"],
     },
     "military": {
         "house": ["Barracks", "Bunker", "Tower", "Military", "House"],
         "shop": ["Warehouse", "Depot", "Military"],
+        "industry": ["Warehouse", "Depot", "Factory"],
+        "military": ["Barracks", "Bunker", "Tower", "Military"],
         "lamp": ["Floodlight", "Tower", "Streetlight"],
     },
     "industrial": {
         "house": ["Warehouse", "Factory", "Shed", "House"],
         "shop": ["Warehouse", "Factory", "Silo", "Tank"],
+        "industry": ["Warehouse", "Factory", "Silo", "Tank", "Depot"],
+        "military": ["Bunker", "Tower", "Military"],
         "lamp": ["Floodlight", "Streetlight", "Lamp"],
     },
     "rural": {
         "house": ["Barn", "Cabin", "Farm", "House"],
         "shop": ["Barn", "Silo", "Shed"],
+        "industry": ["Barn", "Silo", "Shed"],
+        "military": ["Bunker", "Tower"],
         "lamp": ["Streetlight", "Lamp"],
     },
     "mixed": {
         "house": ["House", "Cabin", "Barn", "Warehouse", "Barracks"],
         "shop": ["Store", "Shop", "Warehouse", "Market"],
+        "industry": ["Warehouse", "Factory", "Silo", "Depot"],
+        "military": ["Barracks", "Bunker", "Tower", "Military"],
         "lamp": ["Streetlight", "Street Light", "Lamp", "Light"],
     },
 }
@@ -140,7 +150,10 @@ def plan(level, brief: dict | None, assets=None) -> dict:
         tp = plan_town(level, [ax, az], radius=b["radius"], seed=i + 1, assets=assets,
                        max_houses=b["houses_per_town"], tree_count=b["tree_count"],
                        house_terms=terms["house"], shop_terms=terms["shop"],
-                       lamp_terms=terms["lamp"])
+                       lamp_terms=terms["lamp"], zoning=b.get("zoning", True),
+                       industry_terms=terms.get("industry"),
+                       military_terms=terms.get("military"),
+                       military_zone=b["theme"] == "military")
         roads.extend(tp["roads"])
         objects.extend(tp["objects"])
         trees.extend(tp["trees"])

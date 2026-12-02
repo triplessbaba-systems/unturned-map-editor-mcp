@@ -381,9 +381,9 @@ def navmesh_coverage(points: list[list[float]]) -> dict:
 
 @server.tool()
 def town_plan(center: list[float], radius: float = 160.0, seed: int = 1,
-              max_houses: int = 18) -> dict:
+              max_houses: int = 18, zoning: bool = False) -> dict:
     """Kasaba plani uretir: yollar, parseller, binalar, lambalar, agaclar. Haritayi degistirmez."""
-    return make_town_plan(_map(), center, radius, seed, _assets(), max_houses)
+    return make_town_plan(_map(), center, radius, seed, _assets(), max_houses, zoning=zoning)
 
 
 @server.tool()

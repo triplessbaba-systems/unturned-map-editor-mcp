@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0
+
+- Town zoning: commercial core, residential ring, industrial or military outer
+  ring. Buildings carry `zone`; plans report `stats.zones`.
+- `town_plan(..., zoning=True)` opts in; `map_design` enables it by default.
+- Theme terms add industry/military asset searches with distinct fallback GUIDs.
+- 109 tests passing, 1 skipped without U3DS (110 with the server).
+
 ## 0.21.0
 
 - Foliage preview overlay: `render_textured(..., foliage=True)` draws nearby

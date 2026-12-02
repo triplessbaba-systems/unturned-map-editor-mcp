@@ -72,7 +72,7 @@ Unturned haritalarını dosya seviyesinde okuyup yazan bir MCP sunucusu. Model h
 | `road_connect` | Kasaba merkezlerini A* ile bağlar; `apply=true` yolları ekler |
 | `prefab_bounds_build` | Masterbundle'dan prefab AABB önbelleği (UnityPy) |
 | `prefab_bounds` | GUID'in yerel min/max/size değerleri |
-| `town_plan` | Kasaba plani: yollar, parseller, binalar, lambalar, agaclar |
+| `town_plan` | Kasaba plani: yollar, parseller, binalar, lambalar, agaclar; `zoning=true` |
 | `town_apply` | Plani uygular; plan JSON'u duzenlenebilir |
 | `map_questions` | Kullaniciya sorulacak tasarim sorulari |
 | `map_design` | Brief'i cok kasabali plana cevirir |
@@ -296,7 +296,7 @@ vanilla yolları da 20+ ayrı parçadır. Yeni haritada kasaba yolları birleşm
 ## Test
 
 ```powershell
-python -m pytest tests -q          # 108 test (84 sentetik, 24 entegrasyon)
+python -m pytest tests -q          # 109 test (85 sentetik, 24 entegrasyon)
 python -m pytest -m "not integration" -q   # oyun kurulumu olmadan
 python tests\mcp_smoke.py          # gerçek stdio istemcisiyle uçtan uca
 python -m unturned_mcp.cli doctor  # 10 kurulu haritanin okuma/yazma taramasi

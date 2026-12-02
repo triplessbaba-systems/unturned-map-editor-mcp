@@ -49,22 +49,44 @@ def _footprint(info) -> float:
 
 def plan_town(level, center, radius: float = 160.0, seed: int = 1,
               assets=None, max_houses: int = 18, tree_count: int = 48,
-              house_terms=None, shop_terms=None, lamp_terms=None) -> dict:
+              house_terms=None, shop_terms=None, lamp_terms=None,
+              zoning: bool = False, industry_terms=None, military_terms=None,
+              military_zone: bool = False) -> dict:
     """Yol, parsel ve bina yerlesimini planlar; haritayi degistirmez."""
     cx, cz = float(center[0]), float(center[1])
     rng = random.Random(seed)
     fallback = {
         "house": "11" * 16,
         "shop": "22" * 16,
+        "industry": "66" * 16,
+        "military": "77" * 16,
         "lamp": "33" * 16,
         "tree": "44" * 16,
         "fence": "55" * 16,
     }
     house_guid = _pick(assets, house_terms or ["House", "Cabin", "Home"], fallback["house"], seed)
     shop_guid = _pick(assets, shop_terms or ["Store", "Shop", "Market", "Garage"], house_guid, seed + 1)
+    industry_guid = _pick(assets, industry_terms or ["Warehouse", "Factory", "Silo", "Depot"],
+                          fallback["industry"], seed + 4)
+    military_guid = _pick(assets, military_terms or ["Barracks", "Bunker", "Tower", "Military"],
+                          fallback["military"], seed + 5)
     lamp_guid = _pick(assets, lamp_terms or ["Streetlight", "Street Light", "Lamp", "Light"],
                       house_guid, seed + 2)
     tree_guid = _pick(assets, ["Pine", "Birch", "Maple"], fallback["tree"], seed + 3, kind="Trees")
+
+    def zone_at(x: float, z: float, role: str) -> str:
+        if not zoning:
+            return "residential" if role == "house" else "commercial"
+        if role == "shop":
+            return "commercial"
+        d = math.hypot(x - cx, z - cz) / max(1.0, radius)
+        if d < 0.32:
+            return "commercial"
+        if d >= 0.68:
+            if military_zone:
+                return "military"
+            return "industrial"
+        return "residential"
 
     roads = [
         {"points": [[cx - radius, cz], [cx, cz + 8.0], [cx + radius, cz]], "material": 0,
@@ -83,11 +105,13 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
                 return
         if math.hypot(x - cx, z - cz) > radius * 0.92 or not terrain_ok(level, x, z):
             return
-        guid = shop_guid if role == "shop" else house_guid
+        zone = zone_at(x, z, role)
+        guid = {"commercial": shop_guid, "residential": house_guid,
+                "industrial": industry_guid, "military": military_guid}[zone]
         objects.append({
             "guid": guid, "pos": [round(x, 2), 0.0, round(z, 2)],
             "rot": [0.0, round(yaw % 360.0, 1), 0.0], "scale": [1.0, 1.0, 1.0],
-            "role": role,
+            "role": role, "zone": zone,
         })
         occupied.append((x, z, fp))
 
@@ -152,6 +176,10 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
             trees.append({"guid": tree_guid, "pos": [round(x, 2), 0.0, round(z, 2)],
                           "scale": [round(s, 2)] * 3, "role": "tree"})
 
+    zone_counts: dict[str, int] = {}
+    for obj in objects:
+        zone_counts[obj.get("zone", "residential")] = zone_counts.get(
+            obj.get("zone", "residential"), 0) + 1
     return {
         "center": [cx, cz],
         "radius": radius,
@@ -167,6 +195,7 @@ def plan_town(level, center, radius: float = 160.0, seed: int = 1,
             "buildings": len(objects),
             "lamps": len(lamps),
             "trees": len(trees),
+            "zones": zone_counts,
         },
     }
 

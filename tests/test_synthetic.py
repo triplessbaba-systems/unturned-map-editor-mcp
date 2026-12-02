@@ -154,6 +154,21 @@ def test_synthetic_design_build(tmp_path):
     assert again.validate()["ok"]
 
 
+def test_synthetic_town_zoning(tmp_path):
+    build_map(str(tmp_path / "SYN"))
+    m = LevelMap.open(tmp_path / "SYN")
+    plan = plan_town(m, [1024, 1024], radius=160.0, seed=2, assets=None,
+                     max_houses=18, zoning=True)
+    zones = plan["stats"]["zones"]
+    assert zones.get("commercial", 0) > 0
+    assert zones.get("residential", 0) > 0
+    guids = {obj["zone"]: obj["guid"] for obj in plan["objects"]
+             if obj.get("zone") and obj.get("role") != "lamp"}
+    assert len(guids) >= 2
+    assert len(set(guids.values())) >= 2
+    assert all("zone" in obj for obj in plan["objects"] if obj.get("role") != "lamp")
+
+
 def test_synthetic_town_plan(tmp_path):
     build_map(str(tmp_path / "SYN"))
     m = LevelMap.open(tmp_path / "SYN")

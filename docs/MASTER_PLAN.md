@@ -3,7 +3,7 @@
 > Kuzey yıldızı: **AI bir haritayı sıfırdan tasarlayıp, kurup, doğrulayıp,
 > oynanabilir hale getirip paketleyebilsin; insan sadece zevk kararlarını versin.**
 >
-> Bugünkü sürüm: `0.21.0` · 66 MCP aracı. Foliage önizlemesi için [FOLIAGE.md](FOLIAGE.md).
+> Bugünkü sürüm: `0.22.0` · 66 MCP aracı. Bölgeleme için [ZONING.md](ZONING.md).
 
 Bu plan, "AI harita yapabilsin" cümlesini mühendislik hedeflerine böler.
 Her başlıkta neden, ne, nasıl, hangi araç ve kabul kriteri var.
@@ -51,9 +51,8 @@ bütçesi içinde, insan sadece "bu hoşuma gitmedi" diyor.
 - Sentetik harita, `verify`, `doctor`, top-down ve 3D önizleme, `look_at_map`.
 - Tasarım görüşmesi, kasaba planlayıcı, çok kasabalı `map_build`.
 
-Eksikler kısa liste: bölgeleme,
-POI/loot, foliage, hacimler, ışık/hava, batching/culling, harita boyutu,
-dokulu render, headless oyun testi, workshop paketleme, undo/diff.
+Eksikler kısa liste: POI/loot, hacimler, ışık/hava, batching/culling,
+harita boyutu, workshop paketleme, gerçek bot, asset thumbnail.
 
 ---
 
@@ -77,7 +76,7 @@ dokulu render, headless oyun testi, workshop paketleme, undo/diff.
 | Sahne grafiği + undo/diff | ❌ | P0 |
 | Terrain sentezi / erozyon | ✅ (sentez; erozyon açık) | P1 |
 | Yol grafiği / kavşak | ✅ (analiz + A*) | kavşak görseli P1 |
-| Bölgeleme + parsel grameri | 🟡 | P1 |
+| Bölgeleme + parsel grameri | ✅ (radyal bölge; parsel açık) | P1 |
 | POI / loot / spawn tabloları | ❌ | P1 |
 | Foliage okuma/yazma | ✅ (info/scatter/clear/preview) | P1 |
 | Hacimler (safezone, arena, su) | ❌ | P1 |
@@ -197,6 +196,10 @@ seviyesi `Lighting.dat` ile uyumlu; nehirler yol grafiğine bağlanır.
 ---
 
 ### P1-2 — Bölgeleme ve yerleşim grameri
+
+**Durum (0.22.0).** `town_plan(zoning=True)` ticari çekirdek, konut halkası ve
+sanayi/askeri dış halka üretiyor; binalar `zone` taşıyor. `map_design` varsayılan
+açık. Park/otopark, parsel kuralları ve giriş yolları henüz yok.
 
 **Neden.** `town_plan` ızgara benzeri parseller üretiyor. Gerçek kasaba;
 merkez, konut, ticaret, sanayi, askeri bölge, park, otopark ve giriş yolları
@@ -459,9 +462,9 @@ düzeltildi. Bot yolu açık.
 
 Sıradaki iş:
 
-1. **Bölgeleme** — konut/ticaret/sanayi parselleri.
-2. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
-3. **Kavşak görseli** — intersection mesh/decal.
+1. **Workshop paketleme** — bağımlılık ve preview ile paket.
+2. **Asset thumbnail** — GUID'i görüntüyle seçme.
+3. **Gerçek bot yolu testi** — U3DS plugin/client ile yürüyüş.
 
 Yol grafiği kasaba planını ve parsel yerleşimini birbirine bağlar; command bus
 artık bu değişiklikleri güvenle denemeyi sağlıyor.

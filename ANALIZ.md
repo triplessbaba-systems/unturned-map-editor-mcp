@@ -361,7 +361,7 @@ Buna göre doğru ürün tanımı şu:
 
 ## 12. Analizden sonra: çalışan sürüm
 
-Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 66 araçlı bir MCP sunucusu, 108 test ve iki demo var.
+Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 66 araçlı bir MCP sunucusu, 109 test ve iki demo var.
 
 **Demo 1 — mevcut harita:** PEI kopyasında 4.329 obje → 24 çit eklendi → 3 obje taşındı → 2 obje silindi → 4.351. Kaydedildi, yeniden açıldı, sayı yine 4.351. `validate`: 0 bölge hatası, 0 çakışan ID, 0 eksik asset.
 
@@ -398,6 +398,8 @@ Bu metin yazıldıktan sonra `unturned_mcp/` yazıldı. 66 araçlı bir MCP sunu
 **Foliage:** `Foliage.blob` V1/V2 okunuyor ve V2 yaziliyor; 32 m karo, asset tablosu, 16 float transform ve clear-when-baked bayragi. PEI'de 4.096 karo, 667.254 instance, 7 asset; yaz/oku sayilari korunuyor. `foliage_info`, `foliage_scatter`, `foliage_clear` var; `render_textured(foliage=True)` yakin bitkileri depth-culled billboard olarak ciziyor.
 
 **Terrain sentezi:** `terrain_generate` island/hills/mountains/flat modlari; bes oktavli value/ridged noise, kiyi maskesi ve grass/dirt/rock/sand splatmap'i. Ayni seed ayni arazi. PEI kopyasinda island seed 123, 16 karo, yukseklik -10,39..112,74 m; kaydedilen harita gercek U3DS'de 0 hata ile yuklendi.
+
+**Bölgeleme:** `town_plan(zoning=True)` merkezde ticari, halkada konut, dişta sanayi/askeri bina secer; `map_design` varsayilan acik. Plan `stats.zones` ve obje `zone` alani tasiyor.
 
 Yol haritası durumu: Faz 0 tamam; Faz 1 tamam; Faz 2 büyük ölçüde çalışıyor; Faz 3 tamam (1.233 asset); dokulu/mesh render, U3DS yükleme ve Foliage okuma/yazma çalışıyor. Kalan: gerçek bot, terrain sentezi, Foliage render. Detaylar `MCP.md` içinde.
 
